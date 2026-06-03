@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Friends: The 7th Neighbor — 老友记互动游戏</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ==================== 首页 ==================== -->
+    <div id="title-screen" class="title-screen">
+        <div class="title-glow glow-1"></div>
+        <div class="title-glow glow-2"></div>
+        <div class="title-glow glow-3"></div>
+        <div class="title-container">
+            <h1 class="game-title">F<span class="tdot red">.</span>R<span class="tdot blue">.</span>I<span class="tdot yellow">.</span>E<span class="tdot red">.</span>N<span class="tdot yellow">.</span>D<span class="tdot blue">.</span>S</h1>
+            <p class="game-subtitle">The 7th Neighbor Chronicles</p>
+            <p class="game-tagline">你搬进了莫妮卡对门 —— 纽约最热闹的公寓走廊</p>
+            <div class="menu-buttons">
+                <button id="btn-new-game" class="menu-btn primary"><span class="btn-icon">🎬</span> 新戏登场</button>
+                <button id="btn-continue" class="menu-btn secondary" disabled><span class="btn-icon">📂</span> 旧友重聚</button>
+            </div>
+            <p class="footer-hint">纯前端单机版 · 进度自动存储于浏览器</p>
+        </div>
+    </div>
+
+    <!-- ==================== 游戏主体 ==================== -->
+
+    <!-- 状态栏 -->
+    <header id="status-bar">
+        <div class="status-left">
+            <span class="stat-chip cash-chip"><span class="chip-icon">💰</span><span id="cash-value">200</span></span>
+            <span class="stat-chip drama-chip"><span class="chip-icon">🔥</span><span id="drama-value">0</span></span>
+            <div class="ep-progress-bar" title="本集进度"><div class="ep-progress-fill" id="episode-progress-fill"></div><span class="ep-progress-label" id="episode-progress-label">0%</span></div>
+        </div>
+        <div class="status-right">
+            <button class="tool-btn mobile-only" onclick="toggleSidebar()">💖 羁绊</button>
+            <button class="tool-btn tool-toggle" id="btn-auto" onclick="toggleAutoPlay()">▶ 自动</button>
+            <button class="tool-btn tool-toggle" id="btn-skip" onclick="toggleSkip()">⏩ 快进</button>
+            <button class="tool-btn" id="btn-shop" onclick="showShop()">🛒 商店</button>
+            <button class="tool-btn" id="btn-inventory" onclick="showInventory()">🎒 背包</button>
+            <!-- 工具下拉菜单 -->
+            <div class="toolbar-dropdown" id="dd-tools">
+                <button class="tool-btn dd-trigger" onclick="toggleToolbarMenu('dd-tools')">🛠 工具 ▾</button>
+                <div class="dd-menu">
+                    <button class="dd-item" id="btn-speed" onclick="cycleTypewriterSpeed();closeToolbarMenus()">🐌 速度: 正常</button>
+                    <button class="dd-item" onclick="undoChoice();closeToolbarMenus()">↩️ 回溯选择</button>
+                    <div class="dd-divider"></div>
+                    <button class="dd-item" onclick="showSaveSlotModal('save');closeToolbarMenus()">💾 保存游戏</button>
+                    <button class="dd-item" onclick="showSaveSlotModal('load');closeToolbarMenus()">📂 读取存档</button>
+                </div>
+            </div>
+            <!-- 更多下拉菜单 -->
+            <div class="toolbar-dropdown" id="dd-more">
+                <button class="tool-btn dd-trigger" onclick="toggleToolbarMenu('dd-more')">⋯ 更多</button>
+                <div class="dd-menu">
+                    <button class="dd-item" onclick="showAchievements();closeToolbarMenus()">🏆 成就墙</button>
+                    <button class="dd-item" onclick="showRecap();closeToolbarMenus()">📖 剧情回顾</button>
+                    <button class="dd-item" onclick="showEpisodeDir();closeToolbarMenus()">📚 剧集目录</button>
+                    <button class="dd-item" onclick="showProfile();closeToolbarMenus()">👤 角色档案</button>
+                    <button class="dd-item" onclick="showDialogueLog();closeToolbarMenus()">📜 对话记录</button>
+                    <button class="dd-item" onclick="showRelationshipTimeline();closeToolbarMenus()">💖 关系时间线</button>
+                    <div class="dd-divider"></div>
+                    <button class="dd-item" onclick="showSettings();closeToolbarMenus()">⚙️ 设置</button>
+                    <button class="dd-item" onclick="window.open('mod-editor.html','_blank');closeToolbarMenus()">🎬 剧本编辑器</button>
+                    <button class="dd-item" onclick="returnToTitle();closeToolbarMenus()">🏠 返回首页</button>
+                    <button class="dd-item dd-warn" onclick="resetGame();closeToolbarMenus()">🔄 重置游戏</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主舞台 -->
+    <main id="stage">
+        <div id="bg-layer"></div>
+        <div id="avatar-layer">
+            <div id="avatar-placeholder" class="avatar-fallback"></div>
+            <img id="avatar-img" src="" alt="" style="display:none;">
+        </div>
+    </main>
+
+    <!-- 移动端侧边栏遮罩 -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <!-- 好感度侧边栏 -->
+    <aside id="sidebar">
+        <div class="sidebar-head">
+            <h3 class="sidebar-title">💖 好感度</h3>
+            <span class="player-name-tag" id="player-name-display">第七人</span>
+            <button class="sidebar-close mobile-only" onclick="toggleSidebar()">✕</button>
+        </div>
+        <div class="rel-card" data-char="monica"><div class="rel-header"><span class="rel-name">莫妮卡</span><span class="rel-num" id="rel-num-monica">0</span></div><div class="rel-track"><div class="rel-fill" id="rel-monica"></div></div></div>
+        <div class="rel-card" data-char="chandler"><div class="rel-header"><span class="rel-name">钱德勒</span><span class="rel-num" id="rel-num-chandler">0</span></div><div class="rel-track"><div class="rel-fill" id="rel-chandler"></div></div></div>
+        <div class="rel-card" data-char="joey"><div class="rel-header"><span class="rel-name">乔伊</span><span class="rel-num" id="rel-num-joey">0</span></div><div class="rel-track"><div class="rel-fill" id="rel-joey"></div></div></div>
+        <div class="rel-card" data-char="phoebe"><div class="rel-header"><span class="rel-name">菲比</span><span class="rel-num" id="rel-num-phoebe">0</span></div><div class="rel-track"><div class="rel-fill" id="rel-phoebe"></div></div></div>
+        <div class="rel-card" data-char="ross"><div class="rel-header"><span class="rel-name">罗斯</span><span class="rel-num" id="rel-num-ross">0</span></div><div class="rel-track"><div class="rel-fill" id="rel-ross"></div></div></div>
+        <div class="rel-card" data-char="rachel"><div class="rel-header"><span class="rel-name">瑞秋</span><span class="rel-num" id="rel-num-rachel">0</span></div><div class="rel-track"><div class="rel-fill" id="rel-rachel"></div></div></div>
+    </aside>
+
+    <!-- 对话框 -->
+    <section id="dialogue-box">
+        <div id="speaker-tag">环境叙述</div>
+        <div id="text-content"></div>
+        <div id="choices-container"></div>
+    </section>
+
+    <!-- 引擎加载区 (v5.0: 剧本通过 fetch 异步加载 data/*.json) -->
+    <script src="game.js"></script>
+</body>
+</html>

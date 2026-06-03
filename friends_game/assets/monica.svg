@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160" width="120" height="160">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#f8bbd0"/>
+      <stop offset="100%" stop-color="#e84393"/>
+    </radialGradient>
+  </defs>
+  <rect width="120" height="160" rx="12" fill="url(#bg)"/>
+  <!-- 头 -->
+  <circle cx="60" cy="48" r="24" fill="#ffeaa7"/>
+  <!-- 莫妮卡标志性卷发 -->
+  <circle cx="42" cy="32" r="10" fill="#5d4037"/>
+  <circle cx="60" cy="26" r="12" fill="#5d4037"/>
+  <circle cx="78" cy="32" r="10" fill="#5d4037"/>
+  <circle cx="48" cy="24" r="8" fill="#6d4c41"/>
+  <circle cx="72" cy="24" r="8" fill="#6d4c41"/>
+  <!-- 身体 -->
+  <rect x="36" y="74" width="48" height="50" rx="10" fill="#c2185b"/>
+  <!-- 眼睛 -->
+  <circle cx="52" cy="44" r="3" fill="#333"/>
+  <circle cx="68" cy="44" r="3" fill="#333"/>
+  <!-- 嘴巴 - 开心 -->
+  <path d="M50 56 Q60 64 70 56" stroke="#333" stroke-width="2" fill="none"/>
+  <!-- 文字 -->
+  <text x="60" y="145" text-anchor="middle" fill="#fff" font-size="11" font-family="sans-serif" font-weight="bold">Monica</text>
+</svg>

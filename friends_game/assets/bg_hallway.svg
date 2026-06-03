@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4a4a5a"/>
+      <stop offset="100%" stop-color="#2d2d3d"/>
+    </linearGradient>
+  </defs>
+  <!-- 墙壁 -->
+  <rect width="800" height="500" fill="url(#wall)"/>
+  <!-- 地板 -->
+  <rect y="350" width="800" height="150" fill="#3d2b1f"/>
+  <line x1="0" y1="350" x2="800" y2="350" stroke="#5d4037" stroke-width="3"/>
+  <!-- 走廊灯 -->
+  <rect x="380" y="10" width="40" height="20" rx="4" fill="#78909c"/>
+  <ellipse cx="400" cy="30" rx="30" ry="6" fill="#fff9c4" opacity="0.6"/>
+  <circle cx="400" cy="40" r="8" fill="#ffeb3b" opacity="0.8"/>
+  <!-- 左门 (4号) -->
+  <rect x="80" y="100" width="160" height="250" rx="4" fill="#5d4037"/>
+  <rect x="90" y="110" width="140" height="230" rx="2" fill="#6d4c41"/>
+  <rect x="100" y="120" width="56" height="100" rx="2" fill="#795548"/>
+  <rect x="164" y="120" width="56" height="100" rx="2" fill="#795548"/>
+  <rect x="100" y="230" width="56" height="100" rx="2" fill="#795548"/>
+  <rect x="164" y="230" width="56" height="100" rx="2" fill="#795548"/>
+  <circle cx="220" cy="230" r="6" fill="#ffc107"/>
+  <text x="160" y="85" text-anchor="middle" fill="#aaa" font-size="16" font-family="sans-serif">#4</text>
+  <!-- 右门 (3号) -->
+  <rect x="560" y="100" width="160" height="250" rx="4" fill="#4e342e"/>
+  <rect x="570" y="110" width="140" height="230" rx="2" fill="#5d4037"/>
+  <rect x="580" y="120" width="56" height="100" rx="2" fill="#6d4c41"/>
+  <rect x="644" y="120" width="56" height="100" rx="2" fill="#6d4c41"/>
+  <rect x="580" y="230" width="56" height="100" rx="2" fill="#6d4c41"/>
+  <rect x="644" y="230" width="56" height="100" rx="2" fill="#6d4c41"/>
+  <circle cx="580" cy="230" r="6" fill="#ffc107"/>
+  <text x="640" y="85" text-anchor="middle" fill="#aaa" font-size="16" font-family="sans-serif">#3</text>
+  <!-- 地上的纸箱 -->
+  <rect x="340" y="320" width="60" height="45" rx="3" fill="#a1887f"/>
+  <rect x="345" y="325" width="50" height="10" rx="2" fill="#8d6e63"/>
+  <rect x="400" y="330" width="40" height="35" rx="3" fill="#bcaaa4"/>
+  <rect x="320" y="340" width="30" height="25" rx="2" fill="#d7ccc8"/>
+  <!-- 散落的零食 -->
+  <rect x="310" y="368" width="15" height="10" rx="2" fill="#e65100"/>
+  <rect x="450" y="370" width="12" height="8" rx="2" fill="#f57c00"/>
+  <circle cx="470" cy="375" r="5" fill="#ff9800"/>
+</svg>

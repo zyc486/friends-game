@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎬 老友记剧本编辑器 — Mod Editor v1.0</title>
+<style>
+/* ============================================================
+   剧本编辑器 — 现代极简设计
+   ============================================================ */
+:root {
+    --bg: #FAFAF8; --bg-panel: #fff; --bg-hover: #F5F3EF;
+    --border: #E8E4DE; --border-focus: #6ECFB2;
+    --text: #332D28; --text-sec: #7A7067; --text-light: #B0A89F;
+    --accent: #6ECFB2; --accent-hover: #5BBF9E;
+    --danger: #E25B5B; --warn: #F5C96B; --info: #4A90E2;
+    --radius: 12px; --radius-sm: 8px;
+    --shadow: 0 2px 12px rgba(0,0,0,.06);
+    --shadow-lg: 0 8px 30px rgba(0,0,0,.1);
+    --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    --mono: "Cascadia Code", "Fira Code", "Consolas", monospace;
+}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; font-family: var(--font); background: var(--bg); color: var(--text); overflow: hidden; }
+
+/* 布局 */
+.app { display: grid; grid-template-rows: 56px 1fr; grid-template-columns: 260px 1fr 340px; height: 100vh; }
+.toolbar { grid-column: 1 / -1; background: #fff; border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 20px; gap: 12px; z-index: 10; }
+.toolbar h1 { font-size: 16px; font-weight: 700; color: var(--text); margin-right: auto; }
+.toolbar h1 span { color: var(--accent); }
+
+/* 左侧面板 */
+.panel-left { background: #fff; border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+.panel-left-header { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.panel-left-header h3 { font-size: 13px; color: var(--text-sec); letter-spacing: 1px; }
+.node-list { flex: 1; overflow-y: auto; padding: 8px; }
+.node-item { padding: 10px 14px; border-radius: var(--radius-sm); cursor: pointer; display: flex; align-items: center; gap: 10px; transition: all .2s; border: 1px solid transparent; margin-bottom: 4px; }
+.node-item:hover { background: var(--bg-hover); }
+.node-item.active { background: rgba(110,207,178,.1); border-color: var(--accent); }
+.node-item .node-icon { font-size: 16px; width: 24px; text-align: center; flex-shrink: 0; }
+.node-item .node-name { font-size: 13px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.node-item .node-speaker { font-size: 11px; color: var(--text-light); margin-left: auto; flex-shrink: 0; }
+.node-item.has-issue .node-icon::after { content: "⚠"; font-size: 10px; color: var(--warn); margin-left: 2px; }
+
+/* 中间流程图 */
+.panel-center { position: relative; overflow: auto; background: #FDFCFB; background-image: radial-gradient(circle, #E8E4DE 1px, transparent 1px); background-size: 24px 24px; }
+.flow-container { position: relative; min-width: 100%; min-height: 100%; padding: 32px; }
+.flow-node { position: absolute; background: #fff; border: 2px solid var(--border); border-radius: var(--radius); padding: 10px 16px; cursor: grab; user-select: none; transition: border-color .2s, box-shadow .2s; min-width: 140px; max-width: 220px; z-index: 2; }
+.flow-node:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+.flow-node.selected { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(110,207,178,.2); }
+.flow-node.start-node { border-color: var(--accent); }
+.flow-node.end-node { border-color: var(--danger); }
+.flow-node-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flow-node-speaker { font-size: 11px; color: var(--text-sec); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flow-node-choices { font-size: 10px; color: var(--text-light); margin-top: 4px; }
+
+/* SVG 连线层 */
+.flow-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.flow-svg path { fill: none; stroke: #C8C2BA; stroke-width: 2; marker-end: url(#arrowhead); }
+.flow-svg path.cross-chapter { stroke: var(--info); stroke-dasharray: 6 3; }
+.flow-svg text { font-size: 10px; fill: var(--text-light); }
+
+/* 右侧属性编辑器 */
+.panel-right { background: #fff; border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+.panel-right-header { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.panel-right-header h3 { font-size: 13px; color: var(--text-sec); letter-spacing: 1px; }
+.prop-scroll { flex: 1; overflow-y: auto; padding: 16px; }
+.prop-empty { text-align: center; padding: 40px 20px; color: var(--text-light); font-size: 13px; }
+
+/* 表单元素 */
+.form-group { margin-bottom: 14px; }
+.form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-sec); margin-bottom: 5px; letter-spacing: 0.5px; }
+.form-input, .form-textarea, .form-select {
+    width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    font-size: 13px; font-family: var(--font); color: var(--text); background: #fff;
+    transition: border-color .2s; outline: none;
+}
+.form-input:focus, .form-textarea:focus, .form-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(110,207,178,.1); }
+.form-textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+.form-select { cursor: pointer; }
+.form-row { display: flex; gap: 8px; }
+.form-row .form-group { flex: 1; }
+.form-hint { font-size: 11px; color: var(--text-light); margin-top: 3px; }
+
+/* 按钮 */
+.btn { padding: 8px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; cursor: pointer; background: #fff; color: var(--text); transition: all .2s; font-family: var(--font); display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { background: var(--bg-hover); border-color: var(--accent); }
+.btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-accent:hover { background: var(--accent-hover); }
+.btn-danger { color: var(--danger); border-color: var(--danger); }
+.btn-danger:hover { background: rgba(226,91,91,.08); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-icon { padding: 6px 10px; font-size: 15px; }
+.add-node-btn { width: 100%; padding: 10px; border: 2px dashed var(--border); border-radius: var(--radius-sm); background: transparent; color: var(--text-light); font-size: 13px; cursor: pointer; transition: all .2s; font-family: var(--font); margin-top: 8px; }
+.add-node-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(110,207,178,.05); }
+
+/* 选项卡片 */
+.choice-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 8px; position: relative; }
+.choice-card .choice-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.choice-card .choice-num { font-size: 11px; font-weight: 700; color: var(--accent); background: rgba(110,207,178,.15); padding: 2px 8px; border-radius: 999px; }
+.choice-card .choice-delete { background: none; border: none; color: var(--text-light); cursor: pointer; font-size: 14px; padding: 2px 6px; border-radius: 4px; }
+.choice-card .choice-delete:hover { color: var(--danger); background: rgba(226,91,91,.08); }
+
+/* 效果标签 */
+.effect-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.effect-tag { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: rgba(110,207,178,.1); color: #236C4D; font-weight: 600; }
+.effect-tag.negative { background: rgba(226,91,91,.08); color: var(--danger); }
+
+/* 校验结果 */
+.validation-panel { padding: 12px 16px; border-top: 1px solid var(--border); max-height: 200px; overflow-y: auto; }
+.validation-item { font-size: 12px; padding: 4px 0; display: flex; align-items: flex-start; gap: 6px; }
+.validation-item.error { color: var(--danger); }
+.validation-item.warn { color: #B8860B; }
+.validation-item.ok { color: var(--accent); }
+
+/* 弹窗 */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); backdrop-filter: blur(4px); z-index: 1000; display: flex; justify-content: center; align-items: center; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.modal-overlay.show { opacity: 1; pointer-events: auto; }
+.modal-box { background: #fff; border-radius: var(--radius); padding: 24px 28px; max-width: 500px; width: 90%; box-shadow: var(--shadow-lg); transform: scale(.95); transition: transform .3s; }
+.modal-overlay.show .modal-box { transform: scale(1); }
+.modal-title { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+/* 隐藏文件输入 */
+#file-input { display: none; }
+
+/* 滚动条美化 */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #D8D2CC; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #B8B2AC; }
+
+/* 效果编辑区 */
+.effects-section { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 14px; }
+.effects-section h4 { font-size: 12px; color: var(--text-sec); margin-bottom: 8px; }
+
+/* 条件编辑区 */
+.condition-section { background: #FFF8F3; border: 1px solid #FFE8D6; border-radius: var(--radius-sm); padding: 10px 12px; margin-top: 8px; }
+.condition-section h4 { font-size: 11px; color: var(--accent-gold, #C29B72); margin-bottom: 6px; }
+
+/* 章节元数据 */
+.meta-section { background: linear-gradient(135deg, rgba(110,207,178,.06), rgba(184,169,232,.06)); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+    <!-- 工具栏 -->
+    <div class="toolbar">
+        <h1>🎬 <span>老友记</span>剧本编辑器</h1>
+        <button class="btn btn-sm" onclick="newProject()">📄 新建</button>
+        <button class="btn btn-sm" onclick="importJSON()">📂 导入</button>
+        <button class="btn btn-sm btn-accent" onclick="exportJSON()">💾 导出 JSON</button>
+        <button class="btn btn-sm" onclick="validateAll()">✅ 校验</button>
+        <button class="btn btn-sm" onclick="previewInGame()">🎮 预览</button>
+        <input type="file" id="file-input" accept=".json" onchange="handleFileImport(event)">
+    </div>
+
+    <!-- 左侧：节点列表 -->
+    <div class="panel-left">
+        <div class="panel-left-header">
+            <h3>📋 节点列表</h3>
+            <span id="node-count" style="font-size:12px;color:var(--text-light)">0 个</span>
+        </div>
+        <div class="node-list" id="node-list"></div>
+        <div style="padding:8px">
+            <button class="add-node-btn" onclick="addNode()">＋ 新建节点</button>
+        </div>
+    </div>
+
+    <!-- 中间：流程图 -->
+    <div class="panel-center" id="panel-center">
+        <div class="flow-container" id="flow-container">
+            <svg class="flow-svg" id="flow-svg">
+                <defs>
+                    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                        <polygon points="0 0, 10 3.5, 0 7" fill="#C8C2BA"/>
+                    </marker>
+                    <marker id="arrowhead-blue" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                        <polygon points="0 0, 10 3.5, 0 7" fill="#4A90E2"/>
+                    </marker>
+                </defs>
+            </svg>
+        </div>
+    </div>
+
+    <!-- 右侧：属性编辑器 -->
+    <div class="panel-right">
+        <div class="panel-right-header">
+            <h3>⚙️ 属性</h3>
+        </div>
+        <div class="prop-scroll" id="prop-scroll">
+            <div class="prop-empty" id="prop-empty">
+                <p style="font-size:28px;margin-bottom:8px">👈</p>
+                <p>选择左侧节点进行编辑</p>
+                <p style="margin-top:8px;font-size:11px">或点击「新建节点」开始创作</p>
+            </div>
+            <div id="prop-editor" style="display:none"></div>
+        </div>
+        <div class="validation-panel" id="validation-panel"></div>
+    </div>
+</div>
+
+<!-- 导入弹窗 -->
+<div class="modal-overlay" id="modal-new">
+    <div class="modal-box">
+        <h3 class="modal-title">📄 新建剧本</h3>
+        <div class="form-group">
+            <label class="form-label">章节 ID（英文，如 ch2_new）</label>
+            <input class="form-input" id="new-chapter-id" placeholder="ch2_new_episode">
+        </div>
+        <div class="form-group">
+            <label class="form-label">标题</label>
+            <input class="form-input" id="new-title" placeholder="第2-1集">
+        </div>
+        <div class="form-group">
+            <label class="form-label">副标题</label>
+            <input class="form-input" id="new-subtitle" placeholder="新邻居的日常">
+        </div>
+        <div class="modal-actions">
+            <button class="btn" onclick="closeModal('modal-new')">取消</button>
+            <button class="btn btn-accent" onclick="confirmNewProject()">创建</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// 数据模型
+// ============================================================
+let chapterData = {
+    chapter_id: "",
+    metadata: { title: "", subtitle: "" },
+    nodes: {}
+};
+let selectedNode = null;
+let nodePositions = {}; // { nodeName: { x, y } }
+let dragState = null;
+
+const CHARACTERS = ["monica", "chandler", "joey", "phoebe", "ross", "rachel"];
+const CHAR_NAMES = { monica: "莫妮卡", chandler: "钱德勒", joey: "乔伊", phoebe: "菲比", ross: "罗斯", rachel: "瑞秋" };
+const AVATARS = [
+    { value: "assets/player.png", label: "玩家" },
+    { value: "assets/monica.svg", label: "莫妮卡" },
+    { value: "assets/chandler.svg", label: "钱德勒" },
+    { value: "assets/joey.svg", label: "乔伊" },
+    { value: "assets/phoebe.svg", label: "菲比" },
+    { value: "assets/ross.svg", label: "罗斯" },
+    { value: "assets/rachel.svg", label: "瑞秋" }
+];
+const BACKGROUNDS = [
+    { value: "", label: "（不切换）" },
+    { value: "assets/bg_hallway.svg", label: "走廊" },
+    { value: "assets/bg_central.svg", label: "咖啡馆" },
+    { value: "assets/bg_monica_room.svg", label: "莫妮卡公寓" }
+];
+const EMOTIONS = [
+    { value: "", label: "（自动检测）" },
+    { value: "happy", label: "😊 开心" },
+    { value: "sad", label: "😢 悲伤" },
+    { value: "angry", label: "😠 生气" },
+    { value: "shocked", label: "😲 震惊" },
+    { value: "love", label: "😍 心动" }
+];
+const SPEAKER_OPTIONS = [
+    "环境叙述", "玩家", "莫妮卡", "钱德勒", "乔伊", "菲比", "罗斯", "瑞秋", "乔伊 & 钱德勒"
+];
+
+// ============================================================
+// 初始化
+// ============================================================
+function init() {
+    newProject();
+}
+init();
+
+// ============================================================
+// 新建项目
+// ============================================================
+function newProject() {
+    document.getElementById('modal-new').classList.add('show');
+    document.getElementById('new-chapter-id').focus();
+}
+
+function confirmNewProject() {
+    const id = document.getElementById('new-chapter-id').value.trim();
+    const title = document.getElementById('new-title').value.trim();
+    const subtitle = document.getElementById('new-subtitle').value.trim();
+    if (!id) { alert("请输入章节 ID"); return; }
+    if (!/^[a-z0-9_]+$/.test(id)) { alert("章节 ID 只能包含小写字母、数字和下划线"); return; }
+
+    chapterData = {
+        chapter_id: id,
+        metadata: { title: title || "新剧本", subtitle: subtitle || "" },
+        nodes: {
+            "start": {
+                text: "在这里写下你的故事……",
+                speaker: "环境叙述",
+                avatar: "assets/player.png",
+                choices: []
+            }
+        }
+    };
+    selectedNode = null;
+    nodePositions = {};
+    layoutNodes();
+    renderNodeList();
+    renderFlow();
+    renderProperties();
+    closeModal('modal-new');
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.remove('show');
+}
+
+// ============================================================
+// 导入 JSON
+// ============================================================
+function importJSON() {
+    document.getElementById('file-input').click();
+}
+
+function handleFileImport(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        try {
+            const data = JSON.parse(e.target.result);
+            if (!data.chapter_id || !data.nodes) {
+                alert("无效的剧本 JSON 文件：缺少 chapter_id 或 nodes 字段");
+                return;
+            }
+            chapterData = data;
+            selectedNode = null;
+            nodePositions = {};
+            layoutNodes();
+            renderNodeList();
+            renderFlow();
+            renderProperties();
+        } catch (err) {
+            alert("JSON 解析失败：" + err.message);
+        }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+}
+
+// ============================================================
+// 导出 JSON
+// ============================================================
+function exportJSON() {
+    // 清理空 effects
+    for (const node of Object.values(chapterData.nodes)) {
+        if (node.effects) {
+            const hasContent = node.effects.cash || node.effects.drama ||
+                (node.effects.relationships && Object.keys(node.effects.relationships).length > 0) ||
+                (node.effects.traits && node.effects.traits.length > 0) ||
+                (node.effects.items && node.effects.items.length > 0);
+            if (!hasContent) delete node.effects;
+        }
+        // 清理空 condition
+        if (node.choices) {
+            for (const choice of node.choices) {
+                if (choice.condition) {
+                    const hasCond = Object.values(choice.condition).some(v => v !== undefined && v !== null && v !== "");
+                    if (!hasCond) delete choice.condition;
+                }
+            }
+        }
+    }
+
+    const json = JSON.stringify(chapterData, null, 4);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${chapterData.chapter_id}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+// ============================================================
+// 预览（在新窗口中打开游戏并加载此 Mod）
+// ============================================================
+function previewInGame() {
+    // 先导出到 localStorage
+    const mods = JSON.parse(localStorage.getItem('friends_mods') || '[]');
+    const existIdx = mods.findIndex(m => m.chapter_id === chapterData.chapter_id);
+    if (existIdx >= 0) mods[existIdx] = chapterData;
+    else mods.push(chapterData);
+    localStorage.setItem('friends_mods', JSON.stringify(mods));
+    window.open('index.html', '_blank');
+}
+
+// ============================================================
+// 节点列表渲染
+// ============================================================
+function renderNodeList() {
+    const list = document.getElementById('node-list');
+    const count = document.getElementById('node-count');
+    const names = Object.keys(chapterData.nodes);
+    count.textContent = `${names.length} 个`;
+
+    let html = '';
+    for (const name of names) {
+        const node = chapterData.nodes[name];
+        const isActive = selectedNode === name;
+        const speaker = node.speaker || '';
+        const icon = name === 'start' ? '🎬' : node.choices?.length === 0 ? '🏁' : '📝';
+        const hasIssue = !node.text || !node.speaker;
+        html += `<div class="node-item ${isActive ? 'active' : ''} ${hasIssue ? 'has-issue' : ''}"
+            onclick="selectNode('${name}')" title="${name}">
+            <span class="node-icon">${icon}</span>
+            <span class="node-name">${name}</span>
+            <span class="node-speaker">${speaker}</span>
+        </div>`;
+    }
+    list.innerHTML = html;
+}
+
+// ============================================================
+// 流程图渲染
+// ============================================================
+function layoutNodes() {
+    const names = Object.keys(chapterData.nodes);
+    const cols = Math.ceil(Math.sqrt(names.length));
+    names.forEach((name, i) => {
+        if (!nodePositions[name]) {
+            const col = i % cols;
+            const row = Math.floor(i / cols);
+            nodePositions[name] = { x: 40 + col * 220, y: 40 + row * 120 };
+        }
+    });
+}
+
+function renderFlow() {
+    const container = document.getElementById('flow-container');
+    const svg = document.getElementById('flow-svg');
+    const names = Object.keys(chapterData.nodes);
+
+    // 计算容器大小
+    let maxX = 800, maxY = 600;
+    for (const name of names) {
+        const pos = nodePositions[name] || { x: 40, y: 40 };
+        maxX = Math.max(maxX, pos.x + 240);
+        maxY = Math.max(maxY, pos.y + 80);
+    }
+    container.style.width = (maxX + 40) + 'px';
+    container.style.height = (maxY + 40) + 'px';
+    svg.setAttribute('width', maxX + 40);
+    svg.setAttribute('height', maxY + 40);
+
+    // 渲染节点
+    let nodesHTML = '';
+    for (const name of names) {
+        const node = chapterData.nodes[name];
+        const pos = nodePositions[name] || { x: 40, y: 40 };
+        const isSelected = selectedNode === name;
+        const isStart = name === 'start';
+        const isEnd = !node.choices || node.choices.length === 0;
+        const cls = `flow-node ${isSelected ? 'selected' : ''} ${isStart ? 'start-node' : ''} ${isEnd ? 'end-node' : ''}`;
+        const preview = (node.text || '').substring(0, 30) + (node.text?.length > 30 ? '…' : '');
+        nodesHTML += `<div class="${cls}" style="left:${pos.x}px;top:${pos.y}px"
+            onmousedown="startDrag(event,'${name}')" onclick="selectNode('${name}')">
+            <div class="flow-node-title">${name}</div>
+            <div class="flow-node-speaker">${node.speaker || '—'}</div>
+            <div class="flow-node-choices">${node.choices?.length || 0} 个选项</div>
+        </div>`;
+    }
+    // 保留 SVG，替换节点
+    container.querySelectorAll('.flow-node').forEach(el => el.remove());
+    container.insertAdjacentHTML('beforeend', nodesHTML);
+
+    // 渲染连线
+    renderConnections();
+}
+
+function renderConnections() {
+    const svg = document.getElementById('flow-svg');
+    // 清除旧连线（保留 defs）
+    svg.querySelectorAll('path, text').forEach(el => el.remove());
+
+    const names = Object.keys(chapterData.nodes);
+    for (const name of names) {
+        const node = chapterData.nodes[name];
+        const fromPos = nodePositions[name];
+        if (!fromPos || !node.choices) continue;
+
+        for (let i = 0; i < node.choices.length; i++) {
+            const choice = node.choices[i];
+            if (!choice.next_node) continue;
+            const targetName = choice.next_node.includes('.')
+                ? choice.next_node.split('.').slice(1).join('.')
+                : choice.next_node;
+            const isCrossChapter = choice.next_node.includes('.') && choice.next_node.split('.')[0] !== chapterData.chapter_id;
+            const toPos = nodePositions[targetName];
+
+            const x1 = fromPos.x + 70;
+            const y1 = fromPos.y + 45;
+            const x2 = toPos ? toPos.x + 70 : x1 + 100;
+            const y2 = toPos ? toPos.y : y1 + 60;
+
+            // 贝塞尔曲线
+            const midY = (y1 + y2) / 2;
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', `M${x1},${y1} C${x1},${midY} ${x2},${midY} ${x2},${y2}`);
+            if (isCrossChapter) path.classList.add('cross-chapter');
+            path.setAttribute('marker-end', isCrossChapter ? 'url(#arrowhead-blue)' : 'url(#arrowhead)');
+            svg.appendChild(path);
+        }
+    }
+}
+
+// ============================================================
+// 节点拖拽
+// ============================================================
+function startDrag(e, name) {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    const pos = nodePositions[name];
+    dragState = { name, startX: e.clientX, startY: e.clientY, origX: pos.x, origY: pos.y };
+    document.addEventListener('mousemove', onDrag);
+    document.addEventListener('mouseup', endDrag);
+}
+
+function onDrag(e) {
+    if (!dragState) return;
+    const dx = e.clientX - dragState.startX;
+    const dy = e.clientY - dragState.startY;
+    nodePositions[dragState.name].x = Math.max(0, dragState.origX + dx);
+    nodePositions[dragState.name].y = Math.max(0, dragState.origY + dy);
+    renderFlow();
+}
+
+function endDrag() {
+    dragState = null;
+    document.removeEventListener('mousemove', onDrag);
+    document.removeEventListener('mouseup', endDrag);
+}
+
+// ============================================================
+// 节点选择
+// ============================================================
+function selectNode(name) {
+    selectedNode = name;
+    renderNodeList();
+    renderFlow();
+    renderProperties();
+}
+
+// ============================================================
+// 属性编辑器
+// ============================================================
+function renderProperties() {
+    const editor = document.getElementById('prop-editor');
+    const empty = document.getElementById('prop-empty');
+
+    if (!selectedNode || !chapterData.nodes[selectedNode]) {
+        editor.style.display = 'none';
+        empty.style.display = 'block';
+        return;
+    }
+
+    editor.style.display = 'block';
+    empty.style.display = 'none';
+
+    const node = chapterData.nodes[selectedNode];
+    const nodeNames = Object.keys(chapterData.nodes);
+
+    // 生成 avatar options
+    const avatarOpts = AVATARS.map(a => `<option value="${a.value}" ${node.avatar === a.value ? 'selected' : ''}>${a.label}</option>`).join('');
+    const bgOpts = BACKGROUNDS.map(b => `<option value="${b.value}" ${node.background === b.value ? 'selected' : ''}>${b.label}</option>`).join('');
+    const emoOpts = EMOTIONS.map(e => `<option value="${e.value}" ${node.emotion === e.value ? 'selected' : ''}>${e.label}</option>`).join('');
+    const speakerOpts = SPEAKER_OPTIONS.map(s => `<option value="${s}" ${node.speaker === s ? 'selected' : ''}>${s}</option>`).join('');
+
+    let html = `
+    <!-- 章节元数据 -->
+    <div class="meta-section">
+        <div class="form-group">
+            <label class="form-label">章节 ID</label>
+            <input class="form-input" value="${chapterData.chapter_id}" onchange="chapterData.chapter_id=this.value">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">标题</label>
+                <input class="form-input" value="${escapeHTML(chapterData.metadata.title)}" onchange="chapterData.metadata.title=this.value">
+            </div>
+            <div class="form-group">
+                <label class="form-label">副标题</label>
+                <input class="form-input" value="${escapeHTML(chapterData.metadata.subtitle)}" onchange="chapterData.metadata.subtitle=this.value">
+            </div>
+        </div>
+    </div>
+
+    <!-- 节点基础属性 -->
+    <div class="form-group">
+        <label class="form-label">节点名称（ID）</label>
+        <div class="form-row">
+            <input class="form-input" id="prop-node-name" value="${selectedNode}" placeholder="英文标识，如 route_shout">
+            <button class="btn btn-sm" onclick="renameNode()">重命名</button>
+        </div>
+        <div class="form-hint">仅限小写字母、数字和下划线</div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label class="form-label">说话人</label>
+            <select class="form-select" onchange="updateNode('speaker', this.value)">
+                ${speakerOpts}
+                <option value="__custom">自定义…</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label">表情</label>
+            <select class="form-select" onchange="updateNode('emotion', this.value || undefined)">
+                ${emoOpts}
+            </select>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label class="form-label">头像</label>
+            <select class="form-select" onchange="updateNode('avatar', this.value)">
+                ${avatarOpts}
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label">背景</label>
+            <select class="form-select" onchange="if(this.value)updateNode('background',this.value);else{delete chapterData.nodes[selectedNode].background;renderProperties();}">
+                ${bgOpts}
+            </select>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label class="form-label">台词 / 叙述文本</label>
+        <textarea class="form-textarea" rows="5" onchange="updateNode('text', this.value)"
+            placeholder="在这里写下对话或叙述…&#10;使用 {name} 插入玩家名字">${escapeHTML(node.text || '')}</textarea>
+    </div>
+
+    <!-- 效果系统 -->
+    <div class="effects-section">
+        <h4>⚡ 效果（进入此节点时触发）</h4>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">💰 现金变化</label>
+                <input class="form-input" type="number" value="${node.effects?.cash ?? ''}" placeholder="0"
+                    onchange="setEffect('cash', this.value ? parseInt(this.value) : undefined)">
+            </div>
+            <div class="form-group">
+                <label class="form-label">🔥 抓马变化</label>
+                <input class="form-input" type="number" value="${node.effects?.drama ?? ''}" placeholder="0"
+                    onchange="setEffect('drama', this.value ? parseInt(this.value) : undefined)">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="form-label">💖 好感度变化</label>
+            <div class="form-row" style="flex-wrap:wrap">
+                ${CHARACTERS.map(c => `<div class="form-group" style="min-width:80px">
+                    <label class="form-label" style="font-size:11px">${CHAR_NAMES[c]}</label>
+                    <input class="form-input" type="number" style="padding:5px 8px;font-size:12px"
+                        value="${node.effects?.relationships?.[c] ?? ''}" placeholder="0"
+                        onchange="setRel('${c}', this.value ? parseInt(this.value) : undefined)">
+                </div>`).join('')}
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">🏷️ 获得特质</label>
+                <input class="form-input" value="${(node.effects?.traits || []).join(', ')}"
+                    placeholder="毒舌大师, 贴心暖宝宝（逗号分隔）"
+                    onchange="setTraits(this.value)">
+            </div>
+            <div class="form-group">
+                <label class="form-label">🎒 获得道具</label>
+                <input class="form-input" value="${(node.effects?.items || []).join(', ')}"
+                    placeholder="cheesecake, guitar_pick（逗号分隔）"
+                    onchange="setItems(this.value)">
+            </div>
+        </div>
+    </div>
+
+    <!-- 选项 -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <label class="form-label" style="margin:0">🔀 选项（玩家选择）</label>
+        <button class="btn btn-sm btn-accent" onclick="addChoice()">＋ 添加选项</button>
+    </div>
+    <div id="choices-editor">
+        ${(node.choices || []).map((choice, i) => renderChoiceEditor(choice, i)).join('')}
+    </div>
+    ${(!node.choices || node.choices.length === 0) ? '<div style="text-align:center;padding:12px;color:var(--text-light);font-size:12px;border:1px dashed var(--border);border-radius:8px">无选项 = 故事终点（将显示通关弹窗）</div>' : ''}
+
+    <!-- 危险操作 -->
+    <div style="margin-top:20px;padding-top:14px;border-top:1px solid var(--border)">
+        <button class="btn btn-sm btn-danger" onclick="deleteNode()">🗑️ 删除此节点</button>
+    </div>`;
+
+    editor.innerHTML = html;
+}
+
+function renderChoiceEditor(choice, index) {
+    const nodeNames = Object.keys(chapterData.nodes);
+    const currentChapter = chapterData.chapter_id;
+
+    // 生成 next_node 选项
+    let nextNodeOpts = `<option value="">— 选择目标节点 —</option>`;
+    for (const n of nodeNames) {
+        const val = `${currentChapter}.${n}`;
+        const sel = choice.next_node === val ? 'selected' : '';
+        nextNodeOpts += `<option value="${val}" ${sel}>${n}</option>`;
+    }
+    // 添加跨章节选项
+    if (choice.next_node && !choice.next_node.startsWith(currentChapter + '.')) {
+        nextNodeOpts += `<option value="${choice.next_node}" selected>${choice.next_node}（跨章节）</option>`;
+    }
+
+    const cond = choice.condition || {};
+
+    return `<div class="choice-card">
+        <div class="choice-header">
+            <span class="choice-num">选项 ${index + 1}</span>
+            <button class="choice-delete" onclick="deleteChoice(${index})" title="删除">✕</button>
+        </div>
+        <div class="form-group">
+            <label class="form-label">选项文字</label>
+            <input class="form-input" value="${escapeHTML(choice.text || '')}"
+                onchange="updateChoice(${index}, 'text', this.value)">
+        </div>
+        <div class="form-group">
+            <label class="form-label">跳转目标</label>
+            <div class="form-row">
+                <select class="form-select" onchange="updateChoice(${index}, 'next_node', this.value)">
+                    ${nextNodeOpts}
+                </select>
+                <input class="form-input" style="max-width:120px" placeholder="或手动输入"
+                    value="${escapeHTML(choice.next_node || '')}"
+                    onchange="updateChoice(${index}, 'next_node', this.value)">
+            </div>
+        </div>
+        <!-- 条件 -->
+        <div class="condition-section">
+            <h4>🔒 解锁条件（可选）</h4>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" style="font-size:10px">💰 最低现金</label>
+                    <input class="form-input" type="number" value="${cond.cash_min ?? ''}" placeholder="无"
+                        onchange="setCondition(${index}, 'cash_min', this.value ? parseInt(this.value) : undefined)">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" style="font-size:10px">🔥 最低抓马</label>
+                    <input class="form-input" type="number" value="${cond.drama_min ?? ''}" placeholder="无"
+                        onchange="setCondition(${index}, 'drama_min', this.value ? parseInt(this.value) : undefined)">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" style="font-size:10px">🔥 最高抓马</label>
+                    <input class="form-input" type="number" value="${cond.drama_max ?? ''}" placeholder="无"
+                        onchange="setCondition(${index}, 'drama_max', this.value ? parseInt(this.value) : undefined)">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" style="font-size:10px">💖 最低好感</label>
+                    <input class="form-input" type="number" value="${cond.relationship_min ?? ''}" placeholder="无"
+                        onchange="setCondition(${index}, 'relationship_min', this.value ? parseInt(this.value) : undefined)">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" style="font-size:10px">💖 好感角色</label>
+                    <select class="form-select" onchange="setCondition(${index}, 'character', this.value || undefined)">
+                        <option value="">无</option>
+                        ${CHARACTERS.map(c => `<option value="${c}" ${cond.character === c ? 'selected' : ''}>${CHAR_NAMES[c]}</option>`).join('')}
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" style="font-size:10px">🏷️ 需要特质</label>
+                    <input class="form-input" value="${cond.trait_required || ''}" placeholder="无"
+                        onchange="setCondition(${index}, 'trait_required', this.value || undefined)">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" style="font-size:10px">🎒 需要道具</label>
+                    <input class="form-input" value="${cond.item_required || ''}" placeholder="无"
+                        onchange="setCondition(${index}, 'item_required', this.value || undefined)">
+                </div>
+            </div>
+        </div>
+    </div>`;
+}
+
+// ============================================================
+// 数据修改函数
+// ============================================================
+function updateNode(field, value) {
+    if (!selectedNode) return;
+    const node = chapterData.nodes[selectedNode];
+    if (value === undefined || value === '') {
+        delete node[field];
+    } else {
+        node[field] = value;
+    }
+    renderNodeList();
+    renderFlow();
+}
+
+function renameNode() {
+    if (!selectedNode) return;
+    const newName = document.getElementById('prop-node-name').value.trim();
+    if (!newName) { alert("节点名不能为空"); return; }
+    if (!/^[a-z0-9_]+$/.test(newName)) { alert("节点名只能包含小写字母、数字和下划线"); return; }
+    if (newName === selectedNode) return;
+    if (chapterData.nodes[newName]) { alert("节点名已存在"); return; }
+
+    // 重命名
+    chapterData.nodes[newName] = chapterData.nodes[selectedNode];
+    delete chapterData.nodes[selectedNode];
+
+    // 更新所有 next_node 引用
+    const oldRef = `${chapterData.chapter_id}.${selectedNode}`;
+    const newRef = `${chapterData.chapter_id}.${newName}`;
+    for (const node of Object.values(chapterData.nodes)) {
+        if (node.choices) {
+            for (const choice of node.choices) {
+                if (choice.next_node === oldRef) choice.next_node = newRef;
+            }
+        }
+    }
+
+    // 更新位置
+    nodePositions[newName] = nodePositions[selectedNode];
+    delete nodePositions[selectedNode];
+
+    selectedNode = newName;
+    renderNodeList();
+    renderFlow();
+    renderProperties();
+}
+
+function setEffect(field, value) {
+    if (!selectedNode) return;
+    const node = chapterData.nodes[selectedNode];
+    if (!node.effects) node.effects = {};
+    if (value === undefined) {
+        delete node.effects[field];
+        if (Object.keys(node.effects).length === 0) delete node.effects;
+    } else {
+        node.effects[field] = value;
+    }
+    renderProperties();
+}
+
+function setRel(char, value) {
+    if (!selectedNode) return;
+    const node = chapterData.nodes[selectedNode];
+    if (!node.effects) node.effects = {};
+    if (!node.effects.relationships) node.effects.relationships = {};
+    if (value === undefined) {
+        delete node.effects.relationships[char];
+        if (Object.keys(node.effects.relationships).length === 0) delete node.effects.relationships;
+        if (Object.keys(node.effects).length === 0) delete node.effects;
+    } else {
+        node.effects.relationships[char] = value;
+    }
+}
+
+function setTraits(value) {
+    if (!selectedNode) return;
+    const node = chapterData.nodes[selectedNode];
+    const traits = value.split(',').map(s => s.trim()).filter(Boolean);
+    if (!node.effects) node.effects = {};
+    if (traits.length === 0) {
+        delete node.effects.traits;
+        if (Object.keys(node.effects).length === 0) delete node.effects;
+    } else {
+        node.effects.traits = traits;
+    }
+}
+
+function setItems(value) {
+    if (!selectedNode) return;
+    const node = chapterData.nodes[selectedNode];
+    const items = value.split(',').map(s => s.trim()).filter(Boolean);
+    if (!node.effects) node.effects = {};
+    if (items.length === 0) {
+        delete node.effects.items;
+        if (Object.keys(node.effects).length === 0) delete node.effects;
+    } else {
+        node.effects.items = items;
+    }
+}
+
+// ============================================================
+// 选项操作
+// ============================================================
+function addChoice() {
+    if (!selectedNode) return;
+    const node = chapterData.nodes[selectedNode];
+    if (!node.choices) node.choices = [];
+    node.choices.push({ text: "新选项", next_node: "" });
+    renderProperties();
+    renderFlow();
+}
+
+function deleteChoice(index) {
+    if (!selectedNode) return;
+    chapterData.nodes[selectedNode].choices.splice(index, 1);
+    renderProperties();
+    renderFlow();
+}
+
+function updateChoice(index, field, value) {
+    if (!selectedNode) return;
+    const choice = chapterData.nodes[selectedNode].choices[index];
+    choice[field] = value;
+    renderFlow();
+}
+
+function setCondition(choiceIndex, field, value) {
+    if (!selectedNode) return;
+    const choice = chapterData.nodes[selectedNode].choices[choiceIndex];
+    if (!choice.condition) choice.condition = {};
+    if (value === undefined) {
+        delete choice.condition[field];
+        if (Object.keys(choice.condition).length === 0) delete choice.condition;
+    } else {
+        choice.condition[field] = value;
+    }
+}
+
+// ============================================================
+// 节点增删
+// ============================================================
+function addNode() {
+    let baseName = "new_node";
+    let i = 1;
+    while (chapterData.nodes[baseName + (i > 1 ? '_' + i : '')]) i++;
+    const name = baseName + (i > 1 ? '_' + i : '');
+
+    chapterData.nodes[name] = {
+        text: "",
+        speaker: "环境叙述",
+        avatar: "assets/player.png",
+        choices: []
+    };
+
+    // 自动布局
+    const names = Object.keys(chapterData.nodes);
+    const cols = Math.ceil(Math.sqrt(names.length));
+    const idx = names.length - 1;
+    nodePositions[name] = { x: 40 + (idx % cols) * 220, y: 40 + Math.floor(idx / cols) * 120 };
+
+    selectedNode = name;
+    renderNodeList();
+    renderFlow();
+    renderProperties();
+}
+
+function deleteNode() {
+    if (!selectedNode) return;
+    if (selectedNode === 'start') { alert("不能删除 start 节点"); return; }
+    if (!confirm(`确定要删除节点「${selectedNode}」吗？`)) return;
+
+    // 清理引用
+    const ref = `${chapterData.chapter_id}.${selectedNode}`;
+    for (const node of Object.values(chapterData.nodes)) {
+        if (node.choices) {
+            node.choices = node.choices.filter(c => c.next_node !== ref);
+        }
+    }
+
+    delete chapterData.nodes[selectedNode];
+    delete nodePositions[selectedNode];
+    selectedNode = null;
+    renderNodeList();
+    renderFlow();
+    renderProperties();
+}
+
+// ============================================================
+// 校验
+// ============================================================
+function validateAll() {
+    const panel = document.getElementById('validation-panel');
+    const issues = [];
+    const nodeNames = Object.keys(chapterData.nodes);
+    const chapterId = chapterData.chapter_id;
+
+    // 检查 start 节点
+    if (!chapterData.nodes['start']) {
+        issues.push({ type: 'error', msg: '缺少 start 节点（故事入口）' });
+    }
+
+    for (const [name, node] of Object.entries(chapterData.nodes)) {
+        const id = `${chapterId}.${name}`;
+
+        // 必填字段
+        if (!node.text) issues.push({ type: 'error', msg: `${name}: 缺少台词文本` });
+        if (!node.speaker) issues.push({ type: 'error', msg: `${name}: 缺少说话人` });
+        if (!node.avatar) issues.push({ type: 'warn', msg: `${name}: 缺少头像路径` });
+
+        // 选项检查
+        if (node.choices && node.choices.length > 0) {
+            for (let i = 0; i < node.choices.length; i++) {
+                const choice = node.choices[i];
+                if (!choice.text) issues.push({ type: 'warn', msg: `${name} 选项${i + 1}: 缺少选项文字` });
+                if (!choice.next_node) {
+                    issues.push({ type: 'error', msg: `${name} 选项${i + 1}: 缺少跳转目标` });
+                } else {
+                    // 检查目标是否存在
+                    const targetChapter = choice.next_node.split('.')[0];
+                    const targetNode = choice.next_node.split('.').slice(1).join('.');
+                    if (targetChapter === chapterId && !chapterData.nodes[targetNode]) {
+                        issues.push({ type: 'error', msg: `${name} 选项${i + 1}: 目标节点「${targetNode}」不存在` });
+                    }
+                }
+
+                // 条件一致性
+                if (choice.condition?.relationship_min && !choice.condition?.character) {
+                    issues.push({ type: 'warn', msg: `${name} 选项${i + 1}: 设置了最低好感但未指定角色` });
+                }
+            }
+        }
+    }
+
+    // 死胡同检测
+    for (const [name, node] of Object.entries(chapterData.nodes)) {
+        if (name === 'start') continue;
+        const ref = `${chapterId}.${name}`;
+        const isReferenced = Object.values(chapterData.nodes).some(n =>
+            n.choices?.some(c => c.next_node === ref)
+        );
+        if (!isReferenced) {
+            issues.push({ type: 'warn', msg: `${name}: 没有被任何节点引用（可能是跨章节入口或死胡同）` });
+        }
+    }
+
+    // 渲染结果
+    if (issues.length === 0) {
+        panel.innerHTML = '<div class="validation-item ok">✅ 校验通过！剧本结构完整，无问题。</div>';
+    } else {
+        panel.innerHTML = issues.map(i =>
+            `<div class="validation-item ${i.type}">${i.type === 'error' ? '❌' : '⚠️'} ${i.msg}</div>`
+        ).join('');
+    }
+}
+
+// ============================================================
+// 工具函数
+// ============================================================
+function escapeHTML(s) {
+    if (!s) return '';
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+</script>
+</body>
+</html>
