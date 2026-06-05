@@ -84,6 +84,148 @@ body.game-started #status-bar, body.game-started #stage, body.game-started #side
 .status-left { display: flex; gap: 12px; align-items: center; }
 .stat-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: var(--radius-pill); font-size: 14px; font-weight: 600; background: #fff; border: 1px solid rgba(0,0,0,0.05); box-shadow: var(--shadow-soft); }
 .cash-chip { color: #B8860B; } .drama-chip { color: #C0392B; }
+.time-chip { background: rgba(52, 152, 219, .12); color: #2980B9; }
+.ap-chip { background: rgba(241, 196, 15, .12); color: #D4AC0D; }
+.stress-chip { background: rgba(160, 145, 130, .1); color: #7A7067; transition: all .3s ease; }
+.stress-chip.stress-warning { background: rgba(243, 156, 18, .15); color: #E67E22; animation: stressPulse 1.5s ease-in-out infinite; }
+.stress-chip.stress-danger { background: rgba(231, 76, 60, .2); color: #C0392B; animation: stressPulse 0.8s ease-in-out infinite; }
+@keyframes stressPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+/* === 可视化地图容器 === */
+.daily-map-container {
+    position: relative;
+    width: 100%; height: 100%;
+    aspect-ratio: 16 / 10;
+    background-image: url('assets/map_background.jpg');
+    background-size: cover;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+    border-radius: 0;
+    overflow: hidden;
+}
+.daily-map-container::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.25);
+    backdrop-filter: contrast(1.1);
+    pointer-events: none;
+    z-index: 1;
+    transform: none;
+    left: 0;
+    top: 0;
+    font-size: 0;
+}
+
+/* === 地图图钉 === */
+.map-pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    cursor: pointer; z-index: 10;
+    transition: transform 0.2s var(--ease-bounce);
+}
+.map-pin:hover { transform: translate(-50%, -50%) scale(1.15); z-index: 20; }
+.map-pin:active { transform: translate(-50%, -50%) scale(0.95); }
+
+.map-pin-icon {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: rgba(255,255,255,.9); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 2px solid rgba(255,255,255,.8);
+    box-shadow: 0 4px 16px rgba(0,0,0,.12), 0 0 0 3px rgba(255,255,255,.5);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; transition: all 0.2s ease;
+}
+.map-pin:hover .map-pin-icon {
+    box-shadow: 0 6px 24px rgba(0,0,0,.18), 0 0 0 4px rgba(110,207,178,.4);
+    border-color: var(--c-chandler);
+}
+.map-pin.loc-cafe .map-pin-icon { background: rgba(255,248,240,.95); }
+.map-pin.loc-monica .map-pin-icon { background: rgba(255,240,245,.95); }
+.map-pin.loc-joey .map-pin-icon { background: rgba(255,250,240,.95); }
+.map-pin.loc-museum .map-pin-icon { background: rgba(240,245,255,.95); }
+.map-pin.loc-street .map-pin-icon { background: rgba(245,245,240,.95); }
+.map-pin.loc-home .map-pin-icon { background: rgba(240,248,240,.95); }
+
+.map-pin-label {
+    font-size: 11px; font-weight: 600; color: var(--text-primary);
+    background: rgba(255,255,255,.85); padding: 2px 8px; border-radius: 8px;
+    white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    pointer-events: none;
+}
+
+/* === 地点弹出面板 === */
+.location-panel {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.9);
+    width: 340px; max-width: 90vw; max-height: 70vh;
+    background: rgba(255,255,255,.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,.6); border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.15);
+    z-index: 1000; opacity: 0; transition: all 0.25s var(--spring);
+    overflow: hidden; display: flex; flex-direction: column;
+}
+.location-panel.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+/* 面板遮罩：防止误触图钉 + 聚焦视觉 */
+.location-panel::before {
+    content: "";
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.15);
+    z-index: -1;
+    pointer-events: auto;
+}
+
+.panel-header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 16px 20px; border-bottom: 1px solid rgba(0,0,0,.06);
+}
+.panel-icon { font-size: 28px; }
+.panel-title { font-size: 16px; font-weight: 700; color: var(--text-primary); flex: 1; margin: 0; }
+.panel-close-btn {
+    width: 28px; height: 28px; border-radius: 50%; border: none;
+    background: rgba(0,0,0,.06); color: var(--text-secondary);
+    font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all .15s ease;
+}
+.panel-close-btn:hover { background: rgba(231,76,60,.15); color: #C0392B; }
+
+.panel-actions {
+    padding: 12px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+}
+.panel-action-btn {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 16px; border: 1px solid rgba(0,0,0,.06); border-radius: 12px;
+    background: #fff; cursor: pointer; transition: all .2s ease; font-family: inherit;
+}
+.panel-action-btn:hover { border-color: var(--c-chandler); background: rgba(110,207,178,.06); transform: translateY(-1px); }
+.panel-action-btn:active { transform: scale(0.98); }
+.panel-action-btn.disabled { opacity: 0.4; cursor: not-allowed; background: #f8f8f8; }
+.panel-action-btn.disabled:hover { border-color: rgba(0,0,0,.06); background: #f8f8f8; transform: none; }
+
+.panel-action-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.panel-action-cost { font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+
+/* === 地图模式：隐藏对话框，展开舞台 === */
+body.map-mode #dialogue-box { opacity: 0; pointer-events: none; height: 0; padding: 0; overflow: hidden; }
+body.map-mode #stage { bottom: 0; }
+body.map-mode #stage #bg-layer { display: none; }
+body.map-mode #stage #avatar-layer { display: none; }
+body.map-mode #daily-map {
+    position: absolute; inset: 0; top: var(--statusbar-h);
+    z-index: 15;
+}
+
+/* === 压力警告 === */
+body.stress-warning .stress-chip { animation: stressPulse 1.5s infinite; }
+body.stress-critical .stress-chip { animation: stressPulse 0.8s infinite; background: rgba(231, 76, 60, 0.3); }
+
+/* === 移动端适配 === */
+@media (max-width: 600px) {
+    .map-pin-icon { width: 44px; height: 44px; font-size: 20px; }
+    .map-pin-label { font-size: 10px; }
+    .location-panel { width: 92vw; max-height: 60vh; }
+    .panel-action-btn { padding: 10px 12px; }
+}
+
 .ep-progress-bar { width: 100px; height: 6px; background: rgba(0,0,0,.04); border-radius: var(--radius-pill); overflow: hidden; position: relative; margin-left: 10px; }
 .ep-progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--c-chandler), var(--c-joey)); border-radius: var(--radius-pill); transition: width .8s var(--spring); }
 .ep-progress-label { position: absolute; right: -36px; top: -3px; font-size: 11px; color: var(--text-secondary); font-weight: 600; }

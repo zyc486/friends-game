@@ -30,8 +30,11 @@
     <!-- 状态栏 -->
     <header id="status-bar">
         <div class="status-left">
+            <span class="stat-chip time-chip"><span class="chip-icon">📆</span><span id="time-display">Day 1 🌅 上午</span></span>
+            <span class="stat-chip ap-chip"><span class="chip-icon">⚡</span><span id="ap-display">3/3</span></span>
             <span class="stat-chip cash-chip"><span class="chip-icon">💰</span><span id="cash-value">200</span></span>
             <span class="stat-chip drama-chip"><span class="chip-icon">🔥</span><span id="drama-value">0</span></span>
+            <span class="stat-chip stress-chip"><span class="chip-icon">😤</span><span id="stress-value">0</span></span>
             <div class="ep-progress-bar" title="本集进度"><div class="ep-progress-fill" id="episode-progress-fill"></div><span class="ep-progress-label" id="episode-progress-label">0%</span></div>
         </div>
         <div class="status-right">
@@ -106,6 +109,7 @@
     </section>
 
     <!-- 引擎加载区 (v5.0: 剧本通过 fetch 异步加载 data/*.json) -->
+    <script src="data.js"></script>
     <script src="game.js"></script>
 </body>
 </html>

@@ -1,0 +1,169 @@
+{
+    "chapter_id": "ep1_0_prelude",
+    "metadata": { "title": "第0集", "subtitle": "你好，新邻居" },
+    "nodes": {
+        "start": {
+            "text": "欢迎来到纽约。你——{name}——正拖着最后一个大纸箱在格林威治村四楼的走廊苟延残喘。\n左边（4号门）传出莫妮卡尖锐的吼声和疯狂的吸尘器轰鸣；右边（3号门）是桌上足球的猛烈撞击声。\n就在你掏钥匙时，纸箱底座光荣罢工，你的零食、内裤和杂物瞬间铺满了一地……",
+            "speaker": "环境叙述",
+            "background": "assets/bg_hallway.svg",
+            "avatar": "assets/player.png",
+            "choices": [
+                { "text": "破罐子破摔地大吼：'该死！走廊里就没人能搭把手吗？！'", "next_node": "ep1_0_prelude.route_shout" },
+                { "text": "叹口气蹲下收拾，顺手把4号门垫上的饼干渣按颜色分拣了一下。", "next_node": "ep1_0_prelude.route_clean" },
+                { "text": "狂敲3号门：'外卖！你们的豪华双拼披萨到了！'", "next_node": "ep1_0_prelude.route_pizza" }
+            ]
+        },
+        "route_shout": {
+            "text": "3号门开了。钱德勒靠在门框上：'哦，太好了，我还以为走廊里缺个活体警报器呢。Could you BE any louder?'\n乔伊从他腋下钻出脑袋，眼睛直勾勾盯着地上的垃圾：'Hey, how you doin'? 那个没拆封的多力多滋你还吃吗？'",
+            "speaker": "钱德勒 & 乔伊",
+            "avatar": "assets/chandler.svg",
+            "effects": { "relationships": { "chandler": -2, "joey": 5 }, "drama": 5 },
+            "choices": [
+                { "text": "把薯片扔给乔伊：'归你了，代价是帮我把箱子弄进去。'", "next_node": "ep1_0_prelude.joey_helper" },
+                { "text": "对钱德勒翻白眼：'总比住在里面当个没感情的冷笑话发射器强。'", "next_node": "ep1_0_prelude.chandler_respect" }
+            ]
+        },
+        "route_clean": {
+            "text": "4号门猛地拉开。莫妮卡死死盯着你的手：'天哪……你不仅在收拾，你还顺着门垫的流苏理顺了它们？！快进来！我刚烤了曲奇！别管你的破箱子了，带上你那完美的强迫症灵魂给我进来！'",
+            "speaker": "莫妮卡",
+            "avatar": "assets/monica.svg",
+            "emotion": "happy",
+            "background": "assets/bg_hallway.svg",
+            "effects": { "relationships": { "monica": 15 } },
+            "choices": [
+                { "text": "被吓了一跳但为了曲奇：'呃……好吧，谢谢。'", "next_node": "ep1_0_prelude.meet_ross" }
+            ]
+        },
+        "route_pizza": {
+            "text": "'披萨？！'乔伊满脸放光地冲出来，看到一地狼藉后瞬间垮起脸。钱德勒在后面大笑：'经典的披萨诈骗案。恭喜你乔伊，你连一滴番茄酱都没骗到。'",
+            "speaker": "乔伊 & 钱德勒",
+            "avatar": "assets/joey.svg",
+            "background": "assets/bg_hallway.svg",
+            "effects": { "relationships": { "joey": -2, "chandler": 5 } },
+            "choices": [
+                { "text": "掏出5美金：'算我欠你们的，帮个忙，等下请你们吃真披萨。'", "next_node": "ep1_0_prelude.buy_pizza", "condition": { "cash_min": 5 } },
+                { "text": "耸耸肩：'披萨没有，但一包多力多滋换个劳动力干不干？'", "next_node": "ep1_0_prelude.joey_helper" }
+            ]
+        },
+        "joey_helper": {
+            "text": "乔伊单手拎起你的箱子。钱德勒耸耸肩：'看来一包碳水就能雇到纽约最棒的失业演员。对了，莫妮卡说她哥哥今天离婚，等会我们要去咖啡馆看他崩溃，你要来看热闹吗？'",
+            "speaker": "钱德勒",
+            "avatar": "assets/chandler.svg",
+            "effects": { "relationships": { "joey": 8, "chandler": 3 } },
+            "choices": [
+                { "text": "'免费的家庭抓马？算我一个。'", "next_node": "ep1_0_prelude.meet_ross" }
+            ]
+        },
+        "chandler_respect": {
+            "text": "钱德勒愣了一下，拍了拍乔伊：'看，新邻居会说人话！我喜欢这家伙。'\n乔伊还在嚼薯片：'我更喜欢这包薯片。'\n钱德勒指了指对面：'说真的，莫妮卡那个倒霉哥哥今天刚离婚，我们要去咖啡馆嘲笑……不，安慰他。一起来吧。'",
+            "speaker": "钱德勒",
+            "avatar": "assets/chandler.svg",
+            "effects": { "relationships": { "chandler": 10, "joey": 2 } },
+            "choices": [
+                { "text": "'走吧，我正需要点乐子。'", "next_node": "ep1_0_prelude.meet_ross" }
+            ]
+        },
+        "buy_pizza": {
+            "text": "乔伊以迅雷不及掩耳之势抽走美钞：'成交！兄弟，你的事就是我的事！'\n钱德勒无语地摇头：'为了庆祝你破财，等会儿跟我们去咖啡馆吧，莫妮卡的哥哥刚被老婆甩了，我们需要多一个人分担他的哀嚎。'",
+            "speaker": "乔伊",
+            "avatar": "assets/joey.svg",
+            "emotion": "happy",
+            "effects": { "cash": -5, "relationships": { "joey": 12, "chandler": 5 } },
+            "choices": [
+                { "text": "'听起来很惨，带路吧。'", "next_node": "ep1_0_prelude.meet_ross" }
+            ]
+        },
+        "meet_ross": {
+            "text": "莫妮卡客厅的沙发上瘫着一个满脸写着'我很惨'的男人。\n'Hi...' 罗斯发出一声极度拖沓、充满鼻音的叹息，'卡罗尔今天把她的东西都搬走了。她甚至拿走了一半的制冰格。谁会需要半个制冰格？！'",
+            "speaker": "罗斯",
+            "avatar": "assets/ross.svg",
+            "emotion": "sad",
+            "background": "assets/bg_hallway.svg",
+            "choices": [
+                { "text": "假装同情：'太惨了，你要是不嫌弃，我家有个旧冰格可以借你。'", "next_node": "ep1_0_prelude.ross_comfort_a" },
+                { "text": "刻薄吐槽：'往好处想，现在制冰格的产权完全明晰了。'", "next_node": "ep1_0_prelude.ross_comfort_b" },
+                { "text": "递给他一杯水，做一个安静的吃瓜群众。", "next_node": "ep1_0_prelude.ross_comfort_c" }
+            ]
+        },
+        "ross_comfort_a": {
+            "text": "罗斯幽怨地看了你一眼：'谢谢你，新来的。但我心里的洞是制冰格填不满的。'\n莫妮卡把抹布一摔：'够了罗斯！你在这儿哀嚎已经弄脏了我的空气，我们去 Central Perk！'",
+            "speaker": "罗斯",
+            "avatar": "assets/ross.svg",
+            "emotion": "sad",
+            "effects": { "relationships": { "ross": 5, "monica": 5 } },
+            "choices": [
+                { "text": "跟着这群疯子下楼", "next_node": "ep1_0_prelude.meet_phoebe" }
+            ]
+        },
+        "ross_comfort_b": {
+            "text": "钱德勒爆发出一阵狂笑：'哈哈！新邻居加一分！'\n罗斯翻了个大大的白眼，气急败坏：'这不好笑！那是我心爱的制冰格！'\n莫妮卡拍手：'行了，所有人，咖啡馆集合，免得罗斯在这里发霉。'",
+            "speaker": "环境叙述",
+            "avatar": "assets/player.png",
+            "effects": { "relationships": { "chandler": 10, "ross": -2 }, "drama": 8 },
+            "choices": [
+                { "text": "跟着大家出门", "next_node": "ep1_0_prelude.meet_phoebe" }
+            ]
+        },
+        "ross_comfort_c": {
+            "text": "罗斯接过水，可怜巴巴地喝了一口：'卡罗尔说她爱上了别人……一个女人。我甚至都没法跟那个男的打一架！'\n乔伊认真地点头：'如果你想打架，我可以教你几招，但我不打女人。'",
+            "speaker": "罗斯",
+            "avatar": "assets/ross.svg",
+            "emotion": "sad",
+            "effects": { "relationships": { "ross": 8 }, "drama": 5 },
+            "choices": [
+                { "text": "拍拍罗斯的肩膀：'走吧，去喝杯咖啡。'", "next_node": "ep1_0_prelude.meet_phoebe" }
+            ]
+        },
+        "meet_phoebe": {
+            "text": "刚走到楼梯口，一个神神叨叨的女孩蹦了上来。\n'嗨！我感觉到了一股极度混乱的能量场！'菲比指着你，'你是新搬来的对不对？我是菲比！宇宙告诉我今天会遇到一个跟箱子搏斗的人！'\n她不由分说地在你手腕上系了一根脏兮兮的彩色毛线。",
+            "speaker": "菲比",
+            "avatar": "assets/phoebe.svg",
+            "emotion": "happy",
+            "background": "assets/bg_hallway.svg",
+            "effects": { "relationships": { "phoebe": 12 } },
+            "choices": [
+                { "text": "警惕地看着毛线：'这东西……洗过吗？'", "next_node": "ep1_0_prelude.phoebe_touch" },
+                { "text": "配合她的演出：'没错，我的灵体刚跟瓦楞纸箱打了一架。'", "next_node": "ep1_0_prelude.phoebe_vibe" }
+            ]
+        },
+        "phoebe_touch": {
+            "text": "菲比理直气壮：'当然没有，洗了就破坏它的原生磁场了！'\n莫妮卡在旁边倒抽了一口凉气，显然对'没洗过'三个字产生了生理不适。\n菲比对你眨眨眼：'走吧，我们去咖啡馆，那里的沙发有吸取负能量的特殊功效。'",
+            "speaker": "菲比",
+            "avatar": "assets/phoebe.svg",
+            "emotion": "happy",
+            "effects": { "relationships": { "phoebe": 5, "monica": 5 } },
+            "choices": [
+                { "text": "和大家一起前往 Central Perk", "next_node": "ep1_0_prelude.first_coffee" }
+            ]
+        },
+        "phoebe_vibe": {
+            "text": "菲比兴奋地倒吸一口气：'我就知道！你身上有一种特别像陈年海带的光环！'\n罗斯幽幽地飘过来：'海带又怎样……最后都会被冲上沙滩风干……就像我的婚姻。'\n菲比拍了拍罗斯的头：'乖，一会儿给你买个大松饼。'",
+            "speaker": "菲比",
+            "avatar": "assets/phoebe.svg",
+            "emotion": "happy",
+            "effects": { "relationships": { "phoebe": 15, "ross": 2 } },
+            "choices": [
+                { "text": "和大家一起前往 Central Perk", "next_node": "ep1_0_prelude.first_coffee" }
+            ]
+        },
+        "first_coffee": {
+            "text": "Central Perk 咖啡馆。那张标志性的橙色大沙发上挤满了这群怪人。\n莫妮卡在强迫症发作擦桌子，钱德勒在抱怨座位太硬，乔伊在直勾勾地盯着隔壁桌女生的腿。\n罗斯坐在最边上，手里捏着咖啡杯像捏着仇人：'我不想单身……我只想再次结婚。'",
+            "speaker": "环境叙述",
+            "avatar": "assets/player.png",
+            "background": "assets/bg_central.svg",
+            "choices": [
+                { "text": "嘲笑罗斯：'别乱许愿，万一现在天上掉个新娘下来砸死你呢？'", "next_node": "ep1_0_prelude.first_night" },
+                { "text": "加入乔伊：'隔壁桌那个穿红裙子的确实不错。'", "next_node": "ep1_0_prelude.first_night" }
+            ]
+        },
+        "first_night": {
+            "text": "你在沙发上找了个舒服的角落。\n你刚搬来纽约不到两个小时，就认识了一个强迫症厨师、一个毒舌男、一个饿死鬼演员、一个神婆，还有一个怨妇般的古生物学家。\n这就是你的新生活。乱七八糟，但似乎还挺有乐子的。\n\n【第0集：你好，新邻居 · 完】",
+            "speaker": "环境叙述",
+            "avatar": "assets/player.png",
+            "effects": { "relationships": { "monica": 2, "chandler": 2, "joey": 2, "phoebe": 2, "ross": 2 } },
+            "choices": [
+                { "text": "第二天——推开 Central Perk 的门……", "next_node": "ep1_1_pilot.start" }
+            ]
+        }
+    }
+}

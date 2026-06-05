@@ -3,261 +3,239 @@
     "metadata": { "title": "第1-4集", "subtitle": "乔治·斯特凡诺普洛斯之夜" },
     "nodes": {
         "start": {
-            "text": "十月初的傍晚，Central Perk 弥漫着南瓜拿铁的香气。你推开门，发现所有人都在——但气氛截然不同。\n瑞秋正紧紧攥着一个信封，兴奋得原地蹦跳：'我的第一张工资支票！我人生中第一次靠自己赚的钱！你们觉得有多少？五百？八百？'\n而沙发另一端，罗斯正以胎儿姿势蜷缩在角落里，喃喃自语：'卡罗尔今天把我的恐龙模型也搬走了……那是我五岁时的圣诞礼物……'\n乔伊凑到你耳边：'我们今晚得想办法把他拖出去。冰球比赛，我有两张票——不，三张，我刚偷了钱德勒钱包里的零钱又买了一张。'",
+            "text": "十月初的傍晚，Central Perk 咖啡馆。\n瑞秋正紧紧攥着一个信封，像拿着彩票一样激动：'我的第一张工资支票！我人生中第一次靠自己赚的钱！你们觉得有多少？'\n而在沙发另一端，罗斯正像一滩烂泥一样瘫着：'卡罗尔今天把我的恐龙模型也搬走了……她为什么要拿走一只能喷水的双冠龙？'\n乔伊凑到你耳边：'我们今晚得想办法把罗斯拖出去。游骑兵队的冰球比赛，我有三张票——确切地说，我刚从钱德勒的硬币罐里'借'了点钱买的。'",
             "speaker": "环境叙述",
             "background": "assets/bg_central.svg",
             "avatar": "assets/player.png",
             "choices": [
-                { "text": "先看看瑞秋的工资支票有多少", "next_node": "ep1_4_stephanopoulos.rachel_check" },
-                { "text": "先去安慰角落里的罗斯", "next_node": "ep1_4_stephanopoulos.ross_comfort" }
+                { "text": "先去围观瑞秋的工资单", "next_node": "ep1_4_stephanopoulos.rachel_check" },
+                { "text": "先去嘲笑角落里的罗斯", "next_node": "ep1_4_stephanopoulos.ross_comfort" }
             ]
         },
         "rachel_check": {
-            "text": "瑞秋颤抖着撕开信封，脸上的笑容在看到数字的瞬间凝固了。\n'……$73？'她的声音像蚊子一样小，'七十三美金？我上个月买的一杯咖啡就花了这个数！'\n莫妮卡试图安慰她：'瑞秋，这是服务员的正常工资。加上小费其实——'\n'小费？！'瑞秋把支票拍在桌上，'那个秃头男人给了我两毛五的小费！两毛五！他点了一杯双份浓缩加燕麦奶加三份糖浆的特调，花了我十五分钟，然后给了我一枚可以塞进鼻孔的硬币！'\n钱德勒在旁边举手：'我有一个严肃的问题——你真的把那枚硬币塞进鼻孔了吗？'",
+            "text": "瑞秋满怀期待地撕开信封，脸上的笑容瞬间凝固，甚至开始微微抽搐。\n'……$73？'她的声音尖锐得差点震碎咖啡杯，'七十三美金？！那个叫 FICA 的混蛋到底是谁，他凭什么从我的支票里抢钱？！'\n莫妮卡无奈地扶额：'欢迎来到税务世界，瑞秋。'\n钱德勒靠过来：'往好处想，如果你每天不吃不喝，攒个十年就能买得起你脚上那双靴子了。'",
             "speaker": "瑞秋",
             "avatar": "assets/rachel.svg",
             "emotion": "angry",
             "effects": { "drama": 8, "relationships": { "rachel": 5, "chandler": 3 } },
             "choices": [
-                { "text": "安慰瑞秋：'第一张支票都是这样的，以后会好的。'", "next_node": "ep1_4_stephanopoulos.rachel_comfort" },
-                { "text": "分享自己的经历：'我刚搬来的时候，连房租都差点交不起。'", "next_node": "ep1_4_stephanopoulos.rachel_share" },
-                { "text": "请瑞秋喝一杯咖啡安慰她（$4）", "next_node": "ep1_4_stephanopoulos.rachel_coffee", "condition": { "cash_min": 4 } }
+                { "text": "无情补刀：'这点钱大概只够在曼哈顿买个带拉链的纸箱。'", "next_node": "ep1_4_stephanopoulos.rachel_comfort" },
+                { "text": "看热闹不嫌事大：'所以你要去街头打劫那个叫 FICA 的人吗？算我一个。'", "next_node": "ep1_4_stephanopoulos.rachel_share" },
+                { "text": "花4刀请她喝咖啡，体验一把当大款的快感", "next_node": "ep1_4_stephanopoulos.rachel_coffee", "condition": { "cash_min": 4 } }
             ]
         },
         "rachel_comfort": {
-            "text": "瑞秋深吸一口气：'你说得对。至少这是我自己赚的。不是爸爸的信用卡，不是巴里的附属账户。是我，瑞秋·格林，用自己的双手端了三百杯咖啡换来的。'\n她看着那张支票，眼眶微微泛红：'虽然只够买一双打折的袜子。'\n莫妮卡搂住她：'欢迎来到成年人的世界。它很穷，但很自由。'",
+            "text": "瑞秋气呼呼地把支票拍在桌上：'我端了整整一个星期的盘子！那个秃头男人的卡布奇诺要求比登月还复杂，结果他只给了我两毛五的小费！'\n莫妮卡叹气：'这就是服务业，习惯就好。'\n瑞秋瞪大眼睛：'习惯？我爸爸随便给我买个发圈都不止七十三美金！'",
             "speaker": "瑞秋",
             "avatar": "assets/rachel.svg",
             "emotion": "sad",
-            "effects": { "relationships": { "rachel": 10, "monica": 5 } },
+            "effects": { "relationships": { "rachel": 5 } },
             "choices": [
-                { "text": "继续听她们聊天", "next_node": "ep1_4_stephanopoulos.group_evening" }
+                { "text": "继续听这群人瞎扯", "next_node": "ep1_4_stephanopoulos.group_evening" }
             ]
         },
         "rachel_share": {
-            "text": "瑞秋惊讶地看着你：'你？你看起来那么从容，我以为你一直都很会过日子。'\n你苦笑着：'我刚搬来的第一个月，冰箱里只有半瓶酱油和一个过期的酸奶。我每天数着硬币过日子，连地铁都舍不得坐，走路四十分钟去面试。'\n菲比突然从角落冒出来：'我以前住在车里的时候，每天的预算是一块五。但你知道吗？那是我人生中最自由的日子。因为我不需要对任何人交代任何事。'\n瑞秋沉默了很久，然后轻声说：'谢谢你们。我突然觉得七十三美金也没那么少了。'",
+            "text": "菲比突然从沙发背后冒出来，眼神发亮：'如果你真的要打劫，我知道黑市怎么走！我有个叫'长刀比利'的朋友可以提供装备！'\n瑞秋绝望地捂住脸：'我不想打劫，我只想要回我的钱！'\n你耸耸肩：'放弃吧，FICA 是联邦保险费，打劫国税局你可能得去关塔那摩度假了。'",
             "speaker": "环境叙述",
-            "avatar": "assets/player.png",
-            "emotion": "love",
-            "effects": { "relationships": { "rachel": 15, "phoebe": 8 } },
+            "avatar": "assets/phoebe.svg",
+            "emotion": "happy",
+            "effects": { "relationships": { "rachel": 5, "phoebe": 8 }, "drama": 5 },
             "choices": [
-                { "text": "继续听她们聊天", "next_node": "ep1_4_stephanopoulos.group_evening" }
+                { "text": "继续听大家瞎扯", "next_node": "ep1_4_stephanopoulos.group_evening" }
             ]
         },
         "rachel_coffee": {
-            "text": "你悄悄起身，对古恩瑟比了个手势。一分钟后，一杯冒着热气的焦糖玛奇朵放在了瑞秋面前。\n瑞秋愣住了：'你……你为什么对我这么好？'\n你耸耸肩：'你刚用七十三美金的工资请了全纽约最贵的婚礼逃跑，至少值得一杯五块钱的咖啡。'\n瑞秋噗嗤一声笑了出来，这是她今天第一次笑。她端起杯子，认真地说：'{name}，如果有一天我成了有钱人，我一定请你喝一辈子的咖啡。'\n钱德勒在旁边举手：'那我呢？' 瑞秋：'你刚才嘲笑我的工资，所以你什么都没有。'",
+            "text": "你对古恩瑟打了个响指，端来一杯最贵的焦糖玛奇朵。你把咖啡推到瑞秋面前：'喝吧，算我的。就当救济纽约最新晋的赤贫阶层了。'\n瑞秋感动得差点哭出来：'{name}，你是我现在唯一的金主了！如果我饿死了，记得把我的骨灰装在一个名牌包里。'\n钱德勒举手：'既然你这么大方，能借我点钱买包烟吗？' 你无情地拒绝了他。",
             "speaker": "瑞秋",
             "avatar": "assets/rachel.svg",
             "emotion": "happy",
-            "effects": { "cash": -4, "relationships": { "rachel": 20, "chandler": -2 } },
+            "effects": { "cash": -4, "relationships": { "rachel": 15, "chandler": -2 } },
             "choices": [
-                { "text": "继续听她们聊天", "next_node": "ep1_4_stephanopoulos.group_evening" }
+                { "text": "继续听大家讨论今晚的计划", "next_node": "ep1_4_stephanopoulos.group_evening" }
             ]
         },
         "ross_comfort": {
-            "text": "你走到罗斯身边坐下。他抬起头，眼圈红红的：'{name}，你说，一个成年男人因为失去了一套塑料恐龙模型而哭泣，是不是很可悲？'\n钱德勒从沙发上探过头：'如果不可悲的话，那我上周因为打翻了一杯咖啡而对着墙壁骂了十分钟就更不可悲了。'\n罗斯瞪了他一眼：'那是我五岁时的圣诞礼物。我给每只恐龙都取了名字。那只霸王龙叫'罗伯特'。'\n乔伊认真地说：'我觉得罗伯特现在一定在一个更好的地方，和奇奇在一起。'\n罗斯：'……乔伊，奇奇是狗，罗伯特是恐龙。它们不是一个物种。'\n乔伊：'在天堂没有物种之分。'",
+            "text": "你走到罗斯身边。他看起来像刚参加完自己的葬礼：'你懂那种感觉吗？那是一只绝版的霸王龙，它甚至还能发出吼叫！而现在，它正在卡罗尔和苏珊的女同性恋爱巢里！'\n钱德勒从沙发上探过头：'罗斯，如果你再为了一个塑料玩具哭鼻子，我就把你也送去那个女同性恋爱巢。'\n罗斯瞪了他一眼：'你根本不懂古生物学者的浪漫！'",
             "speaker": "罗斯",
             "avatar": "assets/ross.svg",
             "emotion": "sad",
-            "effects": { "relationships": { "ross": 8, "chandler": 3, "joey": 5 } },
+            "effects": { "relationships": { "ross": 5, "chandler": 5 } },
             "choices": [
-                { "text": "继续听他们的对话", "next_node": "ep1_4_stephanopoulos.group_evening" }
+                { "text": "大家开始讨论晚上的计划", "next_node": "ep1_4_stephanopoulos.group_evening" }
             ]
         },
         "group_evening": {
-            "text": "天色渐暗，大家开始讨论晚上的计划。\n乔伊兴奋地挥舞着三张冰球票：'今晚纽约游骑兵队主场！罗斯，你需要运动、酒精和暴力来治愈你的心碎！'\n罗斯无精打采地缩在沙发里：'我不想去。我只想躺在这里，像一块被遗忘的奶酪一样慢慢变质。'\n莫妮卡从厨房探出头：'瑞秋、菲比，今晚我们搞个女生之夜！我买了红酒和面膜，我们可以边敷面膜边吐槽男人。'\n瑞秋眼睛一亮：'面膜？我已经三个星期没有护肤了！我的毛孔都在抗议！'\n菲比认真地说：'我感应到了两种完全不同的能量场——一种充满肾上腺素和暴力，一种充满红酒和八卦。你们选哪一种？'\n\n所有人都看向你，等你做决定。",
+            "text": "天色渐暗，大家开始分配阵营。\n乔伊兴奋地挥舞着冰球票：'今晚，纽约游骑兵队主场！罗斯，你需要暴力和流血来治愈你的心碎！'\n莫妮卡从厨房探出头：'瑞秋、菲比，今晚女生之夜！我准备了红酒和面膜，我们可以一边做面部护理一边痛骂前男友！'\n菲比闭上眼睛：'我感应到了，冰球馆里充满了肾上腺素和断牙的腥味，而公寓里有奶酪的香气。'\n\n所有人都看向你，等你做决定。作为第七人，你想去哪边凑热闹？",
             "speaker": "环境叙述",
             "background": "assets/bg_central.svg",
             "avatar": "assets/player.png",
             "effects": { "drama": 5 },
             "choices": [
-                { "text": "跟乔伊和钱德勒去看冰球赛，顺便把罗斯拖出去", "next_node": "ep1_4_stephanopoulos.hockey_start" },
-                { "text": "留在莫妮卡家参加女生睡衣派对", "next_node": "ep1_4_stephanopoulos.slumber_start" },
-                { "text": "先去冰球赛看一会儿，然后回来加入女生派对", "next_node": "ep1_4_stephanopoulos.hockey_start", "condition": { "drama_min": 15 } }
+                { "text": "跟男生去看冰球，期待看到有人被打掉牙", "next_node": "ep1_4_stephanopoulos.hockey_start" },
+                { "text": "加入女生睡衣派对，准备八卦和吃白食", "next_node": "ep1_4_stephanopoulos.slumber_start" },
+                { "text": "（抓马指数≥15才能选）先去看会儿冰球，再回来看女生发疯", "next_node": "ep1_4_stephanopoulos.hockey_start", "condition": { "drama_min": 15 } }
             ]
         },
         "hockey_start": {
-            "text": "麦迪逊广场花园体育馆里震耳欲聋，一万八千名球迷在疯狂呐喊。你、乔伊、钱德勒和罗斯挤在观众席上，周围全是穿着游骑兵队球衣的狂热粉丝。\n乔伊兴奋地站起来大喊：'LET'S GO RANGERS！'然后立刻被旁边一个壮汉按回座位：'坐下，你挡住了我的视线。'\n钱德勒环顾四周：'我突然意识到，我是这里唯一一个不理解冰球规则的人。那些人为什么在用棍子打架？这不是运动吗？'\n罗斯缩在座位上，双手抱胸：'我只想回家。这里太吵了，而且我旁边这个男人的腋毛碰到了我的胳膊。'",
+            "text": "麦迪逊广场花园。你们四个挤在狂热的球迷中间。\n乔伊疯狂挥舞着巨大的泡沫手指大喊：'LET'S GO RANGERS！'\n钱德勒被周围的汗味熏得直皱眉：'谁能告诉我，为什么一群成年男人要在冰面上为了一个黑色橡胶饼打得头破血流？'\n罗斯则缩在座位上，碎碎念：'今天是10月20日。你们知道今天是什么日子吗？这是我和卡罗尔第一次……那个的日子。'",
             "speaker": "环境叙述",
             "avatar": "assets/player.png",
             "effects": { "drama": 5, "relationships": { "joey": 5, "chandler": 3 } },
             "choices": [
-                { "text": "教罗斯享受比赛：'看，那个红衣服的在打架！这比恐龙灭绝精彩多了！'", "next_node": "ep1_4_stephanopoulos.hockey_excite" },
-                { "text": "给罗斯买一杯啤酒让他放松（$3）", "next_node": "ep1_4_stephanopoulos.hockey_beer", "condition": { "cash_min": 3 } },
-                { "text": "和钱德勒一起研究冰球规则", "next_node": "ep1_4_stephanopoulos.hockey_rules" }
+                { "text": "打断施法：'看！他们打起来了！那个红衣服的把蓝衣服的按在冰上摩擦！'", "next_node": "ep1_4_stephanopoulos.hockey_excite" },
+                { "text": "花3刀买杯啤酒堵住罗斯的嘴", "next_node": "ep1_4_stephanopoulos.hockey_beer", "condition": { "cash_min": 3 } },
+                { "text": "和钱德勒一起吐槽这群野蛮人", "next_node": "ep1_4_stephanopoulos.hockey_rules" }
             ]
         },
         "hockey_excite": {
-            "text": "罗斯勉强抬头看了一眼球场，正好看到两个球员扭打在一起，冰屑四溅。他的眼睛突然亮了：'等等……那个打架的姿势完全不符合人体工程学！他的脊椎承受了至少两百磅的横向冲击力！'\n乔伊拍手：'看！罗斯活过来了！他开始用科学分析暴力了！'\n钱德勒：'这大概是罗斯第一次对不是恐龙的东西产生兴趣。'\n罗斯站起来，开始激动地解说：'那个球员的拳头角度偏了十五度，如果他调整一下——'\n旁边的大汉转头瞪着他：'你是教练吗？' 罗斯立刻缩回座位：'不……我是古生物学家。'",
+            "text": "罗斯被冰面上的斗殴吸引了注意力：'等等……那个被打倒的姿势极度危险！他的颈椎随时会断裂！这比迅猛龙捕猎还要残暴！'\n乔伊拍手大笑：'没错罗斯！这就是冰球！'\n就在这时，比赛进入了白热化，双方球员在防护玻璃前疯狂拼抢——",
             "speaker": "环境叙述",
             "avatar": "assets/ross.svg",
             "emotion": "happy",
-            "effects": { "relationships": { "ross": 10, "joey": 5, "chandler": 5 } },
+            "effects": { "relationships": { "ross": 5, "joey": 5 } },
             "choices": [
-                { "text": "继续看比赛", "next_node": "ep1_4_stephanopoulos.hockey_puck" }
+                { "text": "然后，悲剧发生了", "next_node": "ep1_4_stephanopoulos.hockey_puck" }
             ]
         },
         "hockey_beer": {
-            "text": "你买了两杯啤酒，递了一杯给罗斯。罗斯犹豫了一下，然后一饮而尽：'你知道吗，这是我离婚以来第一次喝酒。卡罗尔不让我喝，说我对酒精过敏。'\n钱德勒：'你对酒精过敏？'\n罗斯：'不，但她觉得我喝了酒会说蠢话。'\n乔伊：'你清醒的时候已经说了够多蠢话了。'\n罗斯瞪了他一眼，但嘴角微微上扬。这是他今天第一次接近笑容。\n第二杯啤酒下肚后，罗斯开始主动为游骑兵队加油，声音比乔伊还大。",
+            "text": "你把啤酒塞进罗斯手里。罗斯喝了一大口，愁眉苦脸：'卡罗尔从来不让我喝这么多，她说会影响我的精子质量……哦等等，她现在不需要我的精子了。'\n钱德勒：'罗斯，求你了，别在这个充满荷尔蒙的地方谈论你的生殖细胞。'\n就在罗斯准备继续哀叹时——",
             "speaker": "环境叙述",
             "avatar": "assets/ross.svg",
-            "emotion": "happy",
-            "effects": { "cash": -3, "relationships": { "ross": 15, "joey": 3 } },
+            "emotion": "sad",
+            "effects": { "cash": -3, "relationships": { "ross": 8, "chandler": 5 } },
             "choices": [
-                { "text": "继续看比赛", "next_node": "ep1_4_stephanopoulos.hockey_puck" }
+                { "text": "突发意外降临", "next_node": "ep1_4_stephanopoulos.hockey_puck" }
             ]
         },
         "hockey_rules": {
-            "text": "你和钱德勒头碰头地研究比赛。钱德勒指着球场：'好的，我终于搞懂了。那些穿白衣服的是好人，穿蓝衣服的是坏人。不等等，反过来？'\n你：'我觉得蓝衣服的是游骑兵队，我们主场。'\n钱德勒：'所以我们要为蓝色加油？但是那个蓝色球员刚刚打了一个自己人！'\n旁边的大汉终于忍不住了：'那是传球！不是打人！你们到底是不是来看比赛的？'\n钱德勒无辜地摊手：'我们是来陪一个伤心的朋友的。冰球只是借口。'\n大汉看了看角落里缩成一团的罗斯，叹了口气：'……我理解。我前妻也是这样离开我的。'\n突然间，你们和这个陌生人有了奇妙的共鸣。",
+            "text": "你和钱德勒疯狂吐槽。钱德勒：'我敢打赌，那个没牙的守门员平时一定用他的球棍当开瓶器。'\n你：'而且他们的护具看起来像是从上个世纪的废品回收站捡来的。'\n旁边一个满脸横肉的球迷死死盯着你们。你们明智地闭上了嘴。\n就在这时——",
             "speaker": "钱德勒",
             "avatar": "assets/chandler.svg",
-            "effects": { "relationships": { "chandler": 10 }, "drama": 3 },
+            "effects": { "relationships": { "chandler": 10 }, "drama": 5 },
             "choices": [
-                { "text": "继续看比赛", "next_node": "ep1_4_stephanopoulos.hockey_puck" }
+                { "text": "冰球场上突然发生异动", "next_node": "ep1_4_stephanopoulos.hockey_puck" }
             ]
         },
         "hockey_puck": {
-            "text": "比赛进入了白热化阶段。游骑兵队发动了一次猛烈的进攻，全场观众都站了起来——\n就在这时，一颗黑色的冰球以每小时八十英里的速度飞出了球场，越过防护网，直直地朝你们的方向飞来。\n一切都变成了慢动作。你看到冰球在空中旋转，看到旁边的球迷惊恐地张大了嘴巴，看到钱德勒本能地举起双手护住脸——\n然后，'砰'的一声，冰球精准地砸在了罗斯的左眼上。\n罗斯捂着眼睛，慢慢倒在座位上。乔伊和钱德勒惊恐地冲过去。全场球迷都倒吸一口凉气。\n'罗斯！罗斯！你没事吧？！'乔伊疯狂地摇晃着他。\n罗斯缓缓放下手，左眼已经开始肿起来，变成了一个完美的黑眼圈。他看着手里的冰球，突然——笑了。\n'哈哈……哈哈哈哈哈哈！'罗斯笑得眼泪都流出来了，'我离婚了，我的恐龙被搬走了，现在我被冰球砸了脸！这简直就是我的人生！哈哈哈哈！'",
+            "text": "一颗黑色的冰球以每小时八十英里的速度，像炮弹一样飞越了防护网，直冲观众席而来！\n乔伊激动地站起来想接，钱德勒本能地抱头蹲防。\n而罗斯——还沉浸在他的悲伤中，刚刚抬起头。\n'砰！'\n冰球精准无比地砸在了罗斯的脸上。罗斯甚至没来得及哼一声，就直挺挺地向后倒去。全场倒吸一口凉气！",
             "speaker": "环境叙述",
             "avatar": "assets/ross.svg",
             "emotion": "shocked",
-            "effects": { "drama": 20, "relationships": { "ross": 5 } },
+            "effects": { "drama": 20, "relationships": { "ross": -5 } },
             "choices": [
-                { "text": "心疼地扶住罗斯：'走，我们去医院！'", "next_node": "ep1_4_stephanopoulos.hockey_hospital" },
-                { "text": "陪着罗斯一起笑：'好吧，这确实挺倒霉的。'", "next_node": "ep1_4_stephanopoulos.hockey_laugh" },
-                { "text": "拿起冰球：'至少你得到了一个纪念品！'", "next_node": "ep1_4_stephanopoulos.hockey_souvenir" }
+                { "text": "惊恐万分：'快！快叫救护车！他死定了吗？！'", "next_node": "ep1_4_stephanopoulos.hockey_hospital" },
+                { "text": "没良心大笑：'抱歉罗斯，但这个爆头真的是太精准了！'", "next_node": "ep1_4_stephanopoulos.hockey_laugh" },
+                { "text": "眼疾手快：赶紧把那颗惹祸的冰球捡起来当纪念品！", "next_node": "ep1_4_stephanopoulos.hockey_souvenir" }
             ]
         },
         "hockey_hospital": {
-            "text": "你扶着罗斯往外走，乔伊在旁边焦急地开路，钱德勒跑去叫出租车。\n在出租车上，罗斯靠在你肩膀上，声音平静得出奇：'{name}，你知道吗？被冰球砸中的那一刻，我突然觉得……心里没那么疼了。'\n你看着他肿得像馒头一样的左眼：'你是说，物理疼痛替代了情感疼痛？'\n罗斯点点头：'这大概就是为什么有人会去跑马拉松或者洗冷水澡。当你身体足够疼的时候，你就没空心疼了。'\n钱德勒从前座转过头：'罗斯，你刚才说的话是我听过最sad也最深刻的。如果你不是个古生物学家，你完全可以去当哲学家。'\n罗斯勉强笑了笑：'哲学家至少不用被冰球砸。'",
+            "text": "急诊室里，罗斯捂着肿得像紫色大包包一样的脸，生无可恋。\n前台护士甩过来一张单子：'没有保险卡？填表，去那边排队。可能要等四个小时。'\n乔伊拿着那个冰球兴奋地比划：'看！上面还有罗斯的鼻纹！这绝对能卖个好价钱！'",
             "speaker": "罗斯",
             "avatar": "assets/ross.svg",
-            "emotion": "love",
-            "effects": { "relationships": { "ross": 20, "joey": 8, "chandler": 8 } },
+            "emotion": "sad",
+            "effects": { "relationships": { "ross": 5, "joey": 5 } },
             "choices": [
-                { "text": "陪罗斯看完医生，然后回莫妮卡家", "next_node": "ep1_4_stephanopoulos.reunion" }
+                { "text": "在急诊室熬到半夜，终于回到了公寓", "next_node": "ep1_4_stephanopoulos.reunion" }
             ]
         },
         "hockey_laugh": {
-            "text": "你忍不住笑了出来，罗斯看着你的笑容，笑得更厉害了。乔伊和钱德勒面面相觑，然后也跟着笑了起来。\n四个大男人在体育馆的座位上笑得前仰后合，旁边的球迷都用看疯子的眼神看着你们。\n钱德勒擦着眼泪：'好吧，这是我见过最糟糕也最精彩的冰球赛。我们本来是来治愈罗斯的，结果罗斯被治愈的方式是被冰球砸脸。'\n乔伊认真地说：'这说明暴力有时候确实是解决问题的答案。'\n所有人：'闭嘴乔伊。'\n但罗斯的笑声是真实的。这是他离婚以来笑得最开心的一次。",
+            "text": "钱德勒本来想忍住，但看到你笑了，也忍不住爆笑出声。乔伊一边喊着'我的天哪'一边疯狂地笑。\n罗斯捂着鼻子，愤怒地瞪着你们：'我可能脑震荡了，而你们在笑？！'\n你：'对不起罗斯，但你刚才倒下的姿势真的很像那些被陨石砸中的恐龙。'",
             "speaker": "环境叙述",
             "avatar": "assets/ross.svg",
-            "emotion": "happy",
-            "effects": { "relationships": { "ross": 15, "chandler": 10, "joey": 5 }, "drama": 5 },
+            "emotion": "angry",
+            "effects": { "relationships": { "ross": -10, "chandler": 15, "joey": 10 }, "drama": 15 },
             "choices": [
-                { "text": "一起离开体育馆，回莫妮卡家", "next_node": "ep1_4_stephanopoulos.reunion" }
+                { "text": "笑够了之后，赶紧把他拖去医院", "next_node": "ep1_4_stephanopoulos.reunion" }
             ]
         },
         "hockey_souvenir": {
-            "text": "你捡起那颗冰球，递给罗斯。罗斯接过来，仔细端详着上面的划痕：'你知道吗，这颗冰球的飞行轨迹完全符合抛物线方程。如果我计算一下它的初速度和角度——'\n钱德勒打断他：'罗斯，你的眼睛肿得像一个被蜜蜂蛰了的馒头，而你在计算冰球的物理参数？'\n罗斯认真地说：'科学不会因为一只黑眼圈而停止。'\n乔伊兴奋地说：'你能帮我算一下，如果我用这颗冰球砸中制作人的脸，我是不是就能得到一个试镜机会？'\n罗斯：'乔伊，那是犯罪。'\n乔伊：'不，那是行为艺术。'",
+            "text": "你一把抢过那颗冰球塞进兜里：'干得漂亮罗斯！你用你的脸为我们赢得了一颗官方比赛用球！'\n钱德勒：'你确定不要先看看他是不是还活着吗？'\n罗斯痛苦地呻吟：'……我的鼻子。它还在脸上吗？'",
             "speaker": "罗斯",
             "avatar": "assets/ross.svg",
-            "emotion": "happy",
-            "effects": { "relationships": { "ross": 12, "joey": 8, "chandler": 5 } },
+            "emotion": "sad",
+            "effects": { "relationships": { "ross": -5, "joey": 10, "chandler": 5 } },
             "choices": [
-                { "text": "带着冰球和罗斯回莫妮卡家", "next_node": "ep1_4_stephanopoulos.reunion" }
+                { "text": "带着战利品和伤员前往医院", "next_node": "ep1_4_stephanopoulos.reunion" }
             ]
         },
         "slumber_start": {
-            "text": "莫妮卡的公寓变成了一个完美的女生之夜基地。客厅里铺满了靠枕，茶几上摆着红酒、芝士拼盘和三盒不同口味的面膜。菲比不知从哪找来了一把吉他，正在角落里调音。\n瑞秋盘腿坐在沙发上，还在为那张七十三美金的支票生闷气。莫妮卡递给她一杯红酒：'来，喝一杯。酒精不能解决你的财务问题，但可以让你暂时忘记它。'\n瑞秋接过杯子，一饮而尽：'你知道最讽刺的是什么吗？我以前用爸爸的信用卡买一瓶红酒就花了八十美金。现在我赚一个月的工资都买不起那瓶酒。'\n菲比认真地说：'宇宙用这种方式告诉你，红酒不重要，重要的是你喝红酒时身边的人。'\n莫妮卡：'菲比，这次我同意你。'\n菲比开心地跳起来：'太好了！那我去拿我的水晶球，我们可以算命！'",
+            "text": "莫妮卡的公寓里。三个穿着睡衣的女人正在喝红酒。\n瑞秋依然无法从 $73 的打击中走出来：'我不敢相信我竟然为了这点钱被人使唤了一整周！我以前随便一顿下午茶都不止这些！'\n莫妮卡递给她一杯酒：'喝吧，酒精会麻痹你的贫穷感。'\n就在这时，菲比拿着莫妮卡的望远镜在窗边惊呼：'我的天哪！你们快来看！对面楼里有个没穿衣服的极品男人！而且他是……乔治·斯特凡诺普洛斯！'",
             "speaker": "环境叙述",
             "background": "assets/bg_monica_room.svg",
             "avatar": "assets/monica.svg",
             "emotion": "happy",
-            "effects": { "relationships": { "monica": 8, "rachel": 5, "phoebe": 5 } },
+            "effects": { "relationships": { "monica": 5, "rachel": 5, "phoebe": 5 } },
             "choices": [
-                { "text": "加入她们敷面膜：'我也来，我的皮肤最近也需要急救。'", "next_node": "ep1_4_stephanopoulos.slumber_mask" },
-                { "text": "坐在旁边听她们聊天，当一个安静的听众", "next_node": "ep1_4_stephanopoulos.slumber_listen" },
-                { "text": "提议：'我们应该做点有意义的事，比如教瑞秋理财。'", "next_node": "ep1_4_stephanopoulos.slumber_finance" }
+                { "text": "化身变态偷窥狂：'让开让开！望远镜给我！他在干嘛？！'", "next_node": "ep1_4_stephanopoulos.slumber_mask" },
+                { "text": "假装正经：'等等，乔治·斯特凡诺普洛斯是谁？披萨外卖员吗？'", "next_node": "ep1_4_stephanopoulos.slumber_listen" }
             ]
         },
         "slumber_mask": {
-            "text": "莫妮卡兴奋地给你涂上一层绿色的面膜：'这是死海泥面膜，我从以色列代购的。你的毛孔会感谢你的。'\n你看着镜子里的自己——活像一个刚从沼泽里爬出来的怪物。瑞秋笑得前仰后合：'{name}，你看起来像是《怪物史莱克》的群众演员！'\n菲比突然严肃地说：'等等，我感应到了一股强大的能量……来自……对面那栋楼！'\n她猛地站起来，冲到窗边，拿起莫妮卡的望远镜：'天哪！天哪！你们快来看！对面那个公寓里住的是——乔治·斯特凡诺普洛斯！'\n莫妮卡尖叫：'什么？！那个白宫的通讯主任？！让我看让我看！'\n三个女人挤在窗边，轮流用望远镜偷窥对面的公寓。你也被拉了过去。\n望远镜里，一个穿着衬衫的男人正在打电话，旁边放着一堆文件。瑞秋激动地说：'他在处理国家大事！而我在为七十三美金发愁！这个世界太不公平了！'",
+            "text": "你一把抢过望远镜，四个脑袋挤在一扇小窗户前疯狂偷窥。\n'他在吃披萨！' 瑞秋尖叫，'哦天哪，那是白宫通讯主任！他掌握着国家的机密，而他的胸肌居然这么好看！'\n莫妮卡兴奋得脸都红了：'他拿起了毛巾！他要擦哪里？！'",
             "speaker": "菲比",
             "avatar": "assets/phoebe.svg",
             "emotion": "shocked",
-            "effects": { "relationships": { "phoebe": 10, "monica": 8, "rachel": 8 }, "drama": 10 },
+            "effects": { "relationships": { "phoebe": 10, "monica": 10, "rachel": 10 }, "drama": 15 },
             "choices": [
-                { "text": "继续偷看：'他好像要出门了！'", "next_node": "ep1_4_stephanopoulos.slumber_spy" },
-                { "text": "拉上窗帘：'我们不应该偷窥别人，这是不道德的。'", "next_node": "ep1_4_stephanopoulos.slumber_moral" }
+                { "text": "继续毫无底线地疯狂偷窥", "next_node": "ep1_4_stephanopoulos.slumber_spy" }
             ]
         },
         "slumber_listen": {
-            "text": "你找了个舒服的角落坐下，默默听着三个女人的对话。\n瑞秋开始倒苦水：'你们知道吗，我今天在咖啡馆端盘子的时候，遇到了我大学同学。她穿着两千美金的裙子，挽着一个对冲基金经理的胳膊，看到我穿着围裙的样子，眼神里全是同情。'\n莫妮卡叹了口气：'我理解。我每次参加同学聚会，都是那个'还没结婚的莫妮卡'。好像一个女人不结婚就是失败品一样。'\n菲比插嘴：'我从来没有参加过同学聚会。因为我没有同学。我十四岁就离开家了。'\n全场沉默了三秒。\n菲比继续说：'但我觉得这没什么。因为我有你们。你们比任何同学聚会都精彩。'\n瑞秋和莫妮卡同时红了眼眶。你坐在角落里，突然意识到：这三个人之间的友谊，比你想象的要深得多。",
+            "text": "莫妮卡震惊地看着你：'那是克林顿总统的高级助理！白宫通讯主任！整个华盛顿最性感的政客！'\n瑞秋急切地抢过望远镜：'他在干嘛？！哦天哪，他看起来就像那些不用为七十三美金发愁的有钱人！我好想嫁给他！'",
             "speaker": "环境叙述",
             "avatar": "assets/player.png",
-            "emotion": "love",
-            "effects": { "relationships": { "rachel": 12, "monica": 10, "phoebe": 10 } },
+            "effects": { "relationships": { "rachel": 5, "monica": 5 } },
             "choices": [
-                { "text": "继续听她们聊天", "next_node": "ep1_4_stephanopoulos.slumber_deep" }
-            ]
-        },
-        "slumber_finance": {
-            "text": "莫妮卡立刻来了精神：'好主意！瑞秋，我们来做一个月预算表！'\n她从抽屉里拿出纸笔，开始认真地画表格：'房租、水电、交通、食物……'\n瑞秋看着那个表格，脸色越来越白：'等等，扣完这些，我每个月只剩二十美金？'\n莫妮卡：'欢迎来到现实世界。'\n瑞秋：'我已经在现实世界里了！我只是没想到现实世界这么穷！'\n你建议：'也许你可以找一份薪水更高的工作？'\n瑞秋叹了口气：'我能做什么？我大学学的是艺术史。你知道艺术史学位在市场上值多少钱吗？大概和那张七十三美金的支票差不多。'\n菲比认真地说：'你可以去街头卖艺。我以前弹吉他一天能赚二十块。'\n瑞秋看着菲比，突然眼睛一亮：'等等，你说得对。我应该找一份能用到我特长的工作。我对时尚了如指掌！我应该去时尚行业！'\n这是瑞秋第一次主动思考自己的未来。",
-            "speaker": "莫妮卡",
-            "avatar": "assets/monica.svg",
-            "emotion": "happy",
-            "effects": { "relationships": { "monica": 12, "rachel": 15, "phoebe": 5 } },
-            "choices": [
-                { "text": "继续听她们讨论", "next_node": "ep1_4_stephanopoulos.slumber_deep" }
+                { "text": "被她们感染，也凑过去一起偷窥", "next_node": "ep1_4_stephanopoulos.slumber_spy" }
             ]
         },
         "slumber_spy": {
-            "text": "你们像一群间谍一样蹲在窗边，轮流用望远镜观察对面。\n莫妮卡：'他在喝咖啡！用的是马克杯！上面好像写着什么……'\n瑞秋：'让我看让我看！……上面写着'世界最佳爸爸'。他有孩子？'\n菲比：'我感应到了他身上的压力。他的能量场是灰色的，像暴风雨前的天空。'\n莫妮卡：'菲比，你能不能不要用能量场来描述一个政治人物？'\n突然，对面的窗帘被拉上了。四个人同时发出失望的叹息。\n钱德勒的画外音从你脑海中浮现：'Could you BE any more creepy?'",
+            "text": "突然，对面的乔治似乎察觉到了什么，猛地拉上了窗帘。\n'不！！' 四个女人同时爆发出惨绝人寰的哀嚎，仿佛错过了几个亿。\n瑞秋绝望地瘫倒在地板上：'完了，魔法消失了。我又变回了那个只有七十三美金的穷光蛋服务员。'",
             "speaker": "环境叙述",
             "avatar": "assets/player.png",
-            "effects": { "relationships": { "phoebe": 5, "monica": 5, "rachel": 5 }, "drama": 8 },
+            "effects": { "drama": 10 },
             "choices": [
-                { "text": "继续女生之夜", "next_node": "ep1_4_stephanopoulos.slumber_deep" }
-            ]
-        },
-        "slumber_moral": {
-            "text": "你伸手拉上窗帘：'我们不应该偷窥别人。'\n三个女人同时发出失望的声音。瑞秋：'但是他是乔治·斯特凡诺普洛斯！他每天和总统一起工作！'\n莫妮卡：'我只是想看看他的公寓装修风格。纯属室内设计研究。'\n菲比：'我只是想感应一下他的能量场。纯属科学研究。'\n你坚持：'如果有人用望远镜看你们换衣服，你们会怎么想？'\n三个人沉默了一会儿。莫妮卡叹了口气：'你说得对。我们是成年人了，不应该像高中生一样偷窥邻居。'\n瑞秋：'但我真的很好奇……'\n菲比：'我也是。'\n莫妮卡：'……我也是。'\n你无奈地笑了。至少你们达成了共识：好奇，但有底线。",
-            "speaker": "环境叙述",
-            "avatar": "assets/player.png",
-            "effects": { "relationships": { "monica": 8 }, "drama": -5 },
-            "choices": [
-                { "text": "继续女生之夜", "next_node": "ep1_4_stephanopoulos.slumber_deep" }
+                { "text": "还没来得及安慰她，门被推开了", "next_node": "ep1_4_stephanopoulos.slumber_deep" }
             ]
         },
         "slumber_deep": {
-            "text": "夜深了，红酒喝完了，面膜也敷完了。四个人躺在莫妮卡的大床上，盯着天花板。\n瑞秋突然开口：'你们有没有想过，十年后的自己会是什么样？'\n莫妮卡：'我希望那时候我有一个爱我的丈夫，一个漂亮的厨房，和至少两个孩子。'\n菲比：'我希望那时候我还在弹吉他，还在做按摩，还住在纽约。我不想改变太多。我喜欢现在的自己。'\n瑞秋：'我希望那时候我能买得起一杯八十美金的红酒，而不用心疼。'\n沉默了一会儿，瑞秋转头看着你：'{name}，你呢？十年后你想成为什么样的人？'\n你还没来得及回答，门突然被推开了——\n罗斯站在门口，左眼肿得像个气球，脸上却挂着傻笑：'嗨，女士们。你们错过了一个精彩的冰球赛。'",
+            "text": "门砰地一声开了。男生们从急诊室回来了。\n罗斯站在门口，脸上贴着纱布，左眼眶黑得像只成精的熊猫，手里还握着一颗冰球。\n莫妮卡尖叫：'罗斯！你的脸怎么了？！是被流浪汉打了吗？！'",
             "speaker": "瑞秋",
             "avatar": "assets/rachel.svg",
-            "emotion": "love",
-            "effects": { "relationships": { "rachel": 15, "monica": 10, "phoebe": 8 } },
+            "emotion": "shocked",
+            "effects": { "drama": 10 },
             "choices": [
-                { "text": "惊呼：'罗斯！你的眼睛怎么了？！'", "next_node": "ep1_4_stephanopoulos.reunion" }
+                { "text": "迎接伤员", "next_node": "ep1_4_stephanopoulos.reunion" }
             ]
         },
         "reunion": {
-            "text": "所有人都挤在莫妮卡的公寓里。罗斯坐在沙发上，骄傲地展示着他的黑眼圈，像一个刚从战场归来的战士。\n'一颗冰球。'他得意地说，'每小时八十英里。直接砸在我脸上。'\n瑞秋惊恐地捂住嘴：'天哪！你疼不疼？'\n罗斯认真地想了想：'疼。但是……好的那种疼。就是那种'至少我还能感觉到疼'的疼。'\n乔伊在旁边补充：'他被砸完之后笑了整整十分钟。我和钱德勒都以为他脑震荡了。'\n钱德勒：'医生说他没有脑震荡，只是单纯的疯了。'\n莫妮卡心疼地看着哥哥：'你明天起来眼睛会更肿的。我给你拿冰袋。'\n菲比突然说：'我感应到了——那颗冰球是宇宙送给罗斯的礼物。它用物理疼痛治愈了情感创伤。'\n罗斯：'菲比，这次我竟然同意你的说法。'",
+            "text": "乔伊得意洋洋地把罗斯推到沙发上：'这是光荣的勋章！一颗时速八十英里的冰球直接命中！你们真该看看当时的场面！'\n钱德勒瘫在椅子上：'我们在急诊室等了四个小时。期间罗斯用他那漏风的鼻子，给我们讲了整整两个小时的迅猛龙骨骼构造。这是我人生中最漫长的一天。'\n瑞秋看着罗斯那惨兮兮的脸，突然笑了：'不知怎么的，看到你这么惨，我突然觉得我的七十三美金也没那么糟了。'\n罗斯幽怨地看着她：'不客气。能用我的毁容换来你的心理平衡，真是我的荣幸。'",
             "speaker": "环境叙述",
             "background": "assets/bg_monica_room.svg",
             "avatar": "assets/ross.svg",
             "emotion": "happy",
-            "effects": { "relationships": { "ross": 10, "joey": 5, "chandler": 5, "monica": 5, "rachel": 3, "phoebe": 3 } },
+            "effects": { "relationships": { "ross": 5, "joey": 5, "chandler": 5, "monica": 5, "rachel": 5, "phoebe": 5 } },
             "choices": [
-                { "text": "加入大家，一起分享今晚的经历", "next_node": "ep1_4_stephanopoulos.share_night" }
+                { "text": "看着这群疯子，忍不住笑出声", "next_node": "ep1_4_stephanopoulos.share_night" }
             ]
         },
         "share_night": {
-            "text": "大家围坐在客厅里，开始分享各自的夜晚。\n乔伊兴奋地描述冰球赛的每一个细节，包括罗斯被砸的慢动作回放。瑞秋则讲述了她如何在七十三美金的工资支票面前重新认识了人生。\n钱德勒总结道：'所以今晚的主题是——疼痛。罗斯被冰球砸了脸，瑞秋被现实砸了心。而我，被夹在两群人中间听了两遍同样的故事。'\n莫妮卡端出一盘刚烤好的曲奇：'好了，不管怎样，今晚我们都还活着，都在一起。这就够了。'\n瑞秋看着手里的曲奇，突然笑了：'你们知道吗？这可能是我吃过最便宜的一顿晚餐——红酒是莫妮卡的，面膜是莫妮卡的，曲奇也是莫妮卡的。我今晚的花费是零。'\n莫妮卡：'你是在炫耀你蹭吃蹭喝的能力吗？'\n瑞秋：'不，我是在说我找到了一种比七十三美金工资更划算的生存方式——朋友。'\n所有人都笑了。窗外，纽约的灯火依然璀璨，而你们六个人——加上你，{name}，七个——挤在这间小小的公寓里，分享着这个平凡而温暖的夜晚。",
+            "text": "深夜的公寓里，大家挤在一起分吃最后一块披萨。\n一边是偷窥政客失败的失落女孩们，一边是刚从医院急诊室逃回来的倒霉男生们。\n在这个乱七八糟的夜晚，没有人升职加薪，没有人脱单，大家依然穷得叮当响，还有人被砸成了熊猫眼。\n但奇怪的是，公寓里却充满了放肆的笑声。",
             "speaker": "环境叙述",
             "avatar": "assets/player.png",
             "emotion": "happy",
-            "effects": { "relationships": { "rachel": 8, "monica": 8, "joey": 5, "chandler": 5, "ross": 5, "phoebe": 5 } },
+            "effects": { "relationships": { "rachel": 5, "monica": 5, "joey": 5, "chandler": 5, "ross": 5, "phoebe": 5 } },
             "choices": [
-                { "text": "继续听大家聊天", "next_node": "ep1_4_stephanopoulos.epilogue" }
+                { "text": "迎接新的一天", "next_node": "ep1_4_stephanopoulos.epilogue" }
             ]
         },
         "epilogue": {
-            "text": "深夜，大家陆续离开了莫妮卡的公寓。\n罗斯带着他的黑眼圈和那颗冰球纪念品，走的时候步伐比来的时候轻了很多。乔伊和钱德勒勾肩搭背地争论着冰球赛的最佳球员。菲比在楼梯间弹着吉他哼着一首关于冰球和工资支票的即兴歌曲。\n瑞秋是最后一个离开的。她站在门口，回头看着莫妮卡，然后看着你：'{name}，谢谢你今晚陪我们。'\n你：'我也很开心。'\n瑞秋笑了：'你知道吗，我今天学到了一件事——七十三美金买不起一杯好红酒，但可以买到一整晚的笑声和眼泪。从性价比来说，这可能是我做过的最划算的投资。'\n莫妮卡在后面喊：'瑞秋，你把你的围裙落在沙发上了！'\n瑞秋翻了个白眼：'看，这就是我的人生——连围裙都离不开我。'\n你回到自己的公寓，躺在床上。隔壁隐约传来莫妮卡洗碗的声音和罗斯含糊不清的歌声。\n你微笑着闭上眼。又是平凡的一天。但正因为平凡，才如此珍贵。\n\n【第1-4集 · 乔治·斯特凡诺普洛斯之夜 · 完】",
+            "text": "你回到自己的公寓，躺在床上。隔壁隐约传来钱德勒的嘲讽声和罗斯气急败坏的辩解。\n你看着天花板，虽然你的银行卡余额也没好到哪去，但你确信，搬到这个疯人院绝对是你做过最正确的决定。\n纽约，晚安。\n\n【第1-4集 · 乔治·斯特凡诺普洛斯之夜 · 完】",
             "speaker": "环境叙述",
             "avatar": "assets/player.png",
-            "effects": { "relationships": { "monica": 3, "rachel": 3, "joey": 3, "chandler": 3, "ross": 3, "phoebe": 3 } },
+            "effects": { "drama": -5 },
             "choices": [
-                { "text": "几天后——推开中央公园咖啡馆的门，发现菲比在对着一群人弹吉他……", "next_node": "ep1_5_nanny.start" }
+                { "text": "几天后——推开中央公园咖啡馆的门……", "next_node": "ep1_5_nanny.start" }
             ]
         }
     }

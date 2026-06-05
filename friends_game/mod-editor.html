@@ -3,197 +3,739 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🎬 老友记剧本编辑器 — Mod Editor v1.0</title>
+<title>老友记剧本编辑器 — Mod Editor (Kawaii Glassmorphism)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   剧本编辑器 — 现代极简设计
+   老友记剧本编辑器 — 现代极简高级感视觉设计 (Kawaii Glassmorphism)
+   完美融合游戏本体的美学：悬浮毛玻璃、马卡龙配色、果冻质感、大圆角
    ============================================================ */
 :root {
-    --bg: #FAFAF8; --bg-panel: #fff; --bg-hover: #F5F3EF;
-    --border: #E8E4DE; --border-focus: #6ECFB2;
-    --text: #332D28; --text-sec: #7A7067; --text-light: #B0A89F;
-    --accent: #6ECFB2; --accent-hover: #5BBF9E;
-    --danger: #E25B5B; --warn: #F5C96B; --info: #4A90E2;
-    --radius: 12px; --radius-sm: 8px;
-    --shadow: 0 2px 12px rgba(0,0,0,.06);
-    --shadow-lg: 0 8px 30px rgba(0,0,0,.1);
-    --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-    --mono: "Cascadia Code", "Fira Code", "Consolas", monospace;
+    /* 核心背景调色板 */
+    --bg-main: linear-gradient(135deg, #FAF8F5 0%, #EFEAF5 100%);
+    --bg-glass: rgba(255, 255, 255, 0.85);
+    --bg-glass-hover: rgba(255, 255, 255, 0.95);
+    --bg-input: rgba(0, 0, 0, 0.03);
+
+    /* 角色点缀色 (马卡龙色系) */
+    --c-monica: #E88DB5;
+    --c-chandler: #6ECFB2;
+    --c-joey: #F5C96B;
+    --c-phoebe: #B8A9E8;
+    --c-ross: #7CB8E4;
+    --c-rachel: #F2A0B8;
+
+    /* 状态与辅助色 */
+    --accent: #6ECFB2; /* 默认主色调使用钱德勒薄荷绿 */
+    --accent-hover: #5BBAA0;
+    --accent-light: rgba(110,207,178, 0.15);
+    --danger: #E25B5B;
+    --danger-light: rgba(226, 91, 91, 0.1);
+    --warn: #F4C744;
+    --success: #6ECFB2;
+
+    /* 文本颜色 */
+    --text-primary: #332D28;
+    --text-secondary: #7A7067;
+    --text-light: #B0A89F;
+
+    /* 阴影与圆角 */
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 24px;
+    --radius-pill: 999px;
+
+    --shadow-soft: 0 8px 24px rgba(160, 145, 130, 0.08);
+    --shadow-lift: 0 16px 40px rgba(160, 145, 130, 0.12);
+    --shadow-glow: 0 0 0 4px rgba(110,207,178, 0.2);
+
+    --border-glass: 1px solid rgba(255, 255, 255, 0.8);
+    --border-light: rgba(0,0,0,0.06);
+
+    --font-main: 'Quicksand', 'Nunito', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    --font-mono: 'Consolas', 'Monaco', monospace;
+
+    --ease-bounce: cubic-bezier(.34,1.56,.64,1);
+    --ease-soft: cubic-bezier(.25,.46,.45,.94);
 }
+
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-html, body { width: 100%; height: 100%; font-family: var(--font); background: var(--bg); color: var(--text); overflow: hidden; }
 
-/* 布局 */
-.app { display: grid; grid-template-rows: 56px 1fr; grid-template-columns: 260px 1fr 340px; height: 100vh; }
-.toolbar { grid-column: 1 / -1; background: #fff; border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 20px; gap: 12px; z-index: 10; }
-.toolbar h1 { font-size: 16px; font-weight: 700; color: var(--text); margin-right: auto; }
-.toolbar h1 span { color: var(--accent); }
-
-/* 左侧面板 */
-.panel-left { background: #fff; border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
-.panel-left-header { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-.panel-left-header h3 { font-size: 13px; color: var(--text-sec); letter-spacing: 1px; }
-.node-list { flex: 1; overflow-y: auto; padding: 8px; }
-.node-item { padding: 10px 14px; border-radius: var(--radius-sm); cursor: pointer; display: flex; align-items: center; gap: 10px; transition: all .2s; border: 1px solid transparent; margin-bottom: 4px; }
-.node-item:hover { background: var(--bg-hover); }
-.node-item.active { background: rgba(110,207,178,.1); border-color: var(--accent); }
-.node-item .node-icon { font-size: 16px; width: 24px; text-align: center; flex-shrink: 0; }
-.node-item .node-name { font-size: 13px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.node-item .node-speaker { font-size: 11px; color: var(--text-light); margin-left: auto; flex-shrink: 0; }
-.node-item.has-issue .node-icon::after { content: "⚠"; font-size: 10px; color: var(--warn); margin-left: 2px; }
-
-/* 中间流程图 */
-.panel-center { position: relative; overflow: auto; background: #FDFCFB; background-image: radial-gradient(circle, #E8E4DE 1px, transparent 1px); background-size: 24px 24px; }
-.flow-container { position: relative; min-width: 100%; min-height: 100%; padding: 32px; }
-.flow-node { position: absolute; background: #fff; border: 2px solid var(--border); border-radius: var(--radius); padding: 10px 16px; cursor: grab; user-select: none; transition: border-color .2s, box-shadow .2s; min-width: 140px; max-width: 220px; z-index: 2; }
-.flow-node:hover { border-color: var(--accent); box-shadow: var(--shadow); }
-.flow-node.selected { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(110,207,178,.2); }
-.flow-node.start-node { border-color: var(--accent); }
-.flow-node.end-node { border-color: var(--danger); }
-.flow-node-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.flow-node-speaker { font-size: 11px; color: var(--text-sec); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.flow-node-choices { font-size: 10px; color: var(--text-light); margin-top: 4px; }
-
-/* SVG 连线层 */
-.flow-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
-.flow-svg path { fill: none; stroke: #C8C2BA; stroke-width: 2; marker-end: url(#arrowhead); }
-.flow-svg path.cross-chapter { stroke: var(--info); stroke-dasharray: 6 3; }
-.flow-svg text { font-size: 10px; fill: var(--text-light); }
-
-/* 右侧属性编辑器 */
-.panel-right { background: #fff; border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
-.panel-right-header { padding: 12px 16px; border-bottom: 1px solid var(--border); }
-.panel-right-header h3 { font-size: 13px; color: var(--text-sec); letter-spacing: 1px; }
-.prop-scroll { flex: 1; overflow-y: auto; padding: 16px; }
-.prop-empty { text-align: center; padding: 40px 20px; color: var(--text-light); font-size: 13px; }
-
-/* 表单元素 */
-.form-group { margin-bottom: 14px; }
-.form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-sec); margin-bottom: 5px; letter-spacing: 0.5px; }
-.form-input, .form-textarea, .form-select {
-    width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm);
-    font-size: 13px; font-family: var(--font); color: var(--text); background: #fff;
-    transition: border-color .2s; outline: none;
+html, body {
+    width: 100%; height: 100%;
+    font-family: var(--font-main);
+    background: var(--bg-main);
+    color: var(--text-primary);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: 0.3px;
 }
-.form-input:focus, .form-textarea:focus, .form-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(110,207,178,.1); }
-.form-textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
-.form-select { cursor: pointer; }
-.form-row { display: flex; gap: 8px; }
+
+/* ============================================================
+   Layout: Floating Islands
+   ============================================================ */
+.app {
+    display: grid;
+    grid-template-rows: 64px 1fr;
+    grid-template-columns: 280px 1fr 380px;
+    height: 100vh;
+    gap: 20px;
+    padding: 20px;
+}
+
+/* ============================================================
+   Toolbar
+   ============================================================ */
+.toolbar {
+    grid-column: 1 / -1;
+    background: var(--bg-glass);
+    backdrop-filter: blur(20px);
+    border-radius: var(--radius-pill);
+    border: var(--border-glass);
+    box-shadow: var(--shadow-soft);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 12px;
+    z-index: 10;
+}
+
+.toolbar h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-right: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.toolbar h1 .logo-icon {
+    font-size: 24px;
+}
+
+.toolbar .subtitle {
+    font-size: 12px;
+    color: var(--text-light);
+    font-weight: 600;
+    background: rgba(0,0,0,0.04);
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    margin-left: 8px;
+}
+
+.tb-divider {
+    width: 2px;
+    height: 24px;
+    background: var(--border-light);
+    margin: 0 4px;
+    border-radius: 2px;
+}
+
+/* ============================================================
+   Glass Panels (Left & Right)
+   ============================================================ */
+.panel-left, .panel-right {
+    background: var(--bg-glass);
+    backdrop-filter: blur(20px);
+    border-radius: var(--radius-lg);
+    border: var(--border-glass);
+    box-shadow: var(--shadow-soft);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: box-shadow 0.3s var(--ease-soft);
+}
+
+.panel-left:hover, .panel-right:hover {
+    box-shadow: var(--shadow-lift);
+}
+
+.panel-header {
+    padding: 20px 24px 12px;
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255,255,255,0.4);
+}
+
+.panel-header h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.panel-header .count {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--c-chandler);
+    background: var(--accent-light);
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+}
+
+/* ============================================================
+   Left Panel — Node List
+   ============================================================ */
+.node-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+}
+
+.node-item {
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all .2s var(--ease-bounce);
+    border: 1px solid transparent;
+    margin-bottom: 8px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+}
+
+.node-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.05);
+}
+
+.node-item.active {
+    background: var(--accent-light);
+    border-color: var(--accent);
+    box-shadow: 0 4px 12px var(--accent-light);
+}
+
+.node-item .node-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.node-item .node-info {
+    flex: 1;
+    overflow: hidden;
+}
+
+.node-item .node-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: block;
+}
+
+.node-item .node-speaker {
+    font-size: 11px;
+    color: var(--text-light);
+    font-weight: 600;
+    margin-top: 2px;
+}
+
+.node-item.has-issue {
+    border-left: 4px solid var(--warn);
+}
+
+/* ============================================================
+   Center Panel — Flow Canvas
+   ============================================================ */
+.panel-center {
+    position: relative;
+    overflow: auto;
+    border-radius: var(--radius-lg);
+    background-color: rgba(255,255,255,0.3);
+    /* 软萌的点阵背景 */
+    background-image: radial-gradient(circle, rgba(0,0,0,0.04) 2px, transparent 2px);
+    background-size: 28px 28px;
+    box-shadow: inset 0 0 40px rgba(0,0,0,0.02);
+}
+
+.flow-container {
+    position: relative;
+    min-width: 100%;
+    min-height: 100%;
+    padding: 40px;
+}
+
+.flow-node {
+    position: absolute;
+    background: #fff;
+    border: 2px solid var(--border-light);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    cursor: grab;
+    user-select: none;
+    transition: box-shadow .3s var(--ease-bounce), transform .2s var(--ease-bounce), border-color .3s;
+    min-width: 150px;
+    max-width: 220px;
+    z-index: 2;
+    box-shadow: var(--shadow-soft);
+}
+
+.flow-node:hover {
+    box-shadow: var(--shadow-lift);
+    transform: translateY(-4px);
+}
+
+.flow-node.selected {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-glow), var(--shadow-lift);
+    transform: translateY(-4px);
+    z-index: 3;
+}
+
+.flow-node.start-node {
+    border-color: var(--c-monica);
+}
+
+.flow-node.start-node::before {
+    content: 'START';
+    position: absolute;
+    top: -12px; left: 16px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--c-monica);
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    box-shadow: 0 4px 10px rgba(232, 141, 181, 0.3);
+}
+
+.flow-node.end-node {
+    border-color: var(--c-phoebe);
+    border-style: dashed;
+}
+
+.flow-node-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.flow-node-speaker {
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-weight: 600;
+    background: rgba(0,0,0,0.03);
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    display: inline-block;
+}
+
+.flow-node-choices {
+    font-size: 11px;
+    color: var(--text-light);
+    font-weight: 600;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.flow-svg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.flow-svg path {
+    fill: none;
+    stroke: rgba(0,0,0,0.1);
+    stroke-width: 3;
+    marker-end: url(#arrowhead);
+    transition: stroke 0.3s;
+}
+
+.flow-svg path.cross-chapter {
+    stroke: var(--c-phoebe);
+    stroke-dasharray: 6 6;
+    marker-end: url(#arrowhead-phoebe);
+}
+
+/* ============================================================
+   Right Panel — Properties
+   ============================================================ */
+.prop-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px;
+}
+
+.prop-empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-light);
+}
+
+.prop-empty .empty-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    animation: floatUp 3s ease-in-out infinite alternate;
+}
+
+@keyframes floatUp {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-10px); }
+}
+
+.prop-empty p {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+/* ============================================================
+   Form Elements (Jelly & Soft)
+   ============================================================ */
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.form-input, .form-textarea, .form-select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-family: inherit;
+    font-weight: 500;
+    color: var(--text-primary);
+    background: #fff;
+    transition: all .2s var(--ease-bounce);
+    outline: none;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+}
+
+.form-input:focus, .form-textarea:focus, .form-select:focus {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-glow);
+    transform: translateY(-1px);
+}
+
+.form-textarea {
+    resize: vertical;
+    min-height: 100px;
+    line-height: 1.6;
+}
+
+.form-row {
+    display: flex;
+    gap: 12px;
+}
+
 .form-row .form-group { flex: 1; }
-.form-hint { font-size: 11px; color: var(--text-light); margin-top: 3px; }
 
-/* 按钮 */
-.btn { padding: 8px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; cursor: pointer; background: #fff; color: var(--text); transition: all .2s; font-family: var(--font); display: inline-flex; align-items: center; gap: 6px; }
-.btn:hover { background: var(--bg-hover); border-color: var(--accent); }
-.btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
-.btn-accent:hover { background: var(--accent-hover); }
-.btn-danger { color: var(--danger); border-color: var(--danger); }
-.btn-danger:hover { background: rgba(226,91,91,.08); }
-.btn-sm { padding: 5px 10px; font-size: 12px; }
-.btn-icon { padding: 6px 10px; font-size: 15px; }
-.add-node-btn { width: 100%; padding: 10px; border: 2px dashed var(--border); border-radius: var(--radius-sm); background: transparent; color: var(--text-light); font-size: 13px; cursor: pointer; transition: all .2s; font-family: var(--font); margin-top: 8px; }
-.add-node-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(110,207,178,.05); }
+.form-hint {
+    font-size: 11px;
+    color: var(--text-light);
+    margin-top: 6px;
+    font-weight: 600;
+}
 
-/* 选项卡片 */
-.choice-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 8px; position: relative; }
-.choice-card .choice-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-.choice-card .choice-num { font-size: 11px; font-weight: 700; color: var(--accent); background: rgba(110,207,178,.15); padding: 2px 8px; border-radius: 999px; }
-.choice-card .choice-delete { background: none; border: none; color: var(--text-light); cursor: pointer; font-size: 14px; padding: 2px 6px; border-radius: 4px; }
-.choice-card .choice-delete:hover { color: var(--danger); background: rgba(226,91,91,.08); }
+/* ============================================================
+   Buttons
+   ============================================================ */
+.btn {
+    padding: 10px 20px;
+    border: 1px solid rgba(0,0,0,0.05);
+    border-radius: var(--radius-pill);
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    background: #fff;
+    color: var(--text-secondary);
+    transition: all .3s var(--ease-bounce);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+}
 
-/* 效果标签 */
-.effect-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.effect-tag { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: rgba(110,207,178,.1); color: #236C4D; font-weight: 600; }
-.effect-tag.negative { background: rgba(226,91,91,.08); color: var(--danger); }
+.btn:hover {
+    background: #fff;
+    color: var(--accent);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px var(--accent-light);
+}
 
-/* 校验结果 */
-.validation-panel { padding: 12px 16px; border-top: 1px solid var(--border); max-height: 200px; overflow-y: auto; }
-.validation-item { font-size: 12px; padding: 4px 0; display: flex; align-items: flex-start; gap: 6px; }
-.validation-item.error { color: var(--danger); }
-.validation-item.warn { color: #B8860B; }
-.validation-item.ok { color: var(--accent); }
+.btn-accent, .tb-btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+}
 
-/* 弹窗 */
-.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); backdrop-filter: blur(4px); z-index: 1000; display: flex; justify-content: center; align-items: center; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.btn-accent:hover, .tb-btn-primary:hover {
+    background: var(--accent-hover);
+    color: #fff;
+    box-shadow: 0 8px 20px var(--accent-light);
+}
+
+.btn-danger {
+    color: var(--danger);
+    background: #fff;
+}
+
+.btn-danger:hover {
+    background: var(--danger);
+    color: #fff;
+    border-color: var(--danger);
+    box-shadow: 0 8px 20px var(--danger-light);
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+.add-node-btn {
+    width: calc(100% - 24px);
+    margin: 0 12px 12px;
+    padding: 14px;
+    border: 2px dashed var(--border-light);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text-secondary);
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s var(--ease-bounce);
+}
+
+.add-node-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-light);
+    transform: translateY(-2px);
+}
+
+/* ============================================================
+   Choice Cards & Sections
+   ============================================================ */
+.choice-card, .effects-section, .meta-section, .condition-section {
+    background: #fff;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.choice-card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 6px 16px var(--accent-light);
+}
+
+.choice-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.choice-num {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--c-ross);
+    background: rgba(124, 184, 228, 0.15);
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+}
+
+.choice-delete {
+    background: var(--bg-input);
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s;
+}
+
+.choice-delete:hover {
+    background: var(--danger);
+    color: #fff;
+    transform: rotate(90deg);
+}
+
+.meta-section { background: rgba(110,207,178,0.05); border-color: rgba(110,207,178,0.2); }
+.effects-section { background: rgba(245,201,107,0.05); border-color: rgba(245,201,107,0.2); }
+.condition-section { background: rgba(232,141,181,0.05); border-color: rgba(232,141,181,0.2); margin-top: 12px; }
+
+.section-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* ============================================================
+   Validation Panel
+   ============================================================ */
+.validation-panel {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border-light);
+    max-height: 200px;
+    overflow-y: auto;
+    background: rgba(255,255,255,0.5);
+}
+
+.validation-item {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 6px;
+    background: #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.validation-item.error { border-left: 4px solid var(--danger); color: var(--danger); }
+.validation-item.warn { border-left: 4px solid var(--warn); color: #B8860B; }
+.validation-item.ok { border-left: 4px solid var(--success); color: #236C4D; }
+
+/* ============================================================
+   Modal
+   ============================================================ */
+.modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(250,248,245,.6);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    display: flex; justify-content: center; align-items: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity .3s ease;
+}
+
 .modal-overlay.show { opacity: 1; pointer-events: auto; }
-.modal-box { background: #fff; border-radius: var(--radius); padding: 24px 28px; max-width: 500px; width: 90%; box-shadow: var(--shadow-lg); transform: scale(.95); transition: transform .3s; }
-.modal-overlay.show .modal-box { transform: scale(1); }
-.modal-title { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
-.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
 
-/* 隐藏文件输入 */
+.modal-box {
+    background: rgba(255,255,255,0.98);
+    border: var(--border-glass);
+    border-radius: var(--radius-lg);
+    padding: 32px 40px;
+    max-width: 480px; width: 90%;
+    box-shadow: var(--shadow-lift), 0 20px 60px rgba(0,0,0,0.06);
+    transform: scale(.95) translateY(10px);
+    transition: transform .4s var(--ease-bounce);
+}
+
+.modal-overlay.show .modal-box { transform: scale(1) translateY(0); }
+
+.modal-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    color: var(--text-primary);
+    text-align: center;
+}
+
+.modal-actions {
+    display: flex; gap: 12px; justify-content: center; margin-top: 28px;
+}
+
+/* ============================================================
+   Misc & Scrollbars
+   ============================================================ */
 #file-input { display: none; }
 
-/* 滚动条美化 */
-::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #D8D2CC; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #B8B2AC; }
+::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.2); }
 
-/* 效果编辑区 */
-.effects-section { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 14px; }
-.effects-section h4 { font-size: 12px; color: var(--text-sec); margin-bottom: 8px; }
+.toolbar-status {
+    font-size: 12px; font-weight: 700; color: var(--text-light);
+    display: flex; align-items: center; gap: 6px; margin-right: 12px;
+}
 
-/* 条件编辑区 */
-.condition-section { background: #FFF8F3; border: 1px solid #FFE8D6; border-radius: var(--radius-sm); padding: 10px 12px; margin-top: 8px; }
-.condition-section h4 { font-size: 11px; color: var(--accent-gold, #C29B72); margin-bottom: 6px; }
+.dot-live {
+    width: 8px; height: 8px; background: var(--success);
+    border-radius: 50%;
+    animation: pulse-dot 2s ease infinite;
+}
 
-/* 章节元数据 */
-.meta-section { background: linear-gradient(135deg, rgba(110,207,178,.06), rgba(184,169,232,.06)); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 16px; }
+@keyframes pulse-dot { 0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--success); } 50% { opacity: .4; box-shadow: none; } }
 </style>
 </head>
 <body>
 
 <div class="app">
-    <!-- 工具栏 -->
     <div class="toolbar">
-        <h1>🎬 <span>老友记</span>剧本编辑器</h1>
-        <button class="btn btn-sm" onclick="newProject()">📄 新建</button>
-        <button class="btn btn-sm" onclick="importJSON()">📂 导入</button>
-        <button class="btn btn-sm btn-accent" onclick="exportJSON()">💾 导出 JSON</button>
-        <button class="btn btn-sm" onclick="validateAll()">✅ 校验</button>
-        <button class="btn btn-sm" onclick="previewInGame()">🎮 预览</button>
+        <h1><span class="logo-icon">🎬</span> Friends Editor</h1>
+        <span class="subtitle">Visual Novel Studio</span>
+        <div class="tb-divider"></div>
+        <span class="toolbar-status"><span class="dot-live"></span>READY</span>
+        <div class="tb-divider"></div>
+        <button class="btn" onclick="newProject()">📄 新建</button>
+        <button class="btn" onclick="importJSON()">📂 导入</button>
+        <button class="btn btn-accent" onclick="exportJSON()">💾 导出</button>
+        <div class="tb-divider"></div>
+        <button class="btn" onclick="validateAll()">✅ 校验</button>
+        <button class="btn" onclick="previewInGame()">🎮 游戏内预览</button>
         <input type="file" id="file-input" accept=".json" onchange="handleFileImport(event)">
     </div>
 
-    <!-- 左侧：节点列表 -->
     <div class="panel-left">
-        <div class="panel-left-header">
-            <h3>📋 节点列表</h3>
-            <span id="node-count" style="font-size:12px;color:var(--text-light)">0 个</span>
+        <div class="panel-header">
+            <h3>📋 剧本节点</h3>
+            <span class="count" id="node-count">0</span>
         </div>
         <div class="node-list" id="node-list"></div>
-        <div style="padding:8px">
-            <button class="add-node-btn" onclick="addNode()">＋ 新建节点</button>
-        </div>
+        <button class="add-node-btn" onclick="addNode()">＋ 新建场景节点</button>
     </div>
 
-    <!-- 中间：流程图 -->
     <div class="panel-center" id="panel-center">
         <div class="flow-container" id="flow-container">
             <svg class="flow-svg" id="flow-svg">
                 <defs>
                     <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-                        <polygon points="0 0, 10 3.5, 0 7" fill="#C8C2BA"/>
+                        <polygon points="0 0, 10 3.5, 0 7" fill="rgba(0,0,0,0.15)"/>
                     </marker>
-                    <marker id="arrowhead-blue" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-                        <polygon points="0 0, 10 3.5, 0 7" fill="#4A90E2"/>
+                    <marker id="arrowhead-phoebe" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                        <polygon points="0 0, 10 3.5, 0 7" fill="#B8A9E8"/>
                     </marker>
                 </defs>
             </svg>
         </div>
     </div>
 
-    <!-- 右侧：属性编辑器 -->
     <div class="panel-right">
-        <div class="panel-right-header">
-            <h3>⚙️ 属性</h3>
+        <div class="panel-header">
+            <h3>⚙️ 属性编辑</h3>
         </div>
         <div class="prop-scroll" id="prop-scroll">
             <div class="prop-empty" id="prop-empty">
-                <p style="font-size:28px;margin-bottom:8px">👈</p>
-                <p>选择左侧节点进行编辑</p>
-                <p style="margin-top:8px;font-size:11px">或点击「新建节点」开始创作</p>
+                <div class="empty-icon">👈</div>
+                <p>在左侧或画布中选择节点</p>
             </div>
             <div id="prop-editor" style="display:none"></div>
         </div>
@@ -201,25 +743,24 @@ html, body { width: 100%; height: 100%; font-family: var(--font); background: va
     </div>
 </div>
 
-<!-- 导入弹窗 -->
 <div class="modal-overlay" id="modal-new">
     <div class="modal-box">
-        <h3 class="modal-title">📄 新建剧本</h3>
+        <h3 class="modal-title">✨ 开启新剧本</h3>
         <div class="form-group">
-            <label class="form-label">章节 ID（英文，如 ch2_new）</label>
-            <input class="form-input" id="new-chapter-id" placeholder="ch2_new_episode">
+            <label class="form-label">章节 ID (如 ep2_1_name)</label>
+            <input class="form-input" id="new-chapter-id" placeholder="ep2_1_new_episode">
         </div>
         <div class="form-group">
-            <label class="form-label">标题</label>
+            <label class="form-label">展示标题</label>
             <input class="form-input" id="new-title" placeholder="第2-1集">
         </div>
         <div class="form-group">
-            <label class="form-label">副标题</label>
+            <label class="form-label">展示副标题</label>
             <input class="form-input" id="new-subtitle" placeholder="新邻居的日常">
         </div>
         <div class="modal-actions">
             <button class="btn" onclick="closeModal('modal-new')">取消</button>
-            <button class="btn btn-accent" onclick="confirmNewProject()">创建</button>
+            <button class="btn btn-accent" onclick="confirmNewProject()">创建剧本</button>
         </div>
     </div>
 </div>
@@ -234,7 +775,7 @@ let chapterData = {
     nodes: {}
 };
 let selectedNode = null;
-let nodePositions = {}; // { nodeName: { x, y } }
+let nodePositions = {};
 let dragState = null;
 
 const CHARACTERS = ["monica", "chandler", "joey", "phoebe", "ross", "rachel"];
@@ -274,9 +815,6 @@ function init() {
 }
 init();
 
-// ============================================================
-// 新建项目
-// ============================================================
 function newProject() {
     document.getElementById('modal-new').classList.add('show');
     document.getElementById('new-chapter-id').focus();
@@ -314,9 +852,6 @@ function closeModal(id) {
     document.getElementById(id).classList.remove('show');
 }
 
-// ============================================================
-// 导入 JSON
-// ============================================================
 function importJSON() {
     document.getElementById('file-input').click();
 }
@@ -347,11 +882,7 @@ function handleFileImport(event) {
     event.target.value = '';
 }
 
-// ============================================================
-// 导出 JSON
-// ============================================================
 function exportJSON() {
-    // 清理空 effects
     for (const node of Object.values(chapterData.nodes)) {
         if (node.effects) {
             const hasContent = node.effects.cash || node.effects.drama ||
@@ -360,7 +891,6 @@ function exportJSON() {
                 (node.effects.items && node.effects.items.length > 0);
             if (!hasContent) delete node.effects;
         }
-        // 清理空 condition
         if (node.choices) {
             for (const choice of node.choices) {
                 if (choice.condition) {
@@ -381,11 +911,7 @@ function exportJSON() {
     URL.revokeObjectURL(url);
 }
 
-// ============================================================
-// 预览（在新窗口中打开游戏并加载此 Mod）
-// ============================================================
 function previewInGame() {
-    // 先导出到 localStorage
     const mods = JSON.parse(localStorage.getItem('friends_mods') || '[]');
     const existIdx = mods.findIndex(m => m.chapter_id === chapterData.chapter_id);
     if (existIdx >= 0) mods[existIdx] = chapterData;
@@ -394,35 +920,31 @@ function previewInGame() {
     window.open('index.html', '_blank');
 }
 
-// ============================================================
-// 节点列表渲染
-// ============================================================
 function renderNodeList() {
     const list = document.getElementById('node-list');
     const count = document.getElementById('node-count');
     const names = Object.keys(chapterData.nodes);
-    count.textContent = `${names.length} 个`;
+    count.textContent = `${names.length}`;
 
     let html = '';
     for (const name of names) {
         const node = chapterData.nodes[name];
         const isActive = selectedNode === name;
         const speaker = node.speaker || '';
-        const icon = name === 'start' ? '🎬' : node.choices?.length === 0 ? '🏁' : '📝';
+        const icon = name === 'start' ? '🏁' : node.choices?.length === 0 ? '🏆' : '💬';
         const hasIssue = !node.text || !node.speaker;
         html += `<div class="node-item ${isActive ? 'active' : ''} ${hasIssue ? 'has-issue' : ''}"
             onclick="selectNode('${name}')" title="${name}">
             <span class="node-icon">${icon}</span>
-            <span class="node-name">${name}</span>
-            <span class="node-speaker">${speaker}</span>
+            <div class="node-info">
+                <span class="node-name">${name}</span>
+                <span class="node-speaker">${speaker}</span>
+            </div>
         </div>`;
     }
     list.innerHTML = html;
 }
 
-// ============================================================
-// 流程图渲染
-// ============================================================
 function layoutNodes() {
     const names = Object.keys(chapterData.nodes);
     const cols = Math.ceil(Math.sqrt(names.length));
@@ -430,7 +952,7 @@ function layoutNodes() {
         if (!nodePositions[name]) {
             const col = i % cols;
             const row = Math.floor(i / cols);
-            nodePositions[name] = { x: 40 + col * 220, y: 40 + row * 120 };
+            nodePositions[name] = { x: 60 + col * 260, y: 60 + row * 160 };
         }
     });
 }
@@ -440,47 +962,41 @@ function renderFlow() {
     const svg = document.getElementById('flow-svg');
     const names = Object.keys(chapterData.nodes);
 
-    // 计算容器大小
     let maxX = 800, maxY = 600;
     for (const name of names) {
-        const pos = nodePositions[name] || { x: 40, y: 40 };
-        maxX = Math.max(maxX, pos.x + 240);
-        maxY = Math.max(maxY, pos.y + 80);
+        const pos = nodePositions[name] || { x: 60, y: 60 };
+        maxX = Math.max(maxX, pos.x + 280);
+        maxY = Math.max(maxY, pos.y + 120);
     }
-    container.style.width = (maxX + 40) + 'px';
-    container.style.height = (maxY + 40) + 'px';
-    svg.setAttribute('width', maxX + 40);
-    svg.setAttribute('height', maxY + 40);
+    container.style.width = (maxX + 80) + 'px';
+    container.style.height = (maxY + 80) + 'px';
+    svg.setAttribute('width', maxX + 80);
+    svg.setAttribute('height', maxY + 80);
 
-    // 渲染节点
     let nodesHTML = '';
     for (const name of names) {
         const node = chapterData.nodes[name];
-        const pos = nodePositions[name] || { x: 40, y: 40 };
+        const pos = nodePositions[name] || { x: 60, y: 60 };
         const isSelected = selectedNode === name;
         const isStart = name === 'start';
         const isEnd = !node.choices || node.choices.length === 0;
         const cls = `flow-node ${isSelected ? 'selected' : ''} ${isStart ? 'start-node' : ''} ${isEnd ? 'end-node' : ''}`;
-        const preview = (node.text || '').substring(0, 30) + (node.text?.length > 30 ? '…' : '');
         nodesHTML += `<div class="${cls}" style="left:${pos.x}px;top:${pos.y}px"
             onmousedown="startDrag(event,'${name}')" onclick="selectNode('${name}')">
             <div class="flow-node-title">${name}</div>
             <div class="flow-node-speaker">${node.speaker || '—'}</div>
-            <div class="flow-node-choices">${node.choices?.length || 0} 个选项</div>
+            <div class="flow-node-choices">${node.choices?.length || 0} 个分支选项</div>
         </div>`;
     }
-    // 保留 SVG，替换节点
     container.querySelectorAll('.flow-node').forEach(el => el.remove());
     container.insertAdjacentHTML('beforeend', nodesHTML);
 
-    // 渲染连线
     renderConnections();
 }
 
 function renderConnections() {
     const svg = document.getElementById('flow-svg');
-    // 清除旧连线（保留 defs）
-    svg.querySelectorAll('path, text').forEach(el => el.remove());
+    svg.querySelectorAll('path').forEach(el => el.remove());
 
     const names = Object.keys(chapterData.nodes);
     for (const name of names) {
@@ -497,25 +1013,21 @@ function renderConnections() {
             const isCrossChapter = choice.next_node.includes('.') && choice.next_node.split('.')[0] !== chapterData.chapter_id;
             const toPos = nodePositions[targetName];
 
-            const x1 = fromPos.x + 70;
+            const x1 = fromPos.x + 80;
             const y1 = fromPos.y + 45;
-            const x2 = toPos ? toPos.x + 70 : x1 + 100;
-            const y2 = toPos ? toPos.y : y1 + 60;
+            const x2 = toPos ? toPos.x + 80 : x1 + 120;
+            const y2 = toPos ? toPos.y : y1 + 80;
 
-            // 贝塞尔曲线
             const midY = (y1 + y2) / 2;
             const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
             path.setAttribute('d', `M${x1},${y1} C${x1},${midY} ${x2},${midY} ${x2},${y2}`);
             if (isCrossChapter) path.classList.add('cross-chapter');
-            path.setAttribute('marker-end', isCrossChapter ? 'url(#arrowhead-blue)' : 'url(#arrowhead)');
+            path.setAttribute('marker-end', isCrossChapter ? 'url(#arrowhead-phoebe)' : 'url(#arrowhead)');
             svg.appendChild(path);
         }
     }
 }
 
-// ============================================================
-// 节点拖拽
-// ============================================================
 function startDrag(e, name) {
     if (e.button !== 0) return;
     e.stopPropagation();
@@ -540,9 +1052,6 @@ function endDrag() {
     document.removeEventListener('mouseup', endDrag);
 }
 
-// ============================================================
-// 节点选择
-// ============================================================
 function selectNode(name) {
     selectedNode = name;
     renderNodeList();
@@ -550,9 +1059,6 @@ function selectNode(name) {
     renderProperties();
 }
 
-// ============================================================
-// 属性编辑器
-// ============================================================
 function renderProperties() {
     const editor = document.getElementById('prop-editor');
     const empty = document.getElementById('prop-empty');
@@ -569,22 +1075,21 @@ function renderProperties() {
     const node = chapterData.nodes[selectedNode];
     const nodeNames = Object.keys(chapterData.nodes);
 
-    // 生成 avatar options
     const avatarOpts = AVATARS.map(a => `<option value="${a.value}" ${node.avatar === a.value ? 'selected' : ''}>${a.label}</option>`).join('');
     const bgOpts = BACKGROUNDS.map(b => `<option value="${b.value}" ${node.background === b.value ? 'selected' : ''}>${b.label}</option>`).join('');
     const emoOpts = EMOTIONS.map(e => `<option value="${e.value}" ${node.emotion === e.value ? 'selected' : ''}>${e.label}</option>`).join('');
     const speakerOpts = SPEAKER_OPTIONS.map(s => `<option value="${s}" ${node.speaker === s ? 'selected' : ''}>${s}</option>`).join('');
 
     let html = `
-    <!-- 章节元数据 -->
     <div class="meta-section">
+        <h4 class="section-title">📘 章节元数据</h4>
         <div class="form-group">
             <label class="form-label">章节 ID</label>
             <input class="form-input" value="${chapterData.chapter_id}" onchange="chapterData.chapter_id=this.value">
         </div>
         <div class="form-row">
             <div class="form-group">
-                <label class="form-label">标题</label>
+                <label class="form-label">展示标题</label>
                 <input class="form-input" value="${escapeHTML(chapterData.metadata.title)}" onchange="chapterData.metadata.title=this.value">
             </div>
             <div class="form-group">
@@ -594,12 +1099,11 @@ function renderProperties() {
         </div>
     </div>
 
-    <!-- 节点基础属性 -->
     <div class="form-group">
-        <label class="form-label">节点名称（ID）</label>
+        <label class="form-label">节点标识名 (ID)</label>
         <div class="form-row">
-            <input class="form-input" id="prop-node-name" value="${selectedNode}" placeholder="英文标识，如 route_shout">
-            <button class="btn btn-sm" onclick="renameNode()">重命名</button>
+            <input class="form-input" id="prop-node-name" value="${selectedNode}" placeholder="如 route_shout">
+            <button class="btn btn-sm" onclick="renameNode()">更改 ID</button>
         </div>
         <div class="form-hint">仅限小写字母、数字和下划线</div>
     </div>
@@ -613,7 +1117,7 @@ function renderProperties() {
             </select>
         </div>
         <div class="form-group">
-            <label class="form-label">表情</label>
+            <label class="form-label">表情状态</label>
             <select class="form-select" onchange="updateNode('emotion', this.value || undefined)">
                 ${emoOpts}
             </select>
@@ -622,13 +1126,13 @@ function renderProperties() {
 
     <div class="form-row">
         <div class="form-group">
-            <label class="form-label">头像</label>
+            <label class="form-label">出场立绘</label>
             <select class="form-select" onchange="updateNode('avatar', this.value)">
                 ${avatarOpts}
             </select>
         </div>
         <div class="form-group">
-            <label class="form-label">背景</label>
+            <label class="form-label">背景图</label>
             <select class="form-select" onchange="if(this.value)updateNode('background',this.value);else{delete chapterData.nodes[selectedNode].background;renderProperties();}">
                 ${bgOpts}
             </select>
@@ -636,32 +1140,31 @@ function renderProperties() {
     </div>
 
     <div class="form-group">
-        <label class="form-label">台词 / 叙述文本</label>
+        <label class="form-label">剧情文本 / 台词</label>
         <textarea class="form-textarea" rows="5" onchange="updateNode('text', this.value)"
-            placeholder="在这里写下对话或叙述…&#10;使用 {name} 插入玩家名字">${escapeHTML(node.text || '')}</textarea>
+            placeholder="使用 {name} 插入玩家名字...">${escapeHTML(node.text || '')}</textarea>
     </div>
 
-    <!-- 效果系统 -->
     <div class="effects-section">
-        <h4>⚡ 效果（进入此节点时触发）</h4>
+        <h4 class="section-title">⚡ 节点触发效果 (Effects)</h4>
         <div class="form-row">
             <div class="form-group">
                 <label class="form-label">💰 现金变化</label>
-                <input class="form-input" type="number" value="${node.effects?.cash ?? ''}" placeholder="0"
+                <input class="form-input" type="number" value="${node.effects?.cash ?? ''}" placeholder="如: -5"
                     onchange="setEffect('cash', this.value ? parseInt(this.value) : undefined)">
             </div>
             <div class="form-group">
                 <label class="form-label">🔥 抓马变化</label>
-                <input class="form-input" type="number" value="${node.effects?.drama ?? ''}" placeholder="0"
+                <input class="form-input" type="number" value="${node.effects?.drama ?? ''}" placeholder="如: 10"
                     onchange="setEffect('drama', this.value ? parseInt(this.value) : undefined)">
             </div>
         </div>
         <div class="form-group">
-            <label class="form-label">💖 好感度变化</label>
+            <label class="form-label">💖 六人组好感度变动</label>
             <div class="form-row" style="flex-wrap:wrap">
-                ${CHARACTERS.map(c => `<div class="form-group" style="min-width:80px">
-                    <label class="form-label" style="font-size:11px">${CHAR_NAMES[c]}</label>
-                    <input class="form-input" type="number" style="padding:5px 8px;font-size:12px"
+                ${CHARACTERS.map(c => `<div class="form-group" style="min-width:85px; flex: 1;">
+                    <label class="form-label" style="font-size:10px">${CHAR_NAMES[c]}</label>
+                    <input class="form-input" type="number" style="padding:8px;font-size:13px"
                         value="${node.effects?.relationships?.[c] ?? ''}" placeholder="0"
                         onchange="setRel('${c}', this.value ? parseInt(this.value) : undefined)">
                 </div>`).join('')}
@@ -671,30 +1174,26 @@ function renderProperties() {
             <div class="form-group">
                 <label class="form-label">🏷️ 获得特质</label>
                 <input class="form-input" value="${(node.effects?.traits || []).join(', ')}"
-                    placeholder="毒舌大师, 贴心暖宝宝（逗号分隔）"
-                    onchange="setTraits(this.value)">
+                    placeholder="逗号分隔" onchange="setTraits(this.value)">
             </div>
             <div class="form-group">
                 <label class="form-label">🎒 获得道具</label>
                 <input class="form-input" value="${(node.effects?.items || []).join(', ')}"
-                    placeholder="cheesecake, guitar_pick（逗号分隔）"
-                    onchange="setItems(this.value)">
+                    placeholder="道具ID, 逗号分隔" onchange="setItems(this.value)">
             </div>
         </div>
     </div>
 
-    <!-- 选项 -->
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <label class="form-label" style="margin:0">🔀 选项（玩家选择）</label>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin: 24px 0 12px">
+        <label class="form-label" style="margin:0; font-size:14px;">🔀 玩家选项分支</label>
         <button class="btn btn-sm btn-accent" onclick="addChoice()">＋ 添加选项</button>
     </div>
     <div id="choices-editor">
         ${(node.choices || []).map((choice, i) => renderChoiceEditor(choice, i)).join('')}
     </div>
-    ${(!node.choices || node.choices.length === 0) ? '<div style="text-align:center;padding:12px;color:var(--text-light);font-size:12px;border:1px dashed var(--border);border-radius:8px">无选项 = 故事终点（将显示通关弹窗）</div>' : ''}
+    ${(!node.choices || node.choices.length === 0) ? '<div style="text-align:center;padding:16px;color:var(--text-light);font-size:12px;border:2px dashed var(--border-light);border-radius:var(--radius-md);font-weight:600;">这里是故事的尽头，将显示通关结算弹窗。</div>' : ''}
 
-    <!-- 危险操作 -->
-    <div style="margin-top:20px;padding-top:14px;border-top:1px solid var(--border)">
+    <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border-light); text-align:right;">
         <button class="btn btn-sm btn-danger" onclick="deleteNode()">🗑️ 删除此节点</button>
     </div>`;
 
@@ -705,16 +1204,14 @@ function renderChoiceEditor(choice, index) {
     const nodeNames = Object.keys(chapterData.nodes);
     const currentChapter = chapterData.chapter_id;
 
-    // 生成 next_node 选项
     let nextNodeOpts = `<option value="">— 选择目标节点 —</option>`;
     for (const n of nodeNames) {
         const val = `${currentChapter}.${n}`;
         const sel = choice.next_node === val ? 'selected' : '';
         nextNodeOpts += `<option value="${val}" ${sel}>${n}</option>`;
     }
-    // 添加跨章节选项
     if (choice.next_node && !choice.next_node.startsWith(currentChapter + '.')) {
-        nextNodeOpts += `<option value="${choice.next_node}" selected>${choice.next_node}（跨章节）</option>`;
+        nextNodeOpts += `<option value="${choice.next_node}" selected>${choice.next_node} (跨章)</option>`;
     }
 
     const cond = choice.condition || {};
@@ -725,7 +1222,7 @@ function renderChoiceEditor(choice, index) {
             <button class="choice-delete" onclick="deleteChoice(${index})" title="删除">✕</button>
         </div>
         <div class="form-group">
-            <label class="form-label">选项文字</label>
+            <label class="form-label">选项文本</label>
             <input class="form-input" value="${escapeHTML(choice.text || '')}"
                 onchange="updateChoice(${index}, 'text', this.value)">
         </div>
@@ -735,14 +1232,13 @@ function renderChoiceEditor(choice, index) {
                 <select class="form-select" onchange="updateChoice(${index}, 'next_node', this.value)">
                     ${nextNodeOpts}
                 </select>
-                <input class="form-input" style="max-width:120px" placeholder="或手动输入"
+                <input class="form-input" style="max-width:140px" placeholder="或手动填入ID"
                     value="${escapeHTML(choice.next_node || '')}"
                     onchange="updateChoice(${index}, 'next_node', this.value)">
             </div>
         </div>
-        <!-- 条件 -->
         <div class="condition-section">
-            <h4>🔒 解锁条件（可选）</h4>
+            <h4 class="section-title">🔒 解锁门槛 (Condition)</h4>
             <div class="form-row">
                 <div class="form-group">
                     <label class="form-label" style="font-size:10px">💰 最低现金</label>
@@ -750,12 +1246,12 @@ function renderChoiceEditor(choice, index) {
                         onchange="setCondition(${index}, 'cash_min', this.value ? parseInt(this.value) : undefined)">
                 </div>
                 <div class="form-group">
-                    <label class="form-label" style="font-size:10px">🔥 最低抓马</label>
+                    <label class="form-label" style="font-size:10px">🔥 抓马下限</label>
                     <input class="form-input" type="number" value="${cond.drama_min ?? ''}" placeholder="无"
                         onchange="setCondition(${index}, 'drama_min', this.value ? parseInt(this.value) : undefined)">
                 </div>
                 <div class="form-group">
-                    <label class="form-label" style="font-size:10px">🔥 最高抓马</label>
+                    <label class="form-label" style="font-size:10px">🔥 抓马上限</label>
                     <input class="form-input" type="number" value="${cond.drama_max ?? ''}" placeholder="无"
                         onchange="setCondition(${index}, 'drama_max', this.value ? parseInt(this.value) : undefined)">
                 </div>
@@ -763,11 +1259,11 @@ function renderChoiceEditor(choice, index) {
             <div class="form-row">
                 <div class="form-group">
                     <label class="form-label" style="font-size:10px">💖 最低好感</label>
-                    <input class="form-input" type="number" value="${cond.relationship_min ?? ''}" placeholder="无"
+                    <input class="form-input" type="number" value="${cond.relationship_min ?? ''}" placeholder="数值"
                         onchange="setCondition(${index}, 'relationship_min', this.value ? parseInt(this.value) : undefined)">
                 </div>
                 <div class="form-group">
-                    <label class="form-label" style="font-size:10px">💖 好感角色</label>
+                    <label class="form-label" style="font-size:10px">💖 对应角色</label>
                     <select class="form-select" onchange="setCondition(${index}, 'character', this.value || undefined)">
                         <option value="">无</option>
                         ${CHARACTERS.map(c => `<option value="${c}" ${cond.character === c ? 'selected' : ''}>${CHAR_NAMES[c]}</option>`).join('')}
@@ -790,9 +1286,6 @@ function renderChoiceEditor(choice, index) {
     </div>`;
 }
 
-// ============================================================
-// 数据修改函数
-// ============================================================
 function updateNode(field, value) {
     if (!selectedNode) return;
     const node = chapterData.nodes[selectedNode];
@@ -813,11 +1306,9 @@ function renameNode() {
     if (newName === selectedNode) return;
     if (chapterData.nodes[newName]) { alert("节点名已存在"); return; }
 
-    // 重命名
     chapterData.nodes[newName] = chapterData.nodes[selectedNode];
     delete chapterData.nodes[selectedNode];
 
-    // 更新所有 next_node 引用
     const oldRef = `${chapterData.chapter_id}.${selectedNode}`;
     const newRef = `${chapterData.chapter_id}.${newName}`;
     for (const node of Object.values(chapterData.nodes)) {
@@ -828,7 +1319,6 @@ function renameNode() {
         }
     }
 
-    // 更新位置
     nodePositions[newName] = nodePositions[selectedNode];
     delete nodePositions[selectedNode];
 
@@ -891,9 +1381,6 @@ function setItems(value) {
     }
 }
 
-// ============================================================
-// 选项操作
-// ============================================================
 function addChoice() {
     if (!selectedNode) return;
     const node = chapterData.nodes[selectedNode];
@@ -929,9 +1416,6 @@ function setCondition(choiceIndex, field, value) {
     }
 }
 
-// ============================================================
-// 节点增删
-// ============================================================
 function addNode() {
     let baseName = "new_node";
     let i = 1;
@@ -945,11 +1429,10 @@ function addNode() {
         choices: []
     };
 
-    // 自动布局
     const names = Object.keys(chapterData.nodes);
     const cols = Math.ceil(Math.sqrt(names.length));
     const idx = names.length - 1;
-    nodePositions[name] = { x: 40 + (idx % cols) * 220, y: 40 + Math.floor(idx / cols) * 120 };
+    nodePositions[name] = { x: 60 + (idx % cols) * 260, y: 60 + Math.floor(idx / cols) * 160 };
 
     selectedNode = name;
     renderNodeList();
@@ -962,7 +1445,6 @@ function deleteNode() {
     if (selectedNode === 'start') { alert("不能删除 start 节点"); return; }
     if (!confirm(`确定要删除节点「${selectedNode}」吗？`)) return;
 
-    // 清理引用
     const ref = `${chapterData.chapter_id}.${selectedNode}`;
     for (const node of Object.values(chapterData.nodes)) {
         if (node.choices) {
@@ -978,16 +1460,12 @@ function deleteNode() {
     renderProperties();
 }
 
-// ============================================================
-// 校验
-// ============================================================
 function validateAll() {
     const panel = document.getElementById('validation-panel');
     const issues = [];
     const nodeNames = Object.keys(chapterData.nodes);
     const chapterId = chapterData.chapter_id;
 
-    // 检查 start 节点
     if (!chapterData.nodes['start']) {
         issues.push({ type: 'error', msg: '缺少 start 节点（故事入口）' });
     }
@@ -995,12 +1473,10 @@ function validateAll() {
     for (const [name, node] of Object.entries(chapterData.nodes)) {
         const id = `${chapterId}.${name}`;
 
-        // 必填字段
         if (!node.text) issues.push({ type: 'error', msg: `${name}: 缺少台词文本` });
         if (!node.speaker) issues.push({ type: 'error', msg: `${name}: 缺少说话人` });
         if (!node.avatar) issues.push({ type: 'warn', msg: `${name}: 缺少头像路径` });
 
-        // 选项检查
         if (node.choices && node.choices.length > 0) {
             for (let i = 0; i < node.choices.length; i++) {
                 const choice = node.choices[i];
@@ -1008,7 +1484,6 @@ function validateAll() {
                 if (!choice.next_node) {
                     issues.push({ type: 'error', msg: `${name} 选项${i + 1}: 缺少跳转目标` });
                 } else {
-                    // 检查目标是否存在
                     const targetChapter = choice.next_node.split('.')[0];
                     const targetNode = choice.next_node.split('.').slice(1).join('.');
                     if (targetChapter === chapterId && !chapterData.nodes[targetNode]) {
@@ -1016,7 +1491,6 @@ function validateAll() {
                     }
                 }
 
-                // 条件一致性
                 if (choice.condition?.relationship_min && !choice.condition?.character) {
                     issues.push({ type: 'warn', msg: `${name} 选项${i + 1}: 设置了最低好感但未指定角色` });
                 }
@@ -1024,7 +1498,6 @@ function validateAll() {
         }
     }
 
-    // 死胡同检测
     for (const [name, node] of Object.entries(chapterData.nodes)) {
         if (name === 'start') continue;
         const ref = `${chapterId}.${name}`;
@@ -1032,13 +1505,12 @@ function validateAll() {
             n.choices?.some(c => c.next_node === ref)
         );
         if (!isReferenced) {
-            issues.push({ type: 'warn', msg: `${name}: 没有被任何节点引用（可能是跨章节入口或死胡同）` });
+            issues.push({ type: 'warn', msg: `${name}: 没有被任何节点引用（死胡同或跨章入口）` });
         }
     }
 
-    // 渲染结果
     if (issues.length === 0) {
-        panel.innerHTML = '<div class="validation-item ok">✅ 校验通过！剧本结构完整，无问题。</div>';
+        panel.innerHTML = '<div class="validation-item ok">✅ 校验通过！剧本结构完整无误。</div>';
     } else {
         panel.innerHTML = issues.map(i =>
             `<div class="validation-item ${i.type}">${i.type === 'error' ? '❌' : '⚠️'} ${i.msg}</div>`
@@ -1046,9 +1518,6 @@ function validateAll() {
     }
 }
 
-// ============================================================
-// 工具函数
-// ============================================================
 function escapeHTML(s) {
     if (!s) return '';
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

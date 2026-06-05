@@ -1,0 +1,97 @@
+{
+    "chapter_id": "ep1_1_pilot",
+    "metadata": { "title": "第1-1集", "subtitle": "落跑新娘与现实世界" },
+    "nodes": {
+        "start": {
+            "text": "Central Perk 咖啡馆。钱德勒正手舞足蹈地描述他的梦：'……然后我低头一看，发现我两腿之间，有一部电话！'\n众人无语。乔伊认真发问：'那你接了吗？'\n只有罗斯依然盯着咖啡杯碎碎念：'我不想单身……我只想再次结婚。'",
+            "speaker": "环境叙述",
+            "background": "assets/bg_central.svg",
+            "avatar": "assets/player.png",
+            "choices": [
+                { "text": "吐槽罗斯：'你这嘴是开了光吗？再许愿小心上帝真扔个女的下来。'", "next_node": "ep1_1_pilot.prophecy" }
+            ]
+        },
+        "prophecy": {
+            "text": "钱德勒刚想接茬，话音未落——\n'砰！'咖啡馆的大门被粗暴地撞开！",
+            "speaker": "环境叙述",
+            "avatar": "assets/player.png",
+            "choices": [
+                { "text": "猛地回头看向大门口", "next_node": "ep1_1_pilot.rachel_appears" }
+            ]
+        },
+        "rachel_appears": {
+            "text": "一个穿着夸张大裙摆婚纱、浑身湿透的漂亮女孩跌跌撞撞冲了进来。她看起来像个刚从巨型蛋糕上逃亡的糖人，慌乱地四处张望。\n咖啡馆里瞬间安静了。\n莫妮卡大跌眼镜地站起来：'……瑞秋？！'",
+            "speaker": "环境叙述",
+            "background": "assets/bg_central.svg",
+            "avatar": "assets/rachel.svg",
+            "emotion": "shocked",
+            "effects": { "drama": 30 },
+            "choices": [
+                { "text": "看热闹不嫌事大：'莫妮卡，你的朋友出场方式都这么费婚纱吗？'", "next_node": "ep1_1_pilot.rachel_explain" }
+            ]
+        },
+        "rachel_explain": {
+            "text": "瑞秋喘着粗气：'我当时在看那个装肉汁的纯银底托……我突然发现，我对那个底托都比对巴里有感觉！然后我就跑了！'\n钱德勒小声嘀咕：'懂了，下次我也跟一个肉汁底托求婚。'\n乔伊则盯着瑞秋猛看：'所以，你现在单身？'",
+            "speaker": "瑞秋",
+            "avatar": "assets/rachel.svg",
+            "emotion": "sad",
+            "background": "assets/bg_central.svg",
+            "effects": { "drama": 15, "relationships": { "rachel": 5, "joey": 2 } },
+            "choices": [
+                { "text": "务实发问：'落跑新娘，那你今晚睡天桥还是睡长椅？'", "next_node": "ep1_1_pilot.rachel_practical" }
+            ]
+        },
+        "rachel_practical": {
+            "text": "瑞秋呆住了，嘴唇开始发抖：'我……我不知道。我爸刚刚停掉了我所有的信用卡。我连怎么煮咖啡都不会！'\n莫妮卡绝望地揉了揉眉心：'老天，你先住我那儿吧。'\n乔伊热心地凑过去：'别担心，我可以教你怎么生活！而且我很擅长……你知道的。'",
+            "speaker": "环境叙述",
+            "avatar": "assets/rachel.svg",
+            "effects": { "relationships": { "rachel": 5, "monica": 5, "joey": -2 }, "drama": 5 },
+            "choices": [
+                { "text": "看戏完毕，直接跳到当晚的公寓里", "next_node": "ep1_1_pilot.rachel_phone_call" }
+            ]
+        },
+        "rachel_phone_call": {
+            "text": "当晚，莫妮卡公寓。\n瑞秋正对着电话咆哮：'爸爸！我不要嫁给他！如果所有人都在说我是一只鞋，但万一我想当个包呢？！'\n挂掉电话后，瑞秋盯着钱包里一排金光闪闪的信用卡发呆。莫妮卡拿出一把巨大的剪刀，面无表情：'瑞秋，剪断它们。'",
+            "speaker": "环境叙述",
+            "background": "assets/bg_monica_room.svg",
+            "avatar": "assets/rachel.svg",
+            "emotion": "sad",
+            "choices": [
+                { "text": "带头在桌子上打节拍起哄：'剪！剪！剪！'", "next_node": "ep1_1_pilot.cut_cheer" },
+                { "text": "冷嘲热讽：'留着吧，不然明天你只能靠吃莫妮卡掉在地毯上的面包屑充饥了。'", "next_node": "ep1_1_pilot.cut_sarcasm" }
+            ]
+        },
+        "cut_cheer": {
+            "text": "你一带头，乔伊和钱德勒立刻加入战局，疯狂拍桌子：'Cut! Cut! Cut!'\n在这种群魔乱舞的洗脑氛围下，瑞秋大喊一声闭上眼，'咔嚓'剪断了第一张运通黑卡！漫天的塑料碎片四溅！莫妮卡兴奋地挥拳！",
+            "speaker": "环境叙述",
+            "avatar": "assets/monica.svg",
+            "emotion": "happy",
+            "background": "assets/bg_monica_room.svg",
+            "effects": { "drama": 20, "relationships": { "monica": 10, "joey": 8, "chandler": 8 } },
+            "choices": [
+                { "text": "见证历史时刻", "next_node": "ep1_1_pilot.welcome_to_real_world" }
+            ]
+        },
+        "cut_sarcasm": {
+            "text": "瑞秋气呼呼地瞪着你，反而被激起了大小姐的逆反心理：'我偏不！我才不吃面包屑！' 咔嚓一声，她自己动手把卡剪成了两半！\n钱德勒满意地点头：'激将法，用得不错。你很有当反派的潜质。'",
+            "speaker": "环境叙述",
+            "avatar": "assets/chandler.svg",
+            "background": "assets/bg_monica_room.svg",
+            "effects": { "drama": 15, "relationships": { "chandler": 10, "rachel": 5 } },
+            "choices": [
+                { "text": "见证历史时刻", "next_node": "ep1_1_pilot.welcome_to_real_world" }
+            ]
+        },
+        "welcome_to_real_world": {
+            "text": "看着满桌子的塑料残骸，瑞秋像个泄气的皮球瘫在沙发上：'完了，我现在彻底是个穷光蛋了。'\n莫妮卡走过去搂住她，说出了那句全剧最狠也最暖的台词：\n\n'欢迎来到现实世界！它糟糕得要命……但你会爱上它的。'\n\n你喝了一口手里的啤酒，看着这群神经病，知道接下来的日子绝不会无聊了。\n\n【第1-1集 · 完】",
+            "speaker": "莫妮卡",
+            "avatar": "assets/monica.svg",
+            "emotion": "happy",
+            "background": "assets/bg_monica_room.svg",
+            "effects": { "relationships": { "rachel": 5, "monica": 5 } },
+            "choices": [
+                { "text": "几天后——推开莫妮卡的门……", "next_node": "ep1_2_sonogram.start" }
+            ]
+        }
+    }
+}

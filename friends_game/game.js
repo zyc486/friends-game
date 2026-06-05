@@ -29,19 +29,39 @@ const BG_FALLBACK_GRADIENTS = {
 };
 
 const DEFAULT_STATE = {
-    cash: 200, drama: 0, currentNode: "ch0_prelude.start",
+    cash: 200, drama: 0, currentNode: "ep1_0_prelude.start",
     playerName: "第七人",
     relationships: { monica: 0, chandler: 0, joey: 0, phoebe: 0, ross: 0, rachel: 0 },
     visitedNodes: [], achievements: [], decisionStack: [], undoCount: 0,
-    inventory: [], traits: []
+    inventory: [], traits: [],
+
+    // === 时间系统 ===
+    day: 1,                    // 当前天数
+    timePhase: 0,              // 0:上午(Morning), 1:下午(Afternoon), 2:晚上(Evening)
+    ap: 3,                     // 当前行动力
+    maxAp: 3,                  // 最大行动力（受压力影响）
+
+    // === 养成属性 ===
+    stats: {
+        stress: 0,             // 压力值 (0-100)
+        humor: 0,              // 幽默感
+        domestic: 0,           // 家政/厨艺
+        charm: 0               // 魅力/情商
+    },
+
+    // === 事件与模式管理 ===
+    triggeredEvents: [],       // 已触发的事件ID列表
+    isDailyMode: true,         // 当前是否处于自由日常模式
+    bailoutUsed: {},           // 各角色救急使用次数
+    dailyCostStage: 0          // 每日扣费阶段 (0:免租, 1:$5, 2:$10)
 };
 
 let gameState = null;
 const EPISODE_REGISTRY = [
-    { key: "ch0_prelude",    startNode: "ch0_prelude.start",    title: "第0集",  subtitle: "你好，新邻居" },
-    { key: "ch1_pilot",      startNode: "ch1_pilot.start",      title: "第1-1集", subtitle: "落跑新娘与现实世界" },
-    { key: "ep1_2_sonogram", startNode: "ep1_2_sonogram.start", title: "第1-2集", subtitle: "千层面与B超风波" },
-    { key: "ep1_3_thumb",    startNode: "ep1_3_thumb.start",    title: "第1-3集", subtitle: "大拇指与完美男友" },
+    { key: "ep1_0_prelude",        startNode: "ep1_0_prelude.start",        title: "第0集",  subtitle: "你好，新邻居" },
+    { key: "ep1_1_pilot",          startNode: "ep1_1_pilot.start",          title: "第1-1集", subtitle: "落跑新娘与现实世界" },
+    { key: "ep1_2_sonogram",       startNode: "ep1_2_sonogram.start",       title: "第1-2集", subtitle: "千层面与B超风波" },
+    { key: "ep1_3_thumb",          startNode: "ep1_3_thumb.start",          title: "第1-3集", subtitle: "大拇指与完美男友" },
     { key: "ep1_4_stephanopoulos", startNode: "ep1_4_stephanopoulos.start", title: "第1-4集", subtitle: "乔治·斯特凡诺普洛斯之夜" }
 ];
 
@@ -70,7 +90,7 @@ let _textScale = 1.0;
 
 // 成就注册表
 const ACHIEVEMENTS = [
-    { id: "ep0",        icon: "🏠", name: "新邻居",       desc: "完成第0集" },
+    { id: "ep1_0",      icon: "🏠", name: "新邻居",       desc: "完成第0集" },
     { id: "ep1_1",      icon: "💒", name: "落跑新娘",     desc: "完成第1-1集" },
     { id: "ep1_2",      icon: "👶", name: "B超风波",      desc: "完成第1-2集" },
     { id: "ep1_3",      icon: "👍", name: "大拇指传奇",   desc: "完成第1-3集" },
@@ -105,24 +125,51 @@ const SHOP_ITEMS = {
 async function loadStoryData() {
     window.STORY_DATA = {};
     const episodeFiles = [
-        'ch0_prelude',
-        'ch1_pilot',
+        'ep1_0_prelude',
+        'ep1_1_pilot',
         'ep1_2_sonogram',
         'ep1_3_thumb',
-        'ep1_4_stephanopoulos'
+        'ep1_4_stephanopoulos',
+        'ep1_7_blackout',
+        'ep1_10_newyear'
     ];
 
-    for (const ep of episodeFiles) {
-        try {
-            const response = await fetch(`data/${ep}.json`);
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const data = await response.json();
-            // 按原有结构挂载到全局变量，保证向下兼容
-            window.STORY_DATA[data.chapter_id] = data.nodes;
-            console.log(`[引擎] 剧本 ${ep} 加载成功 (${Object.keys(data.nodes).length} 个节点)`);
-        } catch (error) {
-            console.error(`[引擎] 剧本 ${ep} 加载失败:`, error);
+    // 检测是否可以使用 fetch（file:// 协议下 fetch 会被 CORS 阻止）
+    const canFetch = location.protocol === 'http:' || location.protocol === 'https:';
+
+    if (canFetch) {
+        // HTTP 模式：通过 fetch 加载 JSON 文件
+        for (const ep of episodeFiles) {
+            try {
+                const response = await fetch(`data/${ep}.json`);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+                window.STORY_DATA[data.chapter_id] = data.nodes;
+                console.log(`[引擎] 剧本 ${ep} 加载成功 (${Object.keys(data.nodes).length} 个节点)`);
+            } catch (error) {
+                console.warn(`[引擎] 剧本 ${ep} fetch 失败，尝试内嵌备用:`, error.message);
+                if (typeof EMBEDDED_STORY_DATA !== 'undefined' && EMBEDDED_STORY_DATA[ep]) {
+                    window.STORY_DATA[ep] = EMBEDDED_STORY_DATA[ep];
+                    console.log(`[引擎] 已回退加载内嵌剧本 ${ep}`);
+                }
+            }
         }
+    } else if (typeof EMBEDDED_STORY_DATA !== 'undefined') {
+        // file:// 模式：使用内嵌数据（data.js）
+        console.log('[引擎] 检测到 file:// 协议，使用内嵌剧本数据');
+        for (const [key, nodes] of Object.entries(EMBEDDED_STORY_DATA)) {
+            window.STORY_DATA[key] = nodes;
+            console.log(`[引擎] 剧本 ${key} 加载成功 (${Object.keys(nodes).length} 个节点)`);
+        }
+    } else {
+        console.error('[引擎] 无法加载剧本数据：fetch 不可用且内嵌数据不存在');
+        // 显示友好提示
+        setTimeout(() => {
+            const tip = document.createElement('div');
+            tip.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff3cd;border:2px solid #ffc107;border-radius:12px;padding:24px 32px;z-index:99999;max-width:400px;text-align:center;font-family:sans-serif;box-shadow:0 8px 32px rgba(0,0,0,0.2)';
+            tip.innerHTML = '<h3 style="margin:0 0 12px;color:#856404">⚠️ 游戏数据加载失败</h3><p style="margin:0 0 16px;color:#664d03;font-size:14px">请通过本地服务器运行游戏，或将 <code>data.js</code> 文件放在同目录下。</p><p style="margin:0;font-size:12px;color:#999">启动服务器: <code style="background:#f0f0f0;padding:2px 6px;border-radius:4px">python -m http.server 8080</code></p>';
+            document.body.appendChild(tip);
+        }, 1000);
     }
 
     // 加载用户 Mod（从 localStorage 读取导入的 JSON）
@@ -155,6 +202,9 @@ function initGame() {
     document.body.classList.add("game-started");
     DOM.cashValue = document.getElementById("cash-value");
     DOM.dramaValue = document.getElementById("drama-value");
+    DOM.timeDisplay = document.getElementById("time-display");
+    DOM.apDisplay = document.getElementById("ap-display");
+    DOM.stressValue = document.getElementById("stress-value");
     DOM.bgLayer = document.getElementById("bg-layer");
     DOM.avatarLayer = document.getElementById("avatar-layer");
     DOM.avatarImg = document.getElementById("avatar-img");
@@ -163,12 +213,19 @@ function initGame() {
     DOM.textContent = document.getElementById("text-content");
     DOM.choicesContainer = document.getElementById("choices-container");
 
-    const saved = localStorage.getItem("friends_game_save");
-    if (saved) {
-        try { gameState = JSON.parse(saved); _patchSaveData(gameState); }
-        catch (e) { gameState = null; }
+    // 检查是否为全新游戏（v5 存档 key）
+    const isNewGame = !localStorage.getItem("friends_game_save_v5");
+
+    if (isNewGame) {
+        // 清除旧版存档
+        localStorage.removeItem("friends_game_save");
+        for (let i = 1; i <= 3; i++) localStorage.removeItem(`friends_game_save_${i}`);
+        localStorage.removeItem("friends_unlocked_eps");
+        gameState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    } else {
+        try { gameState = JSON.parse(localStorage.getItem("friends_game_save_v5")); _patchSaveData(gameState); }
+        catch (e) { gameState = JSON.parse(JSON.stringify(DEFAULT_STATE)); }
     }
-    if (!gameState) gameState = JSON.parse(JSON.stringify(DEFAULT_STATE));
 
     try { _unlockedEpsCache = new Set(JSON.parse(localStorage.getItem("friends_unlocked_eps") || "[]")); }
     catch { _unlockedEpsCache = new Set(); }
@@ -179,7 +236,18 @@ function initGame() {
 
     refreshStatusUI();
     refreshRelationshipUI();
-    renderNode(gameState.currentNode);
+
+    if (isNewGame) {
+        // 新游戏：直接进入日常模式，事件拦截器会在 Day 1 Phase 0 捕获序章
+        renderDailyMode();
+    } else {
+        // 读档：根据 isDailyMode 决定显示什么
+        if (gameState.isDailyMode) {
+            renderDailyMode();
+        } else {
+            renderNode(gameState.currentNode);
+        }
+    }
 
     // 加载文字大小设置
     const savedScale = localStorage.getItem("friends_text_scale");
@@ -205,6 +273,20 @@ function _patchSaveData(s) {
     if (s.undoCount === undefined) s.undoCount = 0;
     if (!s.inventory) s.inventory = [];
     if (!s.traits) s.traits = [];
+    // 时间系统字段
+    if (s.day === undefined) s.day = 1;
+    if (s.timePhase === undefined) s.timePhase = 0;
+    if (s.ap === undefined) s.ap = 3;
+    if (s.maxAp === undefined) s.maxAp = 3;
+    if (!s.stats || typeof s.stats !== "object") s.stats = { stress: 0, humor: 0, domestic: 0, charm: 0 };
+    if (s.stats.stress === undefined) s.stats.stress = 0;
+    if (s.stats.humor === undefined) s.stats.humor = 0;
+    if (s.stats.domestic === undefined) s.stats.domestic = 0;
+    if (s.stats.charm === undefined) s.stats.charm = 0;
+    if (!s.triggeredEvents) s.triggeredEvents = [];
+    if (s.isDailyMode === undefined) s.isDailyMode = true;
+    if (!s.bailoutUsed || typeof s.bailoutUsed !== "object") s.bailoutUsed = {};
+    if (s.dailyCostStage === undefined) s.dailyCostStage = 0;
 }
 
 // ============================================================
@@ -685,7 +767,7 @@ function _giveGift(itemId) {
     _processFloatQueue();
     showToast(`🎁 送出了 ${item.icon} ${item.name}！`);
     _playSuccessSound();
-    try { localStorage.setItem("friends_game_save", JSON.stringify(gameState)); } catch {}
+    try { localStorage.setItem("friends_game_save_v5", JSON.stringify(gameState)); } catch {}
 }
 
 function _showQuickGiftMenu() {
@@ -804,6 +886,24 @@ function refreshStatusUI() {
     if (!DOM.cashValue) return;
     DOM.cashValue.textContent = gameState.cash;
     DOM.dramaValue.textContent = gameState.drama;
+    // 时间系统 UI
+    if (DOM.timeDisplay) {
+        const phaseIcons = ["🌅", "☕", "🌙"];
+        const phaseNames = ["上午", "下午", "晚上"];
+        DOM.timeDisplay.textContent = `Day ${gameState.day} ${phaseIcons[gameState.timePhase] || "🌅"} ${phaseNames[gameState.timePhase] || "上午"}`;
+    }
+    if (DOM.apDisplay) {
+        DOM.apDisplay.textContent = `${gameState.ap}/${gameState.maxAp}`;
+    }
+    if (DOM.stressValue) {
+        DOM.stressValue.textContent = gameState.stats.stress;
+        // 压力警告样式
+        const stressChip = DOM.stressValue.closest(".stress-chip");
+        if (stressChip) {
+            stressChip.classList.toggle("stress-warning", gameState.stats.stress >= 80);
+            stressChip.classList.toggle("stress-danger", gameState.stats.stress >= 100);
+        }
+    }
     updateEpisodeProgress();
 }
 
@@ -823,6 +923,674 @@ function refreshRelationshipUI() {
         else if (val >= -20) { fill.style.background = "linear-gradient(90deg, #D4726A, #E8A098)"; fill.style.boxShadow = "none"; }
         else { fill.style.background = "linear-gradient(90deg, #C0392B, #E74C3C)"; fill.style.boxShadow = "0 0 6px rgba(231,76,60,0.3)"; }
     }
+}
+
+// ============================================================
+// 时间系统核心函数 (v5.0 融合模式)
+// ============================================================
+
+function calculateMaxAp() {
+    if (gameState.stats.stress >= 100) return 0;
+    if (gameState.stats.stress >= 80) return 2;
+    return 3;
+}
+
+function updateStressUI() {
+    if (DOM.stressValue) DOM.stressValue.textContent = gameState.stats.stress;
+
+    document.body.classList.remove("stress-warning", "stress-critical");
+    if (gameState.stats.stress >= 100) {
+        document.body.classList.add("stress-critical");
+    } else if (gameState.stats.stress >= 80) {
+        document.body.classList.add("stress-warning");
+    }
+
+    if (DOM.apDisplay) {
+        const maxAp = calculateMaxAp();
+        DOM.apDisplay.textContent = `${gameState.ap}/${maxAp}`;
+    }
+
+    if (DOM.timeDisplay) {
+        const phaseEmoji = ["🌅", "☕", "🌙"];
+        DOM.timeDisplay.textContent = `Day ${gameState.day} ${phaseEmoji[gameState.timePhase] || "🌅"}`;
+    }
+}
+
+function advanceTime(cost) {
+    gameState.ap -= Math.abs(cost);
+    refreshStatusUI();
+
+    if (gameState.ap <= 0) {
+        gameState.timePhase += 1;
+
+        if (gameState.timePhase > 2) {
+            // 跨天结算
+            gameState.timePhase = 0;
+            gameState.day += 1;
+
+            // 1. 阶梯式生活费
+            let dailyCost = 0;
+            if (gameState.day > 10) dailyCost = 10;
+            else if (gameState.day > 3) dailyCost = 5;
+            if (dailyCost > 0) {
+                gameState.cash -= dailyCost;
+                _enqueueFloat(`📋 账单 -$${dailyCost}`, "pos-bad");
+            }
+
+            // 2. 压力自然衰减（先衰减，再算 AP）
+            gameState.stats.stress = Math.max(0, gameState.stats.stress - 5);
+
+            // 3. 检查破产（先于压力崩溃，确保债务优先处理）
+            if (gameState.cash < 0) {
+                handleBankruptcy();
+                return;
+            }
+
+            // 4. 检查压力崩溃
+            if (gameState.stats.stress >= 100) {
+                handleStressBreakdown();
+                return;
+            }
+
+            _enqueueFloat(`☀️ 新的一天：Day ${gameState.day}`, "pos-info");
+        }
+
+        // 跨天/跨时段后，基于最新压力计算满 AP
+        gameState.ap = calculateMaxAp();
+    }
+
+    refreshStatusUI();
+    _processFloatQueue();
+
+    // 检查事件拦截（临时 stub，M2 实现）
+    if (typeof checkEventInterceptor === "function" && checkEventInterceptor()) return;
+    renderDailyMode();
+}
+
+function handleStressBreakdown() {
+    gameState.stats.stress = 50;
+    gameState.drama += 10;
+    gameState.day += 1;
+    gameState.timePhase = 0;
+    gameState.ap = calculateMaxAp();
+
+    typewriterEffect(
+        "你因为压力过载，在走廊里对着空气大喊大叫。莫妮卡强行把你拖进公寓，按在沙发上喝了一整天的甘菊茶。你什么事都没干成。",
+        () => {
+            _enqueueFloat("💥 压力崩溃！跳过一天", "pos-bad");
+            _enqueueFloat("😤 压力 -50 | 🔥 抓马 +10", "pos-bad");
+            _processFloatQueue();
+            setTimeout(() => {
+                if (typeof checkEventInterceptor === "function" && checkEventInterceptor()) return;
+                renderDailyMode();
+            }, 2000);
+        }
+    );
+}
+
+function handleBankruptcy() {
+    const options = [];
+
+    if ((gameState.relationships.chandler || 0) >= 20) {
+        options.push({
+            id: "chandler",
+            name: "找钱德勒借钱",
+            desc: "他会一边吐槽你是'财政黑洞'，一边塞给你 $20",
+            icon: "💚",
+            effect: () => {
+                gameState.cash += 20;
+                gameState.relationships.chandler -= 5;
+                _enqueueFloat("+$20（钱德勒的冷笑话资助）", "pos-good");
+                _enqueueFloat("钱德勒 好感 -5 💔", "pos-bad");
+            }
+        });
+    }
+
+    if ((gameState.relationships.monica || 0) >= 20) {
+        options.push({
+            id: "monica",
+            name: "找莫妮卡打工还债",
+            desc: "帮她大扫除，她付你 $15 劳务费",
+            icon: "💖",
+            effect: () => {
+                gameState.cash += 15;
+                gameState.stats.stress += 10;
+                gameState.stats.domestic += 3;
+                _enqueueFloat("+$15（莫妮卡的劳务费）", "pos-good");
+                _enqueueFloat("😤 压力 +10", "pos-bad");
+            }
+        });
+    }
+
+    if ((gameState.relationships.joey || 0) >= 30) {
+        options.push({
+            id: "joey",
+            name: "找乔伊帮忙",
+            desc: "他会从钱德勒钱包里偷 $10 借给你",
+            icon: "💛",
+            effect: () => {
+                gameState.cash += 10;
+                gameState.drama += 15;
+                _enqueueFloat("+$10（乔伊的神仙操作）", "pos-good");
+                _enqueueFloat("🔥 抓马 +15", "pos-bad");
+            }
+        });
+    }
+
+    options.push({
+        id: "stubborn",
+        name: "硬撑",
+        desc: "没人能帮你，自己扛吧",
+        icon: "😤",
+        effect: () => {
+            gameState.ap = Math.max(0, gameState.ap - 1);
+            gameState.stats.stress += 20;
+            _enqueueFloat("⚡ AP -1 | 😤 压力 +20", "pos-bad");
+        }
+    });
+
+    showBailoutModal(options);
+}
+
+function showBailoutModal(options) {
+    let html = '<p style="margin-bottom:16px;color:#856404;font-size:14px">你的现金变成了负数。纽约的账单不会等你，但也许你的朋友们会？</p>';
+    options.forEach(opt => {
+        html += `<div class="ep-card ep-unlocked" onclick="executeBailout('${opt.id}')" style="cursor:pointer">
+            <div class="ep-left">
+                <span class="ep-status">${opt.icon}</span>
+                <div class="ep-info">
+                    <span class="ep-title">${opt.name}</span>
+                    <span class="ep-subtitle">${opt.desc}</span>
+                </div>
+            </div>
+        </div>`;
+    });
+    _showModal("bailout-modal", "🆘 纽约求生指南", "现金不足，选择你的出路", html);
+    window._bailoutOptions = options;
+}
+
+window.executeBailout = function(id) {
+    const opt = window._bailoutOptions?.find(o => o.id === id);
+    if (opt) {
+        opt.effect();
+        refreshStatusUI();
+        _processFloatQueue();
+    }
+    const modal = document.getElementById("bailout-modal");
+    if (modal) _closeModal(modal);
+    setTimeout(() => {
+        if (typeof checkEventInterceptor === "function" && checkEventInterceptor()) return;
+        renderDailyMode();
+    }, 500);
+};
+
+function checkDailyCondition(condition) {
+    if (!condition) return true;
+    if (condition.relationship_min && condition.character) {
+        const charKey = (condition.character || "").toLowerCase();
+        if ((gameState.relationships[charKey] || 0) < condition.relationship_min) return false;
+    }
+    if (condition.cash_min !== undefined && gameState.cash < condition.cash_min) return false;
+    if (condition.stats_min) {
+        for (const [stat, min] of Object.entries(condition.stats_min)) {
+            if ((gameState.stats[stat] || 0) < min) return false;
+        }
+    }
+    return true;
+}
+
+function getConditionHint(condition) {
+    if (!condition) return "";
+    if (condition.relationship_min && condition.character) {
+        const charKey = (condition.character || "").toLowerCase();
+        const charName = CHARACTERS[charKey]?.name || condition.character;
+        return `💖 需要与${charName}好感度 ≥ ${condition.relationship_min}`;
+    }
+    if (condition.cash_min !== undefined) return `💰 需要 $${condition.cash_min}`;
+    if (condition.stats_min) {
+        const statNames = { stress: "压力", humor: "幽默感", domestic: "家政", charm: "魅力" };
+        for (const [stat, min] of Object.entries(condition.stats_min)) {
+            return `📊 需要${statNames[stat] || stat} ≥ ${min}`;
+        }
+    }
+    return "条件不满足";
+}
+
+// ============================================================
+// 大结局结算 (v5.0 融合模式)
+// ============================================================
+function showFinalSettlement() {
+    const cashRating = gameState.cash >= 200 ? "S" : gameState.cash >= 100 ? "A" : gameState.cash >= 50 ? "B" : gameState.cash >= 0 ? "C" : "D";
+    const stressRating = gameState.stats.stress <= 30 ? "S" : gameState.stats.stress <= 50 ? "A" : gameState.stats.stress <= 70 ? "B" : "C";
+
+    let relHTML = "";
+    for (const [k, info] of Object.entries(CHARACTERS)) {
+        const v = gameState.relationships[k] || 0;
+        let status = "😐 陌生人";
+        if (v >= 50) status = "💚 挚友";
+        else if (v >= 30) status = "😊 好友";
+        else if (v >= 15) status = "🙂 熟人";
+        else if (v < 0) status = "😤 不对付";
+        relHTML += `<div class="modal-rel-item">
+            <span class="modal-rel-name" style="color:${info.color}">${info.name}</span>
+            <span class="modal-rel-val">${status} (${v > 0 ? "+" : ""}${v})</span>
+        </div>`;
+    }
+
+    const achCount = gameState.achievements?.length || 0;
+    const modal = document.createElement("div");
+    modal.id = "final-settlement";
+    modal.innerHTML = `
+        <div class="modal-backdrop"></div>
+        <div class="modal-content" style="max-width:500px">
+            <div class="modal-dots">
+                <span class="modal-dot d-r"></span><span class="modal-dot d-b"></span><span class="modal-dot d-y"></span>
+                <span class="modal-dot d-r"></span><span class="modal-dot d-b"></span><span class="modal-dot d-y"></span>
+            </div>
+            <h2 class="modal-title">🎬 第一季完结！</h2>
+            <p class="modal-subtitle">— 你的纽约生存报告 —</p>
+            <div class="modal-stats">
+                <div class="modal-stat-row"><span>📅 生存天数</span><span class="modal-stat-val">${gameState.day} 天</span></div>
+                <div class="modal-stat-row"><span>💰 最终存款</span><span class="modal-stat-val">$${gameState.cash} (${cashRating})</span></div>
+                <div class="modal-stat-row"><span>😤 压力管理</span><span class="modal-stat-val">${stressRating}</span></div>
+                <div class="modal-stat-row"><span>🔥 抓马指数</span><span class="modal-stat-val">${gameState.drama}</span></div>
+                <div class="modal-stat-row"><span>🏆 成就解锁</span><span class="modal-stat-val">${achCount} / ${ACHIEVEMENTS.length}</span></div>
+            </div>
+            <div class="modal-rel-section">
+                <p class="modal-rel-title">💖 六人组羁绊总结</p>
+                <div class="modal-rel-grid">${relHTML}</div>
+            </div>
+            <div class="modal-btns">
+                <button class="modal-btn modal-btn-restart">🔄 二周目</button>
+                <button class="modal-btn modal-btn-load">📂 读取存档</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+    modal.querySelector(".modal-btn-restart").addEventListener("click", () => {
+        modal.classList.add("fade-out");
+        setTimeout(() => { modal.remove(); resetGame(); }, 500);
+    });
+    modal.querySelector(".modal-btn-load").addEventListener("click", () => {
+        modal.classList.add("fade-out");
+        setTimeout(() => { modal.remove(); showSaveSlotModal("load"); }, 500);
+    });
+    requestAnimationFrame(() => modal.classList.add("show"));
+}
+
+// ============================================================
+// 事件拦截器 (v5.0 融合模式)
+// ============================================================
+function checkEventInterceptor() {
+    if (typeof EVENT_POOL === "undefined") return false;
+
+    for (const event of EVENT_POOL) {
+        if (gameState.triggeredEvents.includes(event.id)) continue;
+
+        let shouldTrigger = false;
+
+        if (event.type === "main") {
+            // 强制兜底检查
+            const ft = event.force_trigger;
+            if (ft && gameState.day === ft.day && gameState.timePhase === ft.timePhase) {
+                shouldTrigger = true;
+            }
+            // 弹性时间窗检查
+            const tw = event.trigger?.time_window;
+            if (tw && gameState.day >= tw.startDay && gameState.day <= tw.endDay) {
+                shouldTrigger = Math.random() < 0.5 || shouldTrigger;
+            }
+        } else if (event.type === "side") {
+            shouldTrigger = checkSideEventConditions(event);
+        }
+
+        if (shouldTrigger) {
+            gameState.triggeredEvents.push(event.id);
+            gameState.isDailyMode = false;
+
+            if (event.isFinale) {
+                gameState._isFinaleEvent = true;
+            }
+
+            typewriterEffect("🎬 剧情触发……", () => {
+                setTimeout(() => renderNode(event.start_node), 800);
+            });
+            return true;
+        }
+    }
+    return false;
+}
+
+function checkSideEventConditions(event) {
+    const trigger = event.trigger;
+    if (!trigger) return false;
+
+    // 冷却期检查
+    if (event.cooldown && event._lastTriggered) {
+        if (gameState.day - event._lastTriggered < event.cooldown) return false;
+    }
+
+    // 好感度检查
+    if (trigger.relationship_min) {
+        for (const [char, min] of Object.entries(trigger.relationship_min)) {
+            if ((gameState.relationships[char] || 0) < min) return false;
+        }
+    }
+
+    // 属性检查
+    if (trigger.stats_min) {
+        for (const [stat, min] of Object.entries(trigger.stats_min)) {
+            if ((gameState.stats[stat] || 0) < min) return false;
+        }
+    }
+
+    // 地点检查：如果玩家指定了地点，必须匹配当前选中的地点
+    if (trigger.location) {
+        if (_currentLocationCssClass !== trigger.location) return false;
+    }
+
+    return true;
+}
+
+// ============================================================
+// 日常模式渲染器 (v5.0 融合模式)
+// ============================================================
+
+function renderDailyMode() {
+    gameState.isDailyMode = true;
+
+    // 检查事件拦截（序章等主线事件可能在此触发）
+    if (checkEventInterceptor()) return;
+
+    // 进入地图模式：隐藏对话框，展开舞台
+    document.body.classList.add("map-mode");
+
+    // 隐藏立绘
+    renderAvatar(null, null);
+
+    // 清空背景（地图容器自带背景）
+    DOM.bgLayer.style.backgroundImage = "";
+    DOM.bgLayer.style.background = "transparent";
+
+    // 清空选项区，渲染地图卡片
+    DOM.choicesContainer.innerHTML = "";
+    renderDailyMap();
+
+    // 更新状态栏
+    refreshStatusUI();
+    updateStressUI();
+}
+
+function renderDailyMap() {
+    // 清除旧地图
+    const oldMap = document.getElementById("daily-map");
+    if (oldMap) oldMap.remove();
+
+    // 隐藏对话框区域
+    DOM.choicesContainer.innerHTML = "";
+    DOM.textContent.textContent = "";
+
+    // 地图直接渲染到 stage
+    const mapContainer = document.createElement("div");
+    mapContainer.id = "daily-map";
+    mapContainer.className = "daily-map-container";
+
+    (typeof DAILY_MAP !== "undefined" ? DAILY_MAP : []).forEach((loc, index) => {
+        const pin = document.createElement("div");
+        pin.className = `map-pin ${loc.cssClass || ""}`;
+        pin.style.left = loc.mapX || "50%";
+        pin.style.top = loc.mapY || "50%";
+
+        const icon = loc.location.charAt(0);
+        const name = loc.location.substring(2); // 去掉 emoji 前缀
+        pin.innerHTML = `
+            <div class="map-pin-icon">${icon}</div>
+            <span class="map-pin-label">${name}</span>
+        `;
+        pin.onclick = (e) => { e.stopPropagation(); selectLocation(index); };
+        mapContainer.appendChild(pin);
+    });
+
+    // 地图挂到 stage 而非 dialogue-box
+    DOM.bgLayer.parentNode.appendChild(mapContainer);
+}
+
+function selectLocation(index) {
+    const loc = (typeof DAILY_MAP !== "undefined" ? DAILY_MAP : [])[index];
+    if (!loc) return;
+
+    _currentLocationCssClass = loc.cssClass || null;
+
+    // 关闭旧弹窗
+    const old = document.getElementById("location-panel");
+    if (old) old.remove();
+
+    // 创建弹出面板
+    const panel = document.createElement("div");
+    panel.id = "location-panel";
+    panel.className = `location-panel ${loc.cssClass || ""}`;
+
+    const icon = loc.location.charAt(0);
+    const name = loc.location.substring(2);
+
+    let actionsHTML = "";
+    loc.actions.forEach((action, aIdx) => {
+        const costText = [];
+        costText.push(`⚡${Math.abs(action.ap)}`);
+        if (action.effects?.cash && action.effects.cash < 0) costText.push(`-$${Math.abs(action.effects.cash)}`);
+        if (action.effects?.cash && action.effects.cash > 0) costText.push(`+$${action.effects.cash}`);
+
+        // 检查条件
+        let disabled = false;
+        let hint = "";
+        if (action.condition) {
+            if (!checkDailyCondition(action.condition)) { disabled = true; hint = getConditionHint(action.condition); }
+        }
+        if (gameState.ap < Math.abs(action.ap)) { disabled = true; hint = "⚡ 行动力不足"; }
+
+        const disabledCls = disabled ? "disabled" : "";
+        const disabledAttr = disabled ? `disabled title="${hint}"` : "";
+
+        actionsHTML += `
+            <button class="panel-action-btn ${disabledCls}" ${disabledAttr} data-action-idx="${aIdx}">
+                <span class="panel-action-name">${action.name}</span>
+                <span class="panel-action-cost">${costText.join(" · ")}</span>
+            </button>
+        `;
+    });
+
+    panel.innerHTML = `
+        <div class="panel-header">
+            <span class="panel-icon">${icon}</span>
+            <h3 class="panel-title">${name}</h3>
+            <button class="panel-close-btn" id="panel-close">✕</button>
+        </div>
+        <div class="panel-actions">${actionsHTML}</div>
+    `;
+
+    document.body.appendChild(panel);
+
+    // 绑定关闭
+    document.getElementById("panel-close").onclick = () => { _currentLocationCssClass = null; panel.remove(); };
+
+    // 绑定行动按钮
+    panel.querySelectorAll(".panel-action-btn:not(.disabled)").forEach(btn => {
+        btn.onclick = () => {
+            const aIdx = parseInt(btn.dataset.actionIdx);
+            const action = loc.actions[aIdx];
+            if (action) {
+                panel.remove();
+                executeDailyAction(action, loc);
+            }
+        };
+    });
+
+    // 点击面板外部关闭
+    setTimeout(() => {
+        const closeOnOutside = (e) => {
+            if (!panel.contains(e.target) && !e.target.closest(".map-pin")) {
+                _currentLocationCssClass = null;
+                panel.remove();
+                document.removeEventListener("click", closeOnOutside);
+            }
+        };
+        document.addEventListener("click", closeOnOutside);
+    }, 100);
+
+    requestAnimationFrame(() => panel.classList.add("show"));
+}
+
+function executeDailyAction(action, loc) {
+    if (_actionLock) return;
+    _actionLock = true;
+    setTimeout(() => { _actionLock = false; }, 500);
+
+    const afterEffects = () => {
+        const rEvt = _checkRandomEvent(loc);
+        if (rEvt) {
+            _enqueueFloat(rEvt.text, "pos-info");
+            applyDailyEffects(rEvt.effects);
+            setTimeout(() => advanceTime(Math.abs(action.ap)), 600);
+        } else {
+            advanceTime(Math.abs(action.ap));
+        }
+    };
+
+    if (action.dialogue && action.dialogue.length > 0) {
+        // 有对话的行动 → 短场景对话（角色互动）
+        renderShortScene(action.dialogue, () => {
+            applyDailyEffects(action.effects);
+            afterEffects();
+        });
+    } else {
+        // 纯数值行动 → 飘字反馈 + 立刻回地图
+        _enqueueFloat(action.text, "pos-info");
+        applyDailyEffects(action.effects);
+        afterEffects();
+    }
+}
+
+function _checkRandomEvent(loc) {
+    if (typeof RANDOM_EVENTS === "undefined" || !loc) return null;
+    const cssClass = loc.cssClass || "";
+    for (const evt of RANDOM_EVENTS) {
+        if (evt.trigger?.location === cssClass && Math.random() < (evt.trigger.chance || 0)) {
+            return evt;
+        }
+    }
+    return null;
+}
+
+let _shortSceneTimer = null;
+let _currentLocationCssClass = null;  // 当前选中的地点 cssClass，用于支线事件地点校验
+let _actionLock = false;              // 行动防连点锁
+
+function renderShortScene(dialogue, onComplete) {
+    // 清除上一次短场景的残留定时器，防止快速点击叠加
+    clearTimeout(_shortSceneTimer);
+    _shortSceneTimer = null;
+
+    let index = 0;
+    let _sceneActive = true;
+
+    function showNext() {
+        if (!_sceneActive) return;
+        if (index >= dialogue.length) {
+            _sceneActive = false;
+            if (onComplete) onComplete();
+            return;
+        }
+
+        const line = dialogue[index];
+        renderSpeaker(line.speaker);
+        if (line.avatar) renderAvatar(line.avatar, line.emotion || null);
+
+        typewriterEffect(line.text, () => {
+            index++;
+            _shortSceneTimer = setTimeout(showNext, 600);
+        });
+    }
+
+    showNext();
+}
+
+function applyDailyEffects(effects) {
+    if (!effects) return;
+
+    // 养成属性
+    if (effects.stats) {
+        for (const [stat, delta] of Object.entries(effects.stats)) {
+            if (gameState.stats[stat] !== undefined) {
+                gameState.stats[stat] = Math.max(0, Math.min(100, gameState.stats[stat] + delta));
+                if (delta !== 0) {
+                    const statNames = { stress: "压力", humor: "幽默", domestic: "家政", charm: "魅力" };
+                    const isBad = delta > 0 && stat === "stress";
+                    _enqueueFloat(`${statNames[stat] || stat} ${delta > 0 ? "+" : ""}${delta}`, isBad ? "pos-bad" : "pos-good");
+                }
+            }
+        }
+    }
+
+    // 金钱
+    if (effects.cash) {
+        gameState.cash += effects.cash;
+        _enqueueFloat(effects.cash > 0 ? `+$${effects.cash} 💰` : `-$${Math.abs(effects.cash)} 💰`, effects.cash > 0 ? "pos-good" : "pos-bad");
+    }
+
+    // 抓马值
+    if (typeof effects.drama === "number") {
+        const old = gameState.drama;
+        gameState.drama = Math.max(0, Math.min(100, gameState.drama + effects.drama));
+        const diff = gameState.drama - old;
+        if (diff !== 0) _enqueueFloat(`抓马 ${diff > 0 ? "+" : ""}${diff} 🔥`, diff > 0 ? "pos-bad" : "pos-good");
+        if (gameState.drama >= 80) _unlockAchievement("drama_king");
+        document.body.classList.toggle("drama-danger", gameState.drama >= 80);
+        if (diff >= 15) {
+            document.body.classList.add("screen-shake");
+            setTimeout(() => document.body.classList.remove("screen-shake"), 400);
+        }
+    }
+
+    // 好感度
+    if (effects.relationships) {
+        for (const [char, delta] of Object.entries(effects.relationships)) {
+            if (gameState.relationships[char] !== undefined) {
+                gameState.relationships[char] = Math.max(-100, Math.min(100, gameState.relationships[char] + delta));
+                if (delta !== 0) {
+                    const label = CHARACTERS[char]?.name || char;
+                    _enqueueFloat(`${label} ${delta > 0 ? "+" : ""}${delta} 💖`, delta > 0 ? "pos-love" : "pos-bad");
+                    _logRelationship(char, delta, gameState.currentNode);
+                }
+            }
+        }
+        if (Object.values(gameState.relationships).every(v => v >= 20)) _unlockAchievement("all_friends");
+    }
+
+    // 特质
+    if (effects.traits && Array.isArray(effects.traits)) {
+        for (const trait of effects.traits) {
+            if (!gameState.traits.includes(trait)) {
+                gameState.traits.push(trait);
+                _enqueueFloat(`🏷️ 获得特质「${trait}」`, "pos-info");
+            }
+        }
+    }
+
+    // 道具
+    if (effects.items && Array.isArray(effects.items)) {
+        for (const item of effects.items) {
+            if (!gameState.inventory.includes(item)) {
+                gameState.inventory.push(item);
+                const itemData = SHOP_ITEMS[item];
+                _enqueueFloat(`🎒 获得道具「${itemData?.name || item}」`, "pos-good");
+            }
+        }
+    }
+
+    refreshStatusUI();
+    refreshRelationshipUI();
+    updateStressUI();
+    _processFloatQueue();
 }
 
 // ============================================================
@@ -927,6 +1695,13 @@ function renderNode(nodeId) {
     const node = chapter[nodeKey];
     if (!node) { console.error("[Game] 找不到节点:", nodeId); return; }
 
+    // 退出地图模式，恢复正常对话框
+    document.body.classList.remove("map-mode");
+    const oldMap = document.getElementById("daily-map");
+    if (oldMap) oldMap.remove();
+    const oldPanel = document.getElementById("location-panel");
+    if (oldPanel) oldPanel.remove();
+
     gameState.currentNode = nodeId;
     if (!gameState.visitedNodes) gameState.visitedNodes = [];
     if (!gameState.visitedNodes.includes(nodeId)) gameState.visitedNodes.push(nodeId);
@@ -941,7 +1716,7 @@ function renderNode(nodeId) {
     typewriterEffect(node.text || "", () => renderChoices(node.choices));
     updateEpisodeProgress();
     // 自动存档到槽位1
-    try { localStorage.setItem("friends_game_save", JSON.stringify(gameState)); } catch {}
+    try { localStorage.setItem("friends_game_save_v5", JSON.stringify(gameState)); } catch {}
     _showSaveIndicator();
 }
 
@@ -1116,7 +1891,22 @@ function renderChoices(choices) {
     DOM.choicesContainer.innerHTML = "";
     if (!choices || choices.length === 0) {
         _checkEpisodeComplete();
-        setTimeout(() => showCompletionModal(), 800); return;
+
+        // v5 融合模式：剧情结束 → 回到日常模式
+        if (gameState._isFinaleEvent) {
+            gameState._isFinaleEvent = false;
+            // 最终集结束 → 大结局结算（M3 实现）
+            if (typeof showFinalSettlement === "function") {
+                setTimeout(() => showFinalSettlement(), 1500);
+            } else {
+                setTimeout(() => renderDailyMode(), 1500);
+            }
+        } else {
+            showToast("🎬 本段剧情结束");
+            gameState.isDailyMode = true;
+            setTimeout(() => renderDailyMode(), 1500);
+        }
+        return;
     }
 
     choices.forEach((choice) => {
@@ -1305,35 +2095,46 @@ function _updateAutoSkipUI() {
 function saveGame(slot) {
     slot = slot || 0;
     try {
-        localStorage.setItem(slot === 0 ? "friends_game_save" : `friends_game_save_${slot}`, JSON.stringify(gameState));
+        localStorage.setItem(slot === 0 ? "friends_game_save_v5" : `friends_game_save_v5_${slot}`, JSON.stringify(gameState));
         showToast(`✅ 已保存到槽位 ${slot + 1}！`);
     } catch (e) { showToast("❌ 保存失败: " + e.message); }
 }
 
 function loadGame(slot) {
     slot = slot || 0;
-    const saved = localStorage.getItem(slot === 0 ? "friends_game_save" : `friends_game_save_${slot}`);
+    const saved = localStorage.getItem(slot === 0 ? "friends_game_save_v5" : `friends_game_save_v5_${slot}`);
     if (!saved) { showToast(`⚠️ 槽位 ${slot + 1} 没有存档`); return; }
     try {
         gameState = JSON.parse(saved); _patchSaveData(gameState);
         const nameEl = document.getElementById("player-name-display");
         if (nameEl) nameEl.textContent = gameState.playerName;
-        refreshStatusUI(); refreshRelationshipUI(); renderNode(gameState.currentNode);
+        refreshStatusUI(); refreshRelationshipUI();
+        if (gameState.isDailyMode) {
+            renderDailyMode();
+        } else {
+            renderNode(gameState.currentNode);
+        }
         showToast(`✅ 已读取槽位 ${slot + 1}！`);
     } catch (e) { showToast("❌ 读取失败: " + e.message); }
 }
 
 function resetGame() {
     if (!confirm("确定要重置游戏吗？所有进度将丢失！")) return;
+    localStorage.removeItem("friends_game_save_v5");
+    for (let i = 1; i <= 3; i++) localStorage.removeItem(`friends_game_save_v5_${i}`);
     localStorage.removeItem("friends_game_save");
     for (let i = 1; i <= 3; i++) localStorage.removeItem(`friends_game_save_${i}`);
     localStorage.removeItem("friends_unlocked_eps");
     _unlockedEpsCache = new Set(); _totalSpent = 0; _undoCount = 0; _currentBg = null;
     _autoPlay = false; _skipMode = false; _updateAutoSkipUI();
+    // 清除短场景残留定时器和地点追踪
+    clearTimeout(_shortSceneTimer); _shortSceneTimer = null;
+    _currentLocationCssClass = null;
+    _actionLock = false;
     gameState = JSON.parse(JSON.stringify(DEFAULT_STATE));
     const nameEl = document.getElementById("player-name-display");
     if (nameEl) nameEl.textContent = gameState.playerName;
-    refreshStatusUI(); refreshRelationshipUI(); renderNode(gameState.currentNode);
+    refreshStatusUI(); refreshRelationshipUI(); renderDailyMode();
     showToast("🔄 游戏已重置");
 }
 
@@ -1343,10 +2144,10 @@ function resetGame() {
 function showSaveSlotModal(mode) {
     const title = mode === "save" ? "💾 选择保存槽位" : "📂 选择读取槽位";
     const slots = [
-        { key: "friends_game_save", label: "槽位 1（自动）" },
-        { key: "friends_game_save_1", label: "槽位 2" },
-        { key: "friends_game_save_2", label: "槽位 3" },
-        { key: "friends_game_save_3", label: "槽位 4" }
+        { key: "friends_game_save_v5", label: "槽位 1（自动）" },
+        { key: "friends_game_save_v5_1", label: "槽位 2" },
+        { key: "friends_game_save_v5_2", label: "槽位 3" },
+        { key: "friends_game_save_v5_3", label: "槽位 4" }
     ];
     let listHTML = "";
     slots.forEach((s, i) => {
@@ -1469,7 +2270,7 @@ function _unlockAchievement(id) {
 }
 
 function _checkEpisodeComplete() {
-    const map = { ch0_prelude: "ep0", ch1_pilot: "ep1_1", ep1_2_sonogram: "ep1_2", ep1_3_thumb: "ep1_3", ep1_4_stephanopoulos: "ep1_4" };
+    const map = { ep1_0_prelude: "ep1_0", ep1_1_pilot: "ep1_1", ep1_2_sonogram: "ep1_2", ep1_3_thumb: "ep1_3", ep1_4_stephanopoulos: "ep1_4" };
     const key = gameState.currentNode.split(".")[0];
     if (map[key]) _unlockAchievement(map[key]);
     if (key === "ep1_4_stephanopoulos" && gameState.drama <= 10) _unlockAchievement("peacekeeper");
@@ -1551,7 +2352,7 @@ function returnToTitle() {
     _autoPlay = false; _skipMode = false; _updateAutoSkipUI();
     ts.style.display = ""; ts.classList.remove("fade-out");
     const btn = document.getElementById("btn-continue");
-    if (btn) { if (localStorage.getItem("friends_game_save")) btn.removeAttribute("disabled"); else btn.setAttribute("disabled", ""); }
+    if (btn) { if (localStorage.getItem("friends_game_save_v5")) btn.removeAttribute("disabled"); else btn.setAttribute("disabled", ""); }
 }
 
 // ============================================================
@@ -1574,7 +2375,7 @@ function showCompletionModal() {
         <div class="modal-rel-section"><p class="modal-rel-title">六人组好感度</p><div class="modal-rel-grid">${relHTML}</div></div>
         <div class="modal-btns"><button class="modal-btn modal-btn-restart">🔄 重新开始</button><button class="modal-btn modal-btn-load">📂 读取存档</button></div></div>`;
     document.body.appendChild(modal);
-    modal.querySelector(".modal-btn-restart").addEventListener("click", () => { modal.classList.add("fade-out"); setTimeout(() => { modal.remove(); gameState = JSON.parse(JSON.stringify(DEFAULT_STATE)); localStorage.removeItem("friends_game_save"); for (let i = 1; i <= 3; i++) localStorage.removeItem(`friends_game_save_${i}`); localStorage.removeItem("friends_unlocked_eps"); _unlockedEpsCache = new Set(); _totalSpent = 0; _undoCount = 0; _currentBg = null; _autoPlay = false; _skipMode = false; _updateAutoSkipUI(); refreshStatusUI(); refreshRelationshipUI(); renderNode(gameState.currentNode); }, 500); });
+    modal.querySelector(".modal-btn-restart").addEventListener("click", () => { modal.classList.add("fade-out"); setTimeout(() => { modal.remove(); gameState = JSON.parse(JSON.stringify(DEFAULT_STATE)); localStorage.removeItem("friends_game_save_v5"); for (let i = 1; i <= 3; i++) localStorage.removeItem(`friends_game_save_v5_${i}`); localStorage.removeItem("friends_unlocked_eps"); _unlockedEpsCache = new Set(); _totalSpent = 0; _undoCount = 0; _currentBg = null; _autoPlay = false; _skipMode = false; _updateAutoSkipUI(); refreshStatusUI(); refreshRelationshipUI(); renderDailyMode(); }, 500); });
     modal.querySelector(".modal-btn-load").addEventListener("click", () => { modal.classList.add("fade-out"); setTimeout(() => { modal.remove(); loadGame(); }, 500); });
     requestAnimationFrame(() => modal.classList.add("show"));
 }
@@ -1585,13 +2386,13 @@ function showCompletionModal() {
 function initTitleScreen() {
     const ts = document.getElementById("title-screen"), btnNew = document.getElementById("btn-new-game"), btnCont = document.getElementById("btn-continue");
     if (!ts || !btnNew || !btnCont) return;
-    if (localStorage.getItem("friends_game_save")) btnCont.removeAttribute("disabled");
+    if (localStorage.getItem("friends_game_save_v5")) btnCont.removeAttribute("disabled");
 
     btnNew.addEventListener("click", () => {
         _showNameInput(name => {
             ts.classList.add("fade-out");
-            localStorage.removeItem("friends_game_save");
-            setTimeout(() => { ts.style.display = "none"; gameState = JSON.parse(JSON.stringify(DEFAULT_STATE)); gameState.playerName = name; initGame(); }, 900);
+            localStorage.removeItem("friends_game_save_v5");
+            setTimeout(() => { ts.style.display = "none"; gameState = JSON.parse(JSON.stringify(DEFAULT_STATE)); gameState.playerName = name; localStorage.setItem("friends_game_save_v5", JSON.stringify(gameState)); initGame(); }, 900);
         });
     });
 
