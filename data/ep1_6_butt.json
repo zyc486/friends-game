@@ -1,0 +1,269 @@
+{
+    "chapter_id": "ep1_6_butt",
+    "metadata": {
+        "title": "第1-6集",
+        "subtitle": "阿尔·帕西诺的屁股替身"
+    },
+    "nodes": {
+        "start": {
+            "text": "中央公园咖啡馆。乔伊正兴奋地挥舞着一张通告单："各位，我要参演阿尔·帕西诺的新电影了！……作为他的屁股替身！"\n钱德勒则在一旁傻笑，他刚交了一个叫奥罗拉的完美女友——完美之处在于她不仅有个丈夫，还有另一个男朋友。\n而莫妮卡正因为被大家嘲笑是"规则狂"而气急败坏："我才不是控制狂！我其实是个不拘小节的疯丫头（Kook）！"\n这一天的抓马已经蓄势待发，你想围观哪一场灾难？",
+            "speaker": "环境叙述",
+            "background": "assets/bg_central.svg",
+            "avatar": "assets/player.png",
+            "choices": [
+                {
+                    "text": "跟乔伊去片场，见证好莱坞最伟大的"臀部演技"",
+                    "next_node": "ep1_6_butt.joey_set"
+                },
+                {
+                    "text": "留下来听钱德勒吹嘘他那扭曲的多边形恋情",
+                    "next_node": "ep1_6_butt.chandler_aurora"
+                },
+                {
+                    "text": "回公寓，测试莫妮卡"不拘小节"的心理极限",
+                    "next_node": "ep1_6_butt.monica_kook"
+                }
+            ]
+        },
+        "joey_set": {
+            "text": "好莱坞片场，浴室布景外。\n乔伊紧紧裹着浴袍，正在疯狂做深蹲。他神情凝重地转头对你说："这场戏是帕西诺刚杀完人走进浴室。我的屁股不能只是个普通的屁股，它必须传达出那种'深沉、忧郁且善于分析'的复杂情感。"\n你看着他过度紧绑的下半身，感到一阵窒息。",
+            "speaker": "环境叙述",
+            "background": "assets/bg_hallway.svg",
+            "avatar": "assets/joey.svg",
+            "emotion": "shocked",
+            "effects": {
+                "relationships": {
+                    "joey": 2
+                }
+            },
+            "choices": [
+                {
+                    "text": "鼓励他的方法派演技："没错！用你的臀大肌展现你的灵魂！"（需要 幽默感 ≥ 20）",
+                    "next_node": "ep1_6_butt.joey_act_hard",
+                    "condition": {
+                        "stats_min": { "humor": 20 }
+                    }
+                },
+                {
+                    "text": "无情泼冷水："乔伊，你只是个洗澡的背景板，别夹得太紧。"",
+                    "next_node": "ep1_6_butt.joey_act_normal"
+                }
+            ]
+        },
+        "joey_act_hard": {
+            "text": "乔伊受到了极大的鼓舞，大喊一声"看我的"，脱下浴袍走入镜头。\n你清楚地看到他在花洒下疯狂地收缩和舒展臀部肌肉，仿佛那两块肉在发摩斯密码。\n导演崩溃地大喊："卡！那个替身！你的屁股戏太多了！你在抢帕西诺的戏！你被解雇了！"",
+            "speaker": "环境叙述",
+            "avatar": "assets/joey.svg",
+            "emotion": "shocked",
+            "effects": {
+                "drama": 15,
+                "relationships": {
+                    "joey": 8
+                },
+                "stats": {
+                    "humor": 5
+                }
+            },
+            "choices": [
+                {
+                    "text": "安慰失业的"屁股"，一起回家",
+                    "next_node": "ep1_6_butt.joey_fired"
+                }
+            ]
+        },
+        "joey_act_normal": {
+            "text": "乔伊叹了口气，试图放松下来走进镜头。\n但他显然满脑子都在思考如何"不夹紧"，导致他走起路来像个半身不遂的木偶。\n导演不耐烦地挥手："卡！那个替身僵硬得像块木板！换人！"乔伊垂头丧气地被赶了下来。",
+            "speaker": "环境叙述",
+            "avatar": "assets/joey.svg",
+            "emotion": "sad",
+            "effects": {
+                "relationships": {
+                    "joey": 5
+                }
+            },
+            "choices": [
+                {
+                    "text": "带他去吃点好的，然后回家",
+                    "next_node": "ep1_6_butt.joey_fired"
+                }
+            ]
+        },
+        "joey_fired": {
+            "text": "回公寓的路上，乔伊极其沮丧："我连当个屁股都不够格。阿尔·帕西诺一定对我的臀部很失望。"\n你拍了拍他的肩膀："往好处想，至少你保住了作为一名演员的完整性。而且，是他们不懂欣赏你深沉的臀部。"\n乔伊吸了吸鼻子："你说得对。它确实很深沉。"",
+            "speaker": "乔伊",
+            "avatar": "assets/joey.svg",
+            "emotion": "happy",
+            "effects": {
+                "relationships": {
+                    "joey": 10
+                }
+            },
+            "choices": [
+                {
+                    "text": "返回公寓集合",
+                    "next_node": "ep1_6_butt.epilogue"
+                }
+            ]
+        },
+        "chandler_aurora": {
+            "text": "钱德勒瘫在沙发上，满脸春风："奥罗拉简直是人类情感史上的奇迹！她丈夫瑞克提供情感支持，男朋友伊桑陪她看戏，而我！我只需要负责最有趣的部分！没有责任，没有承诺，我就是个时间管理大师的究极受益者！"",
+            "speaker": "钱德勒",
+            "background": "assets/bg_central.svg",
+            "avatar": "assets/chandler.svg",
+            "emotion": "happy",
+            "effects": {
+                "relationships": {
+                    "chandler": 2
+                }
+            },
+            "choices": [
+                {
+                    "text": "一针见血："说实话，你就是不敢拥有一段正常的关系。"",
+                    "next_node": "ep1_6_butt.chandler_truth"
+                },
+                {
+                    "text": "跟风起哄："这简直是男人的终极梦想！干杯！"",
+                    "next_node": "ep1_6_butt.chandler_cheer"
+                }
+            ]
+        },
+        "chandler_truth": {
+            "text": "钱德勒的笑容僵了一下，随即用标志性的防卫反击："我当然敢！我只是……暂时很享受这种不用在周日早上陪人逛宜家的自由！你们这些凡人根本不懂什么是现代爱情！"\n但仅仅三天后，他就笑不出来了。",
+            "speaker": "钱德勒",
+            "avatar": "assets/chandler.svg",
+            "emotion": "angry",
+            "effects": {
+                "relationships": {
+                    "chandler": 5
+                }
+            },
+            "choices": [
+                {
+                    "text": "看钱德勒的梦幻泡泡破裂",
+                    "next_node": "ep1_6_butt.chandler_breakup"
+                }
+            ]
+        },
+        "chandler_cheer": {
+            "text": "钱德勒兴奋地跟你碰杯："没错！我现在感觉自己就像《花花公子》的封面男郎！"\n你看着他得意的样子，默默在心里给他倒计时。\n果然，仅仅三天后，他的梦幻男郎体验卡就到期了。",
+            "speaker": "环境叙述",
+            "avatar": "assets/player.png",
+            "effects": {
+                "relationships": {
+                    "chandler": 2
+                }
+            },
+            "choices": [
+                {
+                    "text": "看钱德勒的梦幻泡泡破裂",
+                    "next_node": "ep1_6_butt.chandler_breakup"
+                }
+            ]
+        },
+        "chandler_breakup": {
+            "text": "几天后，钱德勒像个被掏空灵魂的丧尸一样飘进咖啡馆。\n"她又找了个叫安德鲁的家伙！"钱德勒绝望地抱住头，"这太拥挤了！我以为我在玩一场没有负担的单人游戏，结果我只是一块被反复切分的披萨！我居然……我居然想要她只属于我一个人！"\n他终于意识到，自己其实是个渴望传统恋爱的俗人。",
+            "speaker": "钱德勒",
+            "avatar": "assets/chandler.svg",
+            "emotion": "sad",
+            "effects": {
+                "drama": 10,
+                "relationships": {
+                    "chandler": 8
+                }
+            },
+            "choices": [
+                {
+                    "text": "陪失恋的披萨回公寓",
+                    "next_node": "ep1_6_butt.epilogue"
+                }
+            ]
+        },
+        "monica_kook": {
+            "text": "莫妮卡为了向大家证明自己是个"随性的人"，故意把一双鞋子脱在了客厅正中间。\n然而灾难发生了——瑞秋为了表现友好，打扫了客厅，并顺手将那张标志性的绿色搁脚凳（Ottoman）推偏了五度，甚至把它放在了地毯的边缘！\n莫妮卡死死盯着那个搁脚凳，瞳孔地震，眼角开始疯狂抽搐。",
+            "speaker": "环境叙述",
+            "background": "assets/bg_monica_room.svg",
+            "avatar": "assets/monica.svg",
+            "emotion": "shocked",
+            "effects": {
+                "stats": {
+                    "stress": 10
+                }
+            },
+            "choices": [
+                {
+                    "text": "火上浇油：走过去，故意把茶几上的杯子也挪歪一点",
+                    "next_node": "ep1_6_butt.monica_chaos"
+                },
+                {
+                    "text": "暗中相助：偷偷用脚把凳子踢回原位（需要 家政 ≥ 20）",
+                    "next_node": "ep1_6_butt.monica_fix",
+                    "condition": {
+                        "stats_min": { "domestic": 20 }
+                    }
+                }
+            ]
+        },
+        "monica_chaos": {
+            "text": "你挪动杯子的瞬间，莫妮卡的理智线彻底断裂。\n她发出一声非人类的尖叫，冲过去把杯子对齐到毫米，然后一把将绿色搁脚凳拽回原位："它不该在那里！它倾斜的角度不对！它在尖叫！你们听不到吗？它在尖叫！"\n她大喘着气，终于承认："好吧！我不是疯丫头！我是个控制狂！我好多了！"",
+            "speaker": "莫妮卡",
+            "avatar": "assets/monica.svg",
+            "emotion": "angry",
+            "effects": {
+                "drama": 20,
+                "relationships": {
+                    "monica": -5
+                },
+                "stats": {
+                    "stress": 15
+                }
+            },
+            "choices": [
+                {
+                    "text": "欣赏完这场强迫症爆发，准备收场",
+                    "next_node": "ep1_6_butt.epilogue"
+                }
+            ]
+        },
+        "monica_fix": {
+            "text": "你趁瑞秋不注意，悄悄用脚尖把搁脚凳推回了那个完美契合地毯纹理的坐标。\n莫妮卡的呼吸瞬间平复了。她向你投来一个饱含深情、极度感激的眼神，仿佛你刚刚从火场里救出了她的孩子。\n你们建立了一种只有强迫症才懂的深厚地下友谊。",
+            "speaker": "环境叙述",
+            "avatar": "assets/monica.svg",
+            "emotion": "love",
+            "effects": {
+                "relationships": {
+                    "monica": 15
+                },
+                "stats": {
+                    "stress": -10,
+                    "domestic": 5
+                }
+            },
+            "choices": [
+                {
+                    "text": "深藏功与名，准备吃晚饭",
+                    "next_node": "ep1_6_butt.epilogue"
+                }
+            ]
+        },
+        "epilogue": {
+            "text": "深夜的莫妮卡公寓。\n乔伊因为"屁股演技太好"而失业，正窝在沙发里吃薯片；钱德勒刚刚主动结束了他那段拥有四个男人的拥挤恋情，看着天花板叹气；而莫妮卡正在愉快地用卷尺测量每个沙发的间距。\n你喝了一口啤酒，看着这群麻烦精。嗯，又是纽约鸡飞狗跳、但一切都好的一天。\n\n【第1-6集：阿尔·帕西诺的屁股替身 · 完】",
+            "speaker": "环境叙述",
+            "background": "assets/bg_monica_room.svg",
+            "avatar": "assets/player.png",
+            "effects": {
+                "stats": {
+                    "stress": -20
+                },
+                "relationships": {
+                    "monica": 2,
+                    "chandler": 2,
+                    "joey": 2,
+                    "phoebe": 2,
+                    "ross": 2,
+                    "rachel": 2
+                }
+            },
+            "choices": []
+        }
+    }
+}

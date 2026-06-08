@@ -1,0 +1,417 @@
+{
+    "chapter_id": "ep1_5_laundry",
+    "metadata": {
+        "title": "第1-5集",
+        "subtitle": "德国洗衣粉与分手大作战"
+    },
+    "nodes": {
+        "start": {
+            "text": "周末。大家在莫妮卡的公寓讨论晚上的计划。\n罗斯准备带瑞秋去公共洗衣房；钱德勒在狂喝浓缩咖啡，计划今晚跟珍妮丝分手；乔伊正在忽悠莫妮卡陪他去一场"兄妹"双人约会。\n你决定加入哪边的阵营？",
+            "speaker": "环境叙述",
+            "background": "assets/bg_monica_room.svg",
+            "avatar": "assets/player.png",
+            "choices": [
+                {
+                    "text": "带上洗衣液，跟罗斯和瑞秋去公共洗衣房",
+                    "next_node": "ep1_5_laundry.laundry_arrive"
+                },
+                {
+                    "text": "去咖啡馆，看钱德勒如何执行分手计划",
+                    "next_node": "ep1_5_laundry.breakup_arrive"
+                },
+                {
+                    "text": "换件体面的衣服，加入乔伊和莫妮卡的约会",
+                    "next_node": "ep1_5_laundry.date_arrive"
+                }
+            ]
+        },
+        "laundry_arrive": {
+            "text": "公共洗衣房。瑞秋提着一个巨大的洗衣篮，面对一整排洗衣机发呆。她显然不知道怎么把衣服分类。\n罗斯站在一旁，试图显得专业："首先，我们要把深色和浅色分开……"",
+            "speaker": "环境叙述",
+            "background": "assets/bg_hallway.svg",
+            "avatar": "assets/rachel.svg",
+            "emotion": "shocked",
+            "effects": {
+                "relationships": {
+                    "ross": 2,
+                    "rachel": 2
+                }
+            },
+            "choices": [
+                {
+                    "text": "亲自上手帮忙分类（需要 家政 ≥ 15）",
+                    "next_node": "ep1_5_laundry.laundry_help",
+                    "condition": {
+                        "stats_min": { "domestic": 15 }
+                    }
+                },
+                {
+                    "text": "站在旁边，把表现机会留给罗斯",
+                    "next_node": "ep1_5_laundry.laundry_watch"
+                }
+            ]
+        },
+        "laundry_help": {
+            "text": "你熟练地将衣物按颜色和材质分好。瑞秋崇拜地看着你："你简直是个洗衣专家！我差点就把那条红内裤放进白衬衫里了。"\n罗斯在旁边显得有点失落，因为你抢了他的风头。",
+            "speaker": "环境叙述",
+            "avatar": "assets/rachel.svg",
+            "emotion": "happy",
+            "effects": {
+                "relationships": {
+                    "rachel": 8,
+                    "ross": -3
+                },
+                "stats": {
+                    "stress": -5
+                }
+            },
+            "choices": [
+                {
+                    "text": "准备把衣服放进洗衣机",
+                    "next_node": "ep1_5_laundry.laundry_bully"
+                }
+            ]
+        },
+        "laundry_watch": {
+            "text": "罗斯耐心地指导瑞秋。虽然瑞秋还是把几件不该混洗的衣服扔在了一起，但两人互动得不错。罗斯看起来很高兴。",
+            "speaker": "环境叙述",
+            "avatar": "assets/ross.svg",
+            "emotion": "happy",
+            "effects": {
+                "relationships": {
+                    "ross": 5
+                }
+            },
+            "choices": [
+                {
+                    "text": "准备把衣服放进洗衣机",
+                    "next_node": "ep1_5_laundry.laundry_bully"
+                }
+            ]
+        },
+        "laundry_bully": {
+            "text": "就在瑞秋准备用一台空洗衣机时，一个凶悍的中年女人推着洗衣车走过来，直接把瑞秋的篮子推开。\n"这台机器我看上了。"女人冷冷地说。",
+            "speaker": "环境叙述",
+            "avatar": "assets/player.png",
+            "effects": {
+                "drama": 5
+            },
+            "choices": [
+                {
+                    "text": "上前理论："排队懂不懂？这是我们先来的！"",
+                    "next_node": "ep1_5_laundry.laundry_fight"
+                },
+                {
+                    "text": "推了一下罗斯："到你出场了，保护她。"",
+                    "next_node": "ep1_5_laundry.laundry_ross_defend"
+                }
+            ]
+        },
+        "laundry_fight": {
+            "text": "女人轻蔑地看了你一眼："那又怎样？"\n眼看你要和对方吵起来，罗斯突然站了出来，挡在瑞秋面前。他拿起一盒超大号德国洗衣粉："听着！如果你不让开，我就用这盒东德去污粉跟你死磕到底！"\n女人看着罗斯的架势，翻了个白眼，推车走开了。",
+            "speaker": "罗斯",
+            "avatar": "assets/ross.svg",
+            "emotion": "angry",
+            "effects": {
+                "drama": 10,
+                "relationships": {
+                    "ross": 5,
+                    "rachel": 5
+                }
+            },
+            "choices": [
+                {
+                    "text": "开始洗衣服",
+                    "next_node": "ep1_5_laundry.laundry_success"
+                }
+            ]
+        },
+        "laundry_ross_defend": {
+            "text": "罗斯深吸一口气，走上前去，虽然声音有些发抖但态度很坚决："对不起，但这台机器是我朋友的。请你让开。"\n女人盯着罗斯看了一会儿，似乎没料到这个书呆子会反抗。她最终妥协，冷哼一声离开了。\n瑞秋惊喜地看着罗斯。",
+            "speaker": "环境叙述",
+            "avatar": "assets/ross.svg",
+            "emotion": "happy",
+            "effects": {
+                "relationships": {
+                    "ross": 10,
+                    "rachel": 5
+                }
+            },
+            "choices": [
+                {
+                    "text": "开始洗衣服",
+                    "next_node": "ep1_5_laundry.laundry_success"
+                }
+            ]
+        },
+        "laundry_success": {
+            "text": "一个小时后。瑞秋看着自己洗好并叠得整整齐齐的衣服，激动得跳了起来。\n"我做到了！这是我人生中第一次自己洗衣服！我觉得我现在无所不能！"\n她激动地转过身，抱住罗斯，用力亲了他一下。罗斯整个人瞬间僵在原地。",
+            "speaker": "瑞秋",
+            "avatar": "assets/rachel.svg",
+            "emotion": "love",
+            "effects": {
+                "relationships": {
+                    "ross": 10,
+                    "rachel": 5
+                }
+            },
+            "choices": [
+                {
+                    "text": "假装没看见，准备回公寓",
+                    "next_node": "ep1_5_laundry.epilogue"
+                }
+            ]
+        },
+        "breakup_arrive": {
+            "text": "Central Perk 咖啡馆。钱德勒面前摆着第四杯浓缩咖啡。\n"她马上就到了。"钱德勒紧张得抖腿，"我要怎么开口？直接说'我们结束了'？还是假装得了失忆症？"\n菲比喝了一口茶，平静地说："你应该像撕创可贴一样，快、准、狠。"",
+            "speaker": "环境叙述",
+            "background": "assets/bg_central.svg",
+            "avatar": "assets/chandler.svg",
+            "emotion": "shocked",
+            "effects": {
+                "stats": { "stress": 5 }
+            },
+            "choices": [
+                {
+                    "text": "赞同菲比："没错，长痛不如短痛。"",
+                    "next_node": "ep1_5_laundry.breakup_bandaid"
+                },
+                {
+                    "text": "提出馊主意："你可以跟她说你要被调去也门工作了。"",
+                    "next_node": "ep1_5_laundry.breakup_yemen"
+                }
+            ]
+        },
+        "breakup_bandaid": {
+            "text": "钱德勒深吸一口气："好，像撕创可贴一样。"\n话音刚落，"OH... MY... GOD！"珍妮丝穿透力极强的声音在咖啡馆门口响起。\n钱德勒瞬间像泄了气的皮球，刚刚建立的心理防线彻底崩溃。",
+            "speaker": "环境叙述",
+            "avatar": "assets/chandler.svg",
+            "emotion": "sad",
+            "effects": {
+                "drama": 10
+            },
+            "choices": [
+                {
+                    "text": "看钱德勒怎么应付",
+                    "next_node": "ep1_5_laundry.breakup_janice"
+                }
+            ]
+        },
+        "breakup_yemen": {
+            "text": "钱德勒眼睛一亮："去也门！这主意不错！也门没有电话对吧？"\n菲比白了你一眼："不要给他提供逃避现实的选项。"\n正说着，"OH... MY... GOD！"珍妮丝出现了。钱德勒吓得差点把咖啡杯捏碎。",
+            "speaker": "环境叙述",
+            "avatar": "assets/phoebe.svg",
+            "emotion": "angry",
+            "effects": {
+                "relationships": {
+                    "chandler": 5,
+                    "phoebe": -2
+                },
+                "drama": 15
+            },
+            "choices": [
+                {
+                    "text": "看钱德勒怎么应付",
+                    "next_node": "ep1_5_laundry.breakup_janice"
+                }
+            ]
+        },
+        "breakup_janice": {
+            "text": "珍妮丝坐下，捏了捏钱德勒的脸："看看我的小甜心。你今天想跟我说什么？"\n钱德勒看着珍妮丝，喉咙动了动，最后挤出一句："我……我去给你买杯咖啡。"\n他立刻站起来，落荒而逃到了吧台边。菲比叹了口气。",
+            "speaker": "环境叙述",
+            "avatar": "assets/chandler.svg",
+            "emotion": "sad",
+            "effects": {
+                "drama": 5
+            },
+            "choices": [
+                {
+                    "text": "跟去吧台嘲笑钱德勒",
+                    "next_node": "ep1_5_laundry.breakup_bar"
+                },
+                {
+                    "text": "留在座位上跟珍妮丝搭话",
+                    "next_node": "ep1_5_laundry.breakup_chat"
+                }
+            ]
+        },
+        "breakup_bar": {
+            "text": "你在吧台边找到钱德勒。他端着咖啡，手抖得厉害："我不行。看着她的眼睛，我连一句重话都说不出来。"\n菲比走了过来："这就是你的极限了吗？让我来处理。"",
+            "speaker": "钱德勒",
+            "avatar": "assets/chandler.svg",
+            "emotion": "sad",
+            "choices": [
+                {
+                    "text": "看菲比的操作",
+                    "next_node": "ep1_5_laundry.breakup_phoebe"
+                }
+            ]
+        },
+        "breakup_chat": {
+            "text": "你坐在珍妮丝对面。她冲你笑了笑，笑声像某种小型机械运转的声音。你觉得耳朵有点难受。\n很快，钱德勒和菲比端着咖啡回来了。菲比直接坐在了珍妮丝旁边。",
+            "speaker": "环境叙述",
+            "avatar": "assets/player.png",
+            "effects": {
+                "stats": { "stress": 10 }
+            },
+            "choices": [
+                {
+                    "text": "看菲比的操作",
+                    "next_node": "ep1_5_laundry.breakup_phoebe"
+                }
+            ]
+        },
+        "breakup_phoebe": {
+            "text": "菲比看着珍妮丝，语气温和但没有任何商量的余地："珍妮丝，钱德勒想跟你分手。但他是个懦夫，说不出口。你们结束了。"\n珍妮丝愣了两秒，眼泪涌了出来，转身跑出了咖啡馆。\n钱德勒惊呆了，看着菲比就像看着一个超级英雄："你……怎么做到的？"",
+            "speaker": "菲比",
+            "avatar": "assets/phoebe.svg",
+            "emotion": "happy",
+            "effects": {
+                "relationships": {
+                    "phoebe": 10,
+                    "chandler": 15
+                },
+                "drama": 5
+            },
+            "choices": [
+                {
+                    "text": "准备回公寓",
+                    "next_node": "ep1_5_laundry.epilogue"
+                }
+            ]
+        },
+        "date_arrive": {
+            "text": "高档餐厅。莫妮卡看着对面的安吉拉和鲍勃，压低声音问乔伊："你跟我说鲍勃是安吉拉的哥哥！那他们刚才为什么在桌子底下牵手？！"\n乔伊心虚地回答："他们其实是一对。我想追回安吉拉，所以需要你帮我把鲍勃引开。"",
+            "speaker": "环境叙述",
+            "background": "assets/bg_central.svg",
+            "avatar": "assets/monica.svg",
+            "emotion": "angry",
+            "effects": {
+                "drama": 10
+            },
+            "choices": [
+                {
+                    "text": "声讨乔伊："这太缺德了，莫妮卡，我们走。"",
+                    "next_node": "ep1_5_laundry.date_leave"
+                },
+                {
+                    "text": "劝说莫妮卡："来都来了，而且鲍勃长得挺帅的。"",
+                    "next_node": "ep1_5_laundry.date_stay"
+                }
+            ]
+        },
+        "date_leave": {
+            "text": "莫妮卡把餐巾摔在桌上："没错！我绝不配合这种骗局！"\n乔伊急忙拉住她："拜托！算我欠你的！而且这顿饭我没带钱包，你能先垫一下吗？"\n莫妮卡彻底怒了。为了报复乔伊，她直接撕开了鲍勃衬衫的扣子，然后拉着你愤然离席。乔伊在后面面对账单欲哭无泪。",
+            "speaker": "环境叙述",
+            "avatar": "assets/monica.svg",
+            "emotion": "angry",
+            "effects": {
+                "drama": 25,
+                "relationships": {
+                    "monica": 15,
+                    "joey": -10
+                }
+            },
+            "choices": [
+                {
+                    "text": "回公寓",
+                    "next_node": "ep1_5_laundry.epilogue"
+                }
+            ]
+        },
+        "date_stay": {
+            "text": "莫妮卡看了一眼正在切牛排的鲍勃，他的肌肉线条确实很完美。\n"他确实很符合我的审美。"莫妮卡咬了咬牙，"但我不是为了帮你，乔伊，我是为了我自己。"\n接下来的晚餐变成了奇怪的拉锯战。",
+            "speaker": "环境叙述",
+            "avatar": "assets/monica.svg",
+            "emotion": "happy",
+            "effects": {
+                "relationships": {
+                    "joey": 10,
+                    "monica": 5
+                }
+            },
+            "choices": [
+                {
+                    "text": "继续看他们吃饭",
+                    "next_node": "ep1_5_laundry.date_dinner"
+                }
+            ]
+        },
+        "date_dinner": {
+            "text": "乔伊疯狂向安吉拉献殷勤，而莫妮卡则用审讯般的语气质问鲍勃，试图找出他的缺点。\n鲍勃显得很茫然。由于你在场，气氛显得更加诡异，四个人加上你，就像在开一场奇怪的商务会议。",
+            "speaker": "环境叙述",
+            "avatar": "assets/joey.svg",
+            "emotion": "happy",
+            "effects": {
+                "drama": 15
+            },
+            "choices": [
+                {
+                    "text": "帮乔伊分散鲍勃的注意力（需要 幽默感 ≥ 20）",
+                    "next_node": "ep1_5_laundry.date_wingman",
+                    "condition": {
+                        "stats_min": { "humor": 20 }
+                    }
+                },
+                {
+                    "text": "默默吃饭，不参与这趟浑水",
+                    "next_node": "ep1_5_laundry.date_quiet"
+                }
+            ]
+        },
+        "date_wingman": {
+            "text": "你用几个恰到好处的笑话成功吸引了鲍勃的注意，并把他拉进了一场关于体育比赛的漫长讨论中。乔伊趁机成功要到了安吉拉的单独约会。\n乔伊在桌下偷偷对你竖起大拇指。",
+            "speaker": "环境叙述",
+            "avatar": "assets/joey.svg",
+            "emotion": "happy",
+            "effects": {
+                "relationships": {
+                    "joey": 15,
+                    "monica": 5
+                }
+            },
+            "choices": [
+                {
+                    "text": "晚餐结束，回公寓",
+                    "next_node": "ep1_5_laundry.epilogue"
+                }
+            ]
+        },
+        "date_quiet": {
+            "text": "你安静地吃完了自己的牛排。最终，由于莫妮卡的态度过于强硬，鲍勃找借口提前离开了。乔伊也搞砸了和安吉拉的聊天。\n这场诡异的饭局草草收场，乔伊还得想办法向朋友借钱买单。",
+            "speaker": "环境叙述",
+            "avatar": "assets/player.png",
+            "effects": {
+                "relationships": {
+                    "joey": -5
+                }
+            },
+            "choices": [
+                {
+                    "text": "晚餐结束，回公寓",
+                    "next_node": "ep1_5_laundry.epilogue"
+                }
+            ]
+        },
+        "epilogue": {
+            "text": "深夜。大家在莫妮卡的公寓重新集合。\n罗斯脸上挂着难以掩饰的傻笑；钱德勒因为摄入过多咖啡因正在客厅里暴走；乔伊在抱怨他没能赢回安吉拉。\n无论今晚发生了什么，只要回到这个公寓，一切麻烦似乎都变得可以被原谅了。\n\n【第1-5集：德国洗衣粉与分手大作战 · 完】",
+            "speaker": "环境叙述",
+            "background": "assets/bg_monica_room.svg",
+            "avatar": "assets/player.png",
+            "effects": {
+                "stats": {
+                    "stress": -15
+                },
+                "relationships": {
+                    "monica": 2,
+                    "chandler": 2,
+                    "joey": 2,
+                    "phoebe": 2,
+                    "ross": 2,
+                    "rachel": 2
+                }
+            },
+            "choices": []
+        }
+    }
+}

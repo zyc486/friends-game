@@ -17,10 +17,45 @@
             <h1 class="game-title">F<span class="tdot red">.</span>R<span class="tdot blue">.</span>I<span class="tdot yellow">.</span>E<span class="tdot red">.</span>N<span class="tdot yellow">.</span>D<span class="tdot blue">.</span>S</h1>
             <p class="game-subtitle">The 7th Neighbor Chronicles</p>
             <p class="game-tagline">你搬进了莫妮卡对门 —— 纽约最热闹的公寓走廊</p>
-            <div class="menu-buttons">
-                <button id="btn-new-game" class="menu-btn primary"><span class="btn-icon">🎬</span> 新戏登场</button>
-                <button id="btn-continue" class="menu-btn secondary" disabled><span class="btn-icon">📂</span> 旧友重聚</button>
+
+            <!-- 模式选择 -->
+            <div class="mode-selection">
+                <div class="mode-card" id="mode-story" onclick="selectMode('story')">
+                    <div class="mode-icon">📺</div>
+                    <h3 class="mode-title">剧情模式</h3>
+                    <p class="mode-desc">专注体验老友记的故事<br>跳过日常，按时间线推进剧情</p>
+                    <div class="mode-tags">
+                        <span class="mode-tag">纯剧情</span>
+                        <span class="mode-tag">自动推进</span>
+                    </div>
+                </div>
+                <div class="mode-card" id="mode-free" onclick="selectMode('free')">
+                    <div class="mode-icon">🗺️</div>
+                    <h3 class="mode-title">自由模式</h3>
+                    <p class="mode-desc">自由探索纽约生活<br>日常活动 + 可选触发剧情</p>
+                    <div class="mode-tags">
+                        <span class="mode-tag">养成</span>
+                        <span class="mode-tag">自由探索</span>
+                    </div>
+                </div>
             </div>
+
+            <!-- 新游戏按钮（选择模式后显示） -->
+            <div class="menu-buttons" id="start-buttons" style="display:none">
+                <button id="btn-new-game" class="menu-btn primary"><span class="btn-icon">🎬</span> <span id="start-btn-text">开始游戏</span></button>
+                <button id="btn-back-mode" class="menu-btn secondary" onclick="backToModeSelect()"><span class="btn-icon">↩️</span> 重选模式</button>
+            </div>
+
+            <!-- 存档读取 -->
+            <div class="save-slots-preview" id="save-preview">
+                <button id="btn-continue-story" class="menu-btn secondary" disabled onclick="continueGame('story')">
+                    <span class="btn-icon">📺</span> 继续剧情模式
+                </button>
+                <button id="btn-continue-free" class="menu-btn secondary" disabled onclick="continueGame('free')">
+                    <span class="btn-icon">🗺️</span> 继续自由模式
+                </button>
+            </div>
+
             <p class="footer-hint">纯前端单机版 · 进度自动存储于浏览器</p>
         </div>
     </div>
@@ -35,6 +70,7 @@
             <span class="stat-chip cash-chip"><span class="chip-icon">💰</span><span id="cash-value">200</span></span>
             <span class="stat-chip drama-chip"><span class="chip-icon">🔥</span><span id="drama-value">0</span></span>
             <span class="stat-chip stress-chip"><span class="chip-icon">😤</span><span id="stress-value">0</span></span>
+            <span class="stat-chip stats-chip" id="stats-chip" onclick="toggleStatsPanel()"><span class="chip-icon">📊</span>属性</span>
             <div class="ep-progress-bar" title="本集进度"><div class="ep-progress-fill" id="episode-progress-fill"></div><span class="ep-progress-label" id="episode-progress-label">0%</span></div>
         </div>
         <div class="status-right">
@@ -52,6 +88,9 @@
                     <div class="dd-divider"></div>
                     <button class="dd-item" onclick="showSaveSlotModal('save');closeToolbarMenus()">💾 保存游戏</button>
                     <button class="dd-item" onclick="showSaveSlotModal('load');closeToolbarMenus()">📂 读取存档</button>
+                    <div class="dd-divider"></div>
+                    <button class="dd-item" onclick="exportSave();closeToolbarMenus()">📤 导出存档</button>
+                    <button class="dd-item" onclick="importSave();closeToolbarMenus()">📥 导入存档</button>
                 </div>
             </div>
             <!-- 更多下拉菜单 -->
@@ -73,6 +112,14 @@
             </div>
         </div>
     </header>
+
+    <!-- 属性悬浮面板 -->
+    <div id="stats-panel" class="stats-panel">
+        <div class="stats-panel-title">📊 养成属性</div>
+        <div class="stats-panel-row"><span class="stats-panel-label">😄 幽默感</span><span class="stats-panel-val" id="stats-humor-val">0</span><div class="stats-panel-bar"><div class="stats-panel-fill stats-humor" id="stats-humor-bar"></div></div></div>
+        <div class="stats-panel-row"><span class="stats-panel-label">🧹 家政力</span><span class="stats-panel-val" id="stats-domestic-val">0</span><div class="stats-panel-bar"><div class="stats-panel-fill stats-domestic" id="stats-domestic-bar"></div></div></div>
+        <div class="stats-panel-row"><span class="stats-panel-label">✨ 魅力值</span><span class="stats-panel-val" id="stats-charm-val">0</span><div class="stats-panel-bar"><div class="stats-panel-fill stats-charm" id="stats-charm-bar"></div></div></div>
+    </div>
 
     <!-- 主舞台 -->
     <main id="stage">
@@ -103,6 +150,7 @@
 
     <!-- 对话框 -->
     <section id="dialogue-box">
+        <button id="backlog-btn" class="backlog-btn" onclick="showBacklog()" title="回看对话">▲</button>
         <div id="speaker-tag">环境叙述</div>
         <div id="text-content"></div>
         <div id="choices-container"></div>

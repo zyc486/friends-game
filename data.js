@@ -1453,12 +1453,816 @@ const EMBEDDED_STORY_DATA = {
             },
             "choices": []
         }
-    }
-,
+    },
+    // === 第1-5集 · 德国洗衣粉与分手大作战 ===
+    "ep1_5_laundry": {
+        "start": {
+            "text": "周末。大家在莫妮卡的公寓讨论晚上的计划。\n罗斯准备带瑞秋去公共洗衣房；钱德勒在狂喝浓缩咖啡，计划今晚跟珍妮丝分手；乔伊正在忽悠莫妮卡陪他去一场「兄妹」双人约会。\n你决定加入哪边的阵营？",
+            "speaker": "环境叙述",
+            "background": "assets/bg_monica_room.svg",
+            "avatar": "assets/player.png",
+            "choices": [
+                {
+                    "text": "带上洗衣液，跟罗斯和瑞秋去公共洗衣房",
+                    "next_node": "ep1_5_laundry.laundry_arrive"
+                },
+                {
+                    "text": "去咖啡馆，看钱德勒如何执行分手计划",
+                    "next_node": "ep1_5_laundry.breakup_arrive"
+                },
+                {
+                    "text": "换件体面的衣服，加入乔伊和莫妮卡的约会",
+                    "next_node": "ep1_5_laundry.date_arrive"
+                }
+            ]
+        },
+        "laundry_arrive": {
+            "text": "公共洗衣房。瑞秋提着一个巨大的洗衣篮，面对一整排洗衣机发呆。她显然不知道怎么把衣服分类。\n罗斯站在一旁，试图显得专业：「首先，我们要把深色和浅色分开……」",
+            "speaker": "环境叙述",
+            "background": "assets/bg_hallway.svg",
+            "avatar": "assets/rachel.svg",
+            "emotion": "shocked",
+            "effects": {
+                "relationships": {
+                    "ross": 2,
+                    "rachel": 2
+                }
+            },
+            "choices": [
+                {
+                    "text": "亲自上手帮忙分类（需要 家政 ≥ 15）",
+                    "next_node": "ep1_5_laundry.laundry_help",
+                    "condition": {
+                        "stats_min": { "domestic": 15 }
+                    }
+                },
+                {
+                    "text": "站在旁边，把表现机会留给罗斯",
+                    "next_node": "ep1_5_laundry.laundry_watch"
+                }
+            ]
+        },
+        "laundry_help": {
+            "text": "你熟练地将衣物按颜色和材质分好。瑞秋崇拜地看着你：「你简直是个洗衣专家！我差点就把那条红内裤放进白衬衫里了。」\n罗斯在旁边显得有点失落，因为你抢了他的风头。",
+            "speaker": "环境叙述",
+            "avatar": "assets/rachel.svg",
+            "emotion": "happy",
+            "effects": {
+                "relationships": {
+                    "rachel": 8,
+                    "ross": -3
+                },
+                "stats": {
+                    "stress": -5
+                }
+            },
+            "choices": [
+                {
+                    "text": "准备把衣服放进洗衣机",
+                    "next_node": "ep1_5_laundry.laundry_bully"
+                }
+            ]
+        },
+        "laundry_watch": {
+            "text": "罗斯耐心地指导瑞秋。虽然瑞秋还是把几件不该混洗的衣服扔在了一起，但两人互动得不错。罗斯看起来很高兴。",
+            "speaker": "环境叙述",
+            "avatar": "assets/ross.svg",
+            "emotion": "happy",
+            "effects": {
+                "relationships": {
+                    "ross": 5
+                }
+            },
+            "choices": [
+                {
+                    "text": "准备把衣服放进洗衣机",
+                    "next_node": "ep1_5_laundry.laundry_bully"
+                }
+            ]
+        },
+        "laundry_bully": {
+            "text": "就在瑞秋准备用一台空洗衣机时，一个凶悍的中年女人推着洗衣车走过来，直接把瑞秋的篮子推开。\n「这台机器我看上了。」女人冷冷地说。",
+            "speaker": "环境叙述",
+            "avatar": "assets/player.png",
+            "effects": {
+                "drama": 5
+            },
+            "choices": [
+                {
+                    "text": "上前理论：「排队懂不懂？这是我们先来的！」",
+                    "next_node": "ep1_5_laundry.laundry_fight"
+                },
+                {
+                    "text": "推了一下罗斯：「到你出场了，保护她。」",
+                    "next_node": "ep1_5_laundry.laundry_ross_defend"
+                }
+            ]
+        },
+        "laundry_fight": {
+            "text": "女人轻蔑地看了你一眼：「那又怎样？」\n眼看你要和对方吵起来，罗斯突然站了出来，挡在瑞秋面前。他拿起一盒超大号德国洗衣粉：「听着！如果你不让开，我就用这盒东德去污粉跟你死磕到底！」\n女人看着罗斯的架势，翻了个白眼，推车走开了。",
+            "speaker": "罗斯",
+            "avatar": "assets/ross.svg",
+            "emotion": "angry",
+            "effects": {
+                "drama": 10,
+                "relationships": {
+                    "ross": 5,
+                    "rachel": 5
+                }
+            },
+            "choices": [
+                {
+                    "text": "开始洗衣服",
+                    "next_node": "ep1_5_laundry.laundry_success"
+                }
+            ]
+        },
+        "laundry_ross_defend": {
+            "text": "罗斯深吸一口气，走上前去，虽然声音有些发抖但态度很坚决：「对不起，但这台机器是我朋友的。请你让开。」\n女人盯着罗斯看了一会儿，似乎没料到这个书呆子会反抗。她最终妥协，冷哼一声离开了。\n瑞秋惊喜地看着罗斯。",
+            "speaker": "环境叙述",
+            "avatar": "assets/ross.svg",
+            "emotion": "happy",
+            "effects": {
+                "relationships": {
+                    "ross": 10,
+                    "rachel": 5
+                }
+            },
+            "choices": [
+                {
+                    "text": "开始洗衣服",
+                    "next_node": "ep1_5_laundry.laundry_success"
+                }
+            ]
+        },
+        "laundry_success": {
+            "text": "一个小时后。瑞秋看着自己洗好并叠得整整齐齐的衣服，激动得跳了起来。\n「我做到了！这是我人生中第一次自己洗衣服！我觉得我现在无所不能！」\n她激动地转过身，抱住罗斯，用力亲了他一下。罗斯整个人瞬间僵在原地。",
+            "speaker": "瑞秋",
+            "avatar": "assets/rachel.svg",
+            "emotion": "love",
+            "effects": {
+                "relationships": {
+                    "ross": 10,
+                    "rachel": 5
+                }
+            },
+            "choices": [
+                {
+                    "text": "假装没看见，准备回公寓",
+                    "next_node": "ep1_5_laundry.epilogue"
+                }
+            ]
+        },
+        "breakup_arrive": {
+            "text": "Central Perk 咖啡馆。钱德勒面前摆着第四杯浓缩咖啡。\n「她马上就到了。」钱德勒紧张得抖腿，「我要怎么开口？直接说'我们结束了'？还是假装得了失忆症？」\n菲比喝了一口茶，平静地说：「你应该像撕创可贴一样，快、准、狠。」",
+            "speaker": "环境叙述",
+            "background": "assets/bg_central.svg",
+            "avatar": "assets/chandler.svg",
+            "emotion": "shocked",
+            "effects": {
+                "stats": { "stress": 5 }
+            },
+            "choices": [
+                {
+                    "text": "赞同菲比：「没错，长痛不如短痛。」",
+                    "next_node": "ep1_5_laundry.breakup_bandaid"
+                },
+                {
+                    "text": "提出馊主意：「你可以跟她说你要被调去也门工作了。」",
+                    "next_node": "ep1_5_laundry.breakup_yemen"
+                }
+            ]
+        },
+        "breakup_bandaid": {
+            "text": "钱德勒深吸一口气：「好，像撕创可贴一样。」\n话音刚落，「OH... MY... GOD！」珍妮丝穿透力极强的声音在咖啡馆门口响起。\n钱德勒瞬间像泄了气的皮球，刚刚建立的心理防线彻底崩溃。",
+            "speaker": "环境叙述",
+            "avatar": "assets/chandler.svg",
+            "emotion": "sad",
+            "effects": {
+                "drama": 10
+            },
+            "choices": [
+                {
+                    "text": "看钱德勒怎么应付",
+                    "next_node": "ep1_5_laundry.breakup_janice"
+                }
+            ]
+        },
+        "breakup_yemen": {
+            "text": "钱德勒眼睛一亮：「去也门！这主意不错！也门没有电话对吧？」\n菲比白了你一眼：「不要给他提供逃避现实的选项。」\n正说着，「OH... MY... GOD！」珍妮丝出现了。钱德勒吓得差点把咖啡杯捏碎。",
+            "speaker": "环境叙述",
+            "avatar": "assets/phoebe.svg",
+            "emotion": "angry",
+            "effects": {
+                "relationships": {
+                    "chandler": 5,
+                    "phoebe": -2
+                },
+                "drama": 15
+            },
+            "choices": [
+                {
+                    "text": "看钱德勒怎么应付",
+                    "next_node": "ep1_5_laundry.breakup_janice"
+                }
+            ]
+        },
+        "breakup_janice": {
+            "text": "珍妮丝坐下，捏了捏钱德勒的脸：「看看我的小甜心。你今天想跟我说什么？」\n钱德勒看着珍妮丝，喉咙动了动，最后挤出一句：「我……我去给你买杯咖啡。」\n他立刻站起来，落荒而逃到了吧台边。菲比叹了口气。",
+            "speaker": "环境叙述",
+            "avatar": "assets/chandler.svg",
+            "emotion": "sad",
+            "effects": {
+                "drama": 5
+            },
+            "choices": [
+                {
+                    "text": "跟去吧台嘲笑钱德勒",
+                    "next_node": "ep1_5_laundry.breakup_bar"
+                },
+                {
+                    "text": "留在座位上跟珍妮丝搭话",
+                    "next_node": "ep1_5_laundry.breakup_chat"
+                }
+            ]
+        },
+        "breakup_bar": {
+            "text": "你在吧台边找到钱德勒。他端着咖啡，手抖得厉害：「我不行。看着她的眼睛，我连一句重话都说不出来。」\n菲比走了过来：「这就是你的极限了吗？让我来处理。」",
+            "speaker": "钱德勒",
+            "avatar": "assets/chandler.svg",
+            "emotion": "sad",
+            "choices": [
+                {
+                    "text": "看菲比的操作",
+                    "next_node": "ep1_5_laundry.breakup_phoebe"
+                }
+            ]
+        },
+        "breakup_chat": {
+            "text": "你坐在珍妮丝对面。她冲你笑了笑，笑声像某种小型机械运转的声音。你觉得耳朵有点难受。\n很快，钱德勒和菲比端着咖啡回来了。菲比直接坐在了珍妮丝旁边。",
+            "speaker": "环境叙述",
+            "avatar": "assets/player.png",
+            "effects": {
+                "stats": { "stress": 10 }
+            },
+            "choices": [
+                {
+                    "text": "看菲比的操作",
+                    "next_node": "ep1_5_laundry.breakup_phoebe"
+                }
+            ]
+        },
+        "breakup_phoebe": {
+            "text": "菲比看着珍妮丝，语气温和但没有任何商量的余地：「珍妮丝，钱德勒想跟你分手。但他是个懦夫，说不出口。你们结束了。」\n珍妮丝愣了两秒，眼泪涌了出来，转身跑出了咖啡馆。\n钱德勒惊呆了，看着菲比就像看着一个超级英雄：「你……怎么做到的？」",
+            "speaker": "菲比",
+            "avatar": "assets/phoebe.svg",
+            "emotion": "happy",
+            "effects": {
+                "relationships": {
+                    "phoebe": 10,
+                    "chandler": 15
+                },
+                "drama": 5
+            },
+            "choices": [
+                {
+                    "text": "准备回公寓",
+                    "next_node": "ep1_5_laundry.epilogue"
+                }
+            ]
+        },
+        "date_arrive": {
+            "text": "高档餐厅。莫妮卡看着对面的安吉拉和鲍勃，压低声音问乔伊：「你跟我说鲍勃是安吉拉的哥哥！那他们刚才为什么在桌子底下牵手？！」\n乔伊心虚地回答：「他们其实是一对。我想追回安吉拉，所以需要你帮我把鲍勃引开。」",
+            "speaker": "环境叙述",
+            "background": "assets/bg_central.svg",
+            "avatar": "assets/monica.svg",
+            "emotion": "angry",
+            "effects": {
+                "drama": 10
+            },
+            "choices": [
+                {
+                    "text": "声讨乔伊：「这太缺德了，莫妮卡，我们走。」",
+                    "next_node": "ep1_5_laundry.date_leave"
+                },
+                {
+                    "text": "劝说莫妮卡：「来都来了，而且鲍勃长得挺帅的。」",
+                    "next_node": "ep1_5_laundry.date_stay"
+                }
+            ]
+        },
+        "date_leave": {
+            "text": "莫妮卡把餐巾摔在桌上：「没错！我绝不配合这种骗局！」\n乔伊急忙拉住她：「拜托！算我欠你的！而且这顿饭我没带钱包，你能先垫一下吗？」\n莫妮卡彻底怒了。为了报复乔伊，她直接撕开了鲍勃衬衫的扣子，然后拉着你愤然离席。乔伊在后面面对账单欲哭无泪。",
+            "speaker": "环境叙述",
+            "avatar": "assets/monica.svg",
+            "emotion": "angry",
+            "effects": {
+                "drama": 25,
+                "relationships": {
+                    "monica": 15,
+                    "joey": -10
+                }
+            },
+            "choices": [
+                {
+                    "text": "回公寓",
+                    "next_node": "ep1_5_laundry.epilogue"
+                }
+            ]
+        },
+        "date_stay": {
+            "text": "莫妮卡看了一眼正在切牛排的鲍勃，他的肌肉线条确实很完美。\n「他确实很符合我的审美。」莫妮卡咬了咬牙，「但我不是为了帮你，乔伊，我是为了我自己。」\n接下来的晚餐变成了奇怪的拉锯战。",
+            "speaker": "环境叙述",
+            "avatar": "assets/monica.svg",
+            "emotion": "happy",
+            "effects": {
+                "relationships": {
+                    "joey": 10,
+                    "monica": 5
+                }
+            },
+            "choices": [
+                {
+                    "text": "继续看他们吃饭",
+                    "next_node": "ep1_5_laundry.date_dinner"
+                }
+            ]
+        },
+        "date_dinner": {
+            "text": "乔伊疯狂向安吉拉献殷勤，而莫妮卡则用审讯般的语气质问鲍勃，试图找出他的缺点。\n鲍勃显得很茫然。由于你在场，气氛显得更加诡异，四个人加上你，就像在开一场奇怪的商务会议。",
+            "speaker": "环境叙述",
+            "avatar": "assets/joey.svg",
+            "emotion": "happy",
+            "effects": {
+                "drama": 15
+            },
+            "choices": [
+                {
+                    "text": "帮乔伊分散鲍勃的注意力（需要 幽默感 ≥ 20）",
+                    "next_node": "ep1_5_laundry.date_wingman",
+                    "condition": {
+                        "stats_min": { "humor": 20 }
+                    }
+                },
+                {
+                    "text": "默默吃饭，不参与这趟浑水",
+                    "next_node": "ep1_5_laundry.date_quiet"
+                }
+            ]
+        },
+        "date_wingman": {
+            "text": "你用几个恰到好处的笑话成功吸引了鲍勃的注意，并把他拉进了一场关于体育比赛的漫长讨论中。乔伊趁机成功要到了安吉拉的单独约会。\n乔伊在桌下偷偷对你竖起大拇指。",
+            "speaker": "环境叙述",
+            "avatar": "assets/joey.svg",
+            "emotion": "happy",
+            "effects": {
+                "relationships": {
+                    "joey": 15,
+                    "monica": 5
+                }
+            },
+            "choices": [
+                {
+                    "text": "晚餐结束，回公寓",
+                    "next_node": "ep1_5_laundry.epilogue"
+                }
+            ]
+        },
+        "date_quiet": {
+            "text": "你安静地吃完了自己的牛排。最终，由于莫妮卡的态度过于强硬，鲍勃找借口提前离开了。乔伊也搞砸了和安吉拉的聊天。\n这场诡异的饭局草草收场，乔伊还得想办法向朋友借钱买单。",
+            "speaker": "环境叙述",
+            "avatar": "assets/player.png",
+            "effects": {
+                "relationships": {
+                    "joey": -5
+                }
+            },
+            "choices": [
+                {
+                    "text": "晚餐结束，回公寓",
+                    "next_node": "ep1_5_laundry.epilogue"
+                }
+            ]
+        },
+        "epilogue": {
+            "text": "深夜。大家在莫妮卡的公寓重新集合。\n罗斯脸上挂着难以掩饰的傻笑；钱德勒因为摄入过多咖啡因正在客厅里暴走；乔伊在抱怨他没能赢回安吉拉。\n无论今晚发生了什么，只要回到这个公寓，一切麻烦似乎都变得可以被原谅了。\n\n【第1-5集：德国洗衣粉与分手大作战 · 完】",
+            "speaker": "环境叙述",
+            "background": "assets/bg_monica_room.svg",
+            "avatar": "assets/player.png",
+            "effects": {
+                "stats": {
+                    "stress": -15
+                },
+                "relationships": {
+                    "monica": 2,
+                    "chandler": 2,
+                    "joey": 2,
+                    "phoebe": 2,
+                    "ross": 2,
+                    "rachel": 2
+                }
+            },
+            "choices": []
+        }
+    },
+    // === 第1-6集 · 阿尔·帕西诺的屁股替身 ===
+    "ep1_6_butt": {
+        "start": {
+            "text": "中央公园咖啡馆。乔伊正兴奋地挥舞着一张通告单：「各位，我要参演阿尔·帕西诺的新电影了！……作为他的屁股替身！」\n钱德勒则在一旁傻笑，他刚交了一个叫奥罗拉的完美女友——完美之处在于她不仅有个丈夫，还有另一个男朋友。\n而莫妮卡正因为被大家嘲笑是「规则狂」而气急败坏：「我才不是控制狂！我其实是个不拘小节的疯丫头（Kook）！」\n这一天的抓马已经蓄势待发，你想围观哪一场灾难？",
+            "speaker": "环境叙述",
+            "background": "assets/bg_central.svg",
+            "avatar": "assets/player.png",
+            "choices": [
+                {
+                    "text": "跟乔伊去片场，见证好莱坞最伟大的「臀部演技」",
+                    "next_node": "ep1_6_butt.joey_set"
+                },
+                {
+                    "text": "留下来听钱德勒吹嘘他那扭曲的多边形恋情",
+                    "next_node": "ep1_6_butt.chandler_aurora"
+                },
+                {
+                    "text": "回公寓，测试莫妮卡「不拘小节」的心理极限",
+                    "next_node": "ep1_6_butt.monica_kook"
+                }
+            ]
+        },
+        "joey_set": {
+            "text": "好莱坞片场，浴室布景外。\n乔伊紧紧裹着浴袍，正在疯狂做深蹲。他神情凝重地转头对你说：「这场戏是帕西诺刚杀完人走进浴室。我的屁股不能只是个普通的屁股，它必须传达出那种'深沉、忧郁且善于分析'的复杂情感。」\n你看着他过度紧绑的下半身，感到一阵窒息。",
+            "speaker": "环境叙述",
+            "background": "assets/bg_hallway.svg",
+            "avatar": "assets/joey.svg",
+            "emotion": "shocked",
+            "effects": {
+                "relationships": {
+                    "joey": 2
+                }
+            },
+            "choices": [
+                {
+                    "text": "鼓励他的方法派演技：「没错！用你的臀大肌展现你的灵魂！」（需要 幽默感 ≥ 20）",
+                    "next_node": "ep1_6_butt.joey_act_hard",
+                    "condition": {
+                        "stats_min": { "humor": 20 }
+                    }
+                },
+                {
+                    "text": "无情泼冷水：「乔伊，你只是个洗澡的背景板，别夹得太紧。」",
+                    "next_node": "ep1_6_butt.joey_act_normal"
+                }
+            ]
+        },
+        "joey_act_hard": {
+            "text": "乔伊受到了极大的鼓舞，大喊一声「看我的」，脱下浴袍走入镜头。\n你清楚地看到他在花洒下疯狂地收缩和舒展臀部肌肉，仿佛那两块肉在发摩斯密码。\n导演崩溃地大喊：「卡！那个替身！你的屁股戏太多了！你在抢帕西诺的戏！你被解雇了！」",
+            "speaker": "环境叙述",
+            "avatar": "assets/joey.svg",
+            "emotion": "shocked",
+            "effects": {
+                "drama": 15,
+                "relationships": {
+                    "joey": 8
+                },
+                "stats": {
+                    "humor": 5
+                }
+            },
+            "choices": [
+                {
+                    "text": "安慰失业的「屁股」，一起回家",
+                    "next_node": "ep1_6_butt.joey_fired"
+                }
+            ]
+        },
+        "joey_act_normal": {
+            "text": "乔伊叹了口气，试图放松下来走进镜头。\n但他显然满脑子都在思考如何「不夹紧」，导致他走起路来像个半身不遂的木偶。\n导演不耐烦地挥手：「卡！那个替身僵硬得像块木板！换人！」乔伊垂头丧气地被赶了下来。",
+            "speaker": "环境叙述",
+            "avatar": "assets/joey.svg",
+            "emotion": "sad",
+            "effects": {
+                "relationships": {
+                    "joey": 5
+                }
+            },
+            "choices": [
+                {
+                    "text": "带他去吃点好的，然后回家",
+                    "next_node": "ep1_6_butt.joey_fired"
+                }
+            ]
+        },
+        "joey_fired": {
+            "text": "回公寓的路上，乔伊极其沮丧：「我连当个屁股都不够格。阿尔·帕西诺一定对我的臀部很失望。」\n你拍了拍他的肩膀：「往好处想，至少你保住了作为一名演员的完整性。而且，是他们不懂欣赏你深沉的臀部。」\n乔伊吸了吸鼻子：「你说得对。它确实很深沉。」",
+            "speaker": "乔伊",
+            "avatar": "assets/joey.svg",
+            "emotion": "happy",
+            "effects": {
+                "relationships": {
+                    "joey": 10
+                }
+            },
+            "choices": [
+                {
+                    "text": "返回公寓集合",
+                    "next_node": "ep1_6_butt.epilogue"
+                }
+            ]
+        },
+        "chandler_aurora": {
+            "text": "钱德勒瘫在沙发上，满脸春风：「奥罗拉简直是人类情感史上的奇迹！她丈夫瑞克提供情感支持，男朋友伊桑陪她看戏，而我！我只需要负责最有趣的部分！没有责任，没有承诺，我就是个时间管理大师的究极受益者！」",
+            "speaker": "钱德勒",
+            "background": "assets/bg_central.svg",
+            "avatar": "assets/chandler.svg",
+            "emotion": "happy",
+            "effects": {
+                "relationships": {
+                    "chandler": 2
+                }
+            },
+            "choices": [
+                {
+                    "text": "一针见血：「说实话，你就是不敢拥有一段正常的关系。」",
+                    "next_node": "ep1_6_butt.chandler_truth"
+                },
+                {
+                    "text": "跟风起哄：「这简直是男人的终极梦想！干杯！」",
+                    "next_node": "ep1_6_butt.chandler_cheer"
+                }
+            ]
+        },
+        "chandler_truth": {
+            "text": "钱德勒的笑容僵了一下，随即用标志性的防卫反击：「我当然敢！我只是……暂时很享受这种不用在周日早上陪人逛宜家的自由！你们这些凡人根本不懂什么是现代爱情！」\n但仅仅三天后，他就笑不出来了。",
+            "speaker": "钱德勒",
+            "avatar": "assets/chandler.svg",
+            "emotion": "angry",
+            "effects": {
+                "relationships": {
+                    "chandler": 5
+                }
+            },
+            "choices": [
+                {
+                    "text": "看钱德勒的梦幻泡泡破裂",
+                    "next_node": "ep1_6_butt.chandler_breakup"
+                }
+            ]
+        },
+        "chandler_cheer": {
+            "text": "钱德勒兴奋地跟你碰杯：「没错！我现在感觉自己就像《花花公子》的封面男郎！」\n你看着他得意的样子，默默在心里给他倒计时。\n果然，仅仅三天后，他的梦幻男郎体验卡就到期了。",
+            "speaker": "环境叙述",
+            "avatar": "assets/player.png",
+            "effects": {
+                "relationships": {
+                    "chandler": 2
+                }
+            },
+            "choices": [
+                {
+                    "text": "看钱德勒的梦幻泡泡破裂",
+                    "next_node": "ep1_6_butt.chandler_breakup"
+                }
+            ]
+        },
+        "chandler_breakup": {
+            "text": "几天后，钱德勒像个被掏空灵魂的丧尸一样飘进咖啡馆。\n「她又找了个叫安德鲁的家伙！」钱德勒绝望地抱住头，「这太拥挤了！我以为我在玩一场没有负担的单人游戏，结果我只是一块被反复切分的披萨！我居然……我居然想要她只属于我一个人！」\n他终于意识到，自己其实是个渴望传统恋爱的俗人。",
+            "speaker": "钱德勒",
+            "avatar": "assets/chandler.svg",
+            "emotion": "sad",
+            "effects": {
+                "drama": 10,
+                "relationships": {
+                    "chandler": 8
+                }
+            },
+            "choices": [
+                {
+                    "text": "陪失恋的披萨回公寓",
+                    "next_node": "ep1_6_butt.epilogue"
+                }
+            ]
+        },
+        "monica_kook": {
+            "text": "莫妮卡为了向大家证明自己是个「随性的人」，故意把一双鞋子脱在了客厅正中间。\n然而灾难发生了——瑞秋为了表现友好，打扫了客厅，并顺手将那张标志性的绿色搁脚凳（Ottoman）推偏了五度，甚至把它放在了地毯的边缘！\n莫妮卡死死盯着那个搁脚凳，瞳孔地震，眼角开始疯狂抽搐。",
+            "speaker": "环境叙述",
+            "background": "assets/bg_monica_room.svg",
+            "avatar": "assets/monica.svg",
+            "emotion": "shocked",
+            "effects": {
+                "stats": {
+                    "stress": 10
+                }
+            },
+            "choices": [
+                {
+                    "text": "火上浇油：走过去，故意把茶几上的杯子也挪歪一点",
+                    "next_node": "ep1_6_butt.monica_chaos"
+                },
+                {
+                    "text": "暗中相助：偷偷用脚把凳子踢回原位（需要 家政 ≥ 20）",
+                    "next_node": "ep1_6_butt.monica_fix",
+                    "condition": {
+                        "stats_min": { "domestic": 20 }
+                    }
+                }
+            ]
+        },
+        "monica_chaos": {
+            "text": "你挪动杯子的瞬间，莫妮卡的理智线彻底断裂。\n她发出一声非人类的尖叫，冲过去把杯子对齐到毫米，然后一把将绿色搁脚凳拽回原位：「它不该在那里！它倾斜的角度不对！它在尖叫！你们听不到吗？它在尖叫！」\n她大喘着气，终于承认：「好吧！我不是疯丫头！我是个控制狂！我好多了！」",
+            "speaker": "莫妮卡",
+            "avatar": "assets/monica.svg",
+            "emotion": "angry",
+            "effects": {
+                "drama": 20,
+                "relationships": {
+                    "monica": -5
+                },
+                "stats": {
+                    "stress": 15
+                }
+            },
+            "choices": [
+                {
+                    "text": "欣赏完这场强迫症爆发，准备收场",
+                    "next_node": "ep1_6_butt.epilogue"
+                }
+            ]
+        },
+        "monica_fix": {
+            "text": "你趁瑞秋不注意，悄悄用脚尖把搁脚凳推回了那个完美契合地毯纹理的坐标。\n莫妮卡的呼吸瞬间平复了。她向你投来一个饱含深情、极度感激的眼神，仿佛你刚刚从火场里救出了她的孩子。\n你们建立了一种只有强迫症才懂的深厚地下友谊。",
+            "speaker": "环境叙述",
+            "avatar": "assets/monica.svg",
+            "emotion": "love",
+            "effects": {
+                "relationships": {
+                    "monica": 15
+                },
+                "stats": {
+                    "stress": -10,
+                    "domestic": 5
+                }
+            },
+            "choices": [
+                {
+                    "text": "深藏功与名，准备吃晚饭",
+                    "next_node": "ep1_6_butt.epilogue"
+                }
+            ]
+        },
+        "epilogue": {
+            "text": "深夜的莫妮卡公寓。\n乔伊因为「屁股演技太好」而失业，正窝在沙发里吃薯片；钱德勒刚刚主动结束了他那段拥有四个男人的拥挤恋情，看着天花板叹气；而莫妮卡正在愉快地用卷尺测量每个沙发的间距。\n你喝了一口啤酒，看着这群麻烦精。嗯，又是纽约鸡飞狗跳、但一切都好的一天。\n\n【第1-6集：阿尔·帕西诺的屁股替身 · 完】",
+            "speaker": "环境叙述",
+            "background": "assets/bg_monica_room.svg",
+            "avatar": "assets/player.png",
+            "effects": {
+                "stats": {
+                    "stress": -20
+                },
+                "relationships": {
+                    "monica": 2,
+                    "chandler": 2,
+                    "joey": 2,
+                    "phoebe": 2,
+                    "ross": 2,
+                    "rachel": 2
+                }
+            },
+            "choices": []
+        }
+    },
     // === 第1-7集 · 停电夜 ===
     "ep1_7_blackout": {"start":{"text":"晚上好，第七人。你正坐在莫妮卡的客厅里，突然之间，所有的灯光瞬间熄灭！整个纽约市陷入了死寂的黑暗。\n莫妮卡在黑暗中大喊：'大家都别动！我确切地知道我的应急蜡烛在哪个抽屉的第几个格子里！'","speaker":"环境叙述","background":"assets/bg_monica_room.svg","avatar":"assets/player.png","effects":{"drama":10},"choices":[{"text":"吐槽她：'如果你连火柴按字母顺序排列了我也不会惊讶的。'","next_node":"ep1_7_blackout.candle_lit"}]},"candle_lit":{"text":"几根蜡烛被点亮了，微弱的光线照亮了大家的脸。\n瑞秋有些害怕地缩在沙发上：'天哪，这简直像恐怖电影的开头。'\n罗斯却显得有些异样的兴奋，他死死盯着瑞秋被烛光映照的侧脸，似乎觉得这是一个完美的表白时机。\n而此时，钱德勒不在房间里，他被困在了银行的 ATM 机隔间里（据说和一个维密模特在一起）。","speaker":"环境叙述","avatar":"assets/rachel.svg","choices":[{"text":"加入菲比，在黑暗中唱诡异的民谣","next_node":"ep1_7_blackout.phoebe_song"},{"text":"暗中观察罗斯，看他怎么搞砸这次表白","next_node":"ep1_7_blackout.ross_fail"}]},"phoebe_song":{"text":"菲比拨动吉他弦，用幽怨的嗓音唱道：'纽约停电了，牛奶变酸了，而我还在等着那个属于我的发光体~'\n乔伊认真地点头：'这首歌真的很有深度。'\n你和他们一起在黑暗中度过了一个奇妙的夜晚。","speaker":"菲比","avatar":"assets/phoebe.svg","effects":{"relationships":{"phoebe":10,"joey":5}},"choices":[{"text":"突然，阳台传来一声惨叫！","next_node":"ep1_7_blackout.cat_attack"}]},"ross_fail":{"text":"你看到罗斯深吸一口气，挪到了瑞秋身边。\n'瑞秋，其实我一直想告诉你……' 罗斯的声音因为紧张而发抖，'我……我……'\n就在罗斯即将把那个字说出口的瞬间，一只不知从哪来的巨大的黑猫突然跳到了他的肩膀上，狠狠地抓住了他的毛衣！","speaker":"环境叙述","avatar":"assets/ross.svg","effects":{"relationships":{"ross":5,"rachel":5},"drama":15},"choices":[{"text":"看着罗斯被猫疯狂折磨","next_node":"ep1_7_blackout.cat_attack"}]},"cat_attack":{"text":"大家七手八脚地把那只凶悍的黑猫从罗斯身上拽下来。罗斯的表白被彻底打断，他绝望地瘫在地上，像一个破布娃娃。\n就在这时，灯光闪烁了几下，突然大亮！整个纽约恢复了供电！\n钱德勒刚好推门进来，满脸生无可恋：'别问。如果你们问我在 ATM 机里发生了什么，我会把你们灭口。'","speaker":"环境叙述","background":"assets/bg_monica_room.svg","avatar":"assets/chandler.svg","choices":[{"text":"纽约的夜晚再次亮起……","next_node":"ep1_7_blackout.epilogue"}]},"epilogue":{"text":"你看着这群重新在灯光下吵闹的朋友们，笑了笑。\n虽然停电带来了混乱、被猫抓伤的背、以及夭折的表白，但在这个小小的公寓里，你从未感到过黑暗。\n\n【第1-7集 · 停电夜 · 完】","speaker":"环境叙述","avatar":"assets/player.png","effects":{"stats":{"stress":-50}},"choices":[]}},
     // === 第1-10集 · 除夕夜 ===
-    "ep1_10_newyear": {"start":{"text":"除夕夜，纽约的街头灯火通明。你和这群疯子挤在莫妮卡的公寓里，准备迎接新的一年。\n罗斯的猴子马修在客厅里上蹿下跳，乔伊在吃第三块披萨，菲比在弹吉他唱一首关于新年决心的歌。\n零点的钟声即将敲响。这一年，你经历了太多。\n\n【第1-10集 · 除夕夜 · 待扩展完整剧情】","speaker":"环境叙述","background":"assets/bg_monica_room.svg","avatar":"assets/player.png","effects":{"stats":{"stress":-30},"relationships":{"monica":5,"chandler":5,"joey":5,"phoebe":5,"ross":5,"rachel":5}},"choices":[]}}
+    "ep1_10_newyear": {"start":{"text":"除夕夜，纽约的街头灯火通明。你和这群疯子挤在莫妮卡的公寓里，准备迎接新的一年。\n罗斯的猴子马修在客厅里上蹿下跳，乔伊在吃第三块披萨，菲比在弹吉他唱一首关于新年决心的歌。\n零点的钟声即将敲响。这一年，你经历了太多。\n\n【第1-10集 · 除夕夜 · 待扩展完整剧情】","speaker":"环境叙述","background":"assets/bg_monica_room.svg","avatar":"assets/player.png","effects":{"stats":{"stress":-30},"relationships":{"monica":5,"chandler":5,"joey":5,"phoebe":5,"ross":5,"rachel":5}},"choices":[]}},
+    // === 支线事件 ===
+    "side_joey_pizza": {
+        "start": {
+            "text": "乔伊神秘兮兮地把你拉到角落：'兄弟，我发现了纽约最好吃的披萨店。不是那种游客去的垃圾店，是真正的、正宗的、意大利老奶奶用手揉出来的披萨。'\n他的眼睛里闪烁着一种近乎宗教般的虔诚。",
+            "speaker": "乔伊",
+            "avatar": "assets/joey.svg",
+            "emotion": "happy",
+            "effects": { "relationships": { "joey": 3 } },
+            "choices": [
+                { "text": "'走！带我去！'", "next_node": "side_joey_pizza.go_together" },
+                { "text": "'乔伊，你说的不会又是那家免费续杯的自助餐厅吧？'", "next_node": "side_joey_pizza.tease" }
+            ]
+        },
+        "go_together": {
+            "text": "你们走了二十个街区，来到一家连招牌都没有的小店。乔伊用意大利语跟老板叽里咕噜说了一通（你怀疑有80%是瞎编的）。\n端上来的披萨薄底酥脆，芝士拉丝拉到天花板。乔伊咬了一口，眼眶居然红了：'这……这就是我外婆的味道。'\n'你外婆不是波兰人吗？'\n'闭嘴，吃你的披萨。'",
+            "speaker": "环境叙述",
+            "avatar": "assets/joey.svg",
+            "emotion": "happy",
+            "effects": { "relationships": { "joey": 8 }, "stats": { "stress": -15, "humor": 3 }, "cash": -8 },
+            "choices": [
+                { "text": "跟乔伊一起把整个披萨消灭干净", "next_node": "side_joey_pizza.ending_good" }
+            ]
+        },
+        "tease": {
+            "text": "乔伊一脸受伤：'你怎么能这么说！那家自助餐厅……好吧上次确实食物中毒了。但这次不一样！我用我的演员名誉担保！'\n他停顿了一下：'好吧，用钱德勒的名誉担保。'\n你们还是去了。披萨确实不错——虽然乔伊吃了三份才勉强停下。",
+            "speaker": "环境叙述",
+            "avatar": "assets/joey.svg",
+            "effects": { "relationships": { "joey": 5 }, "stats": { "humor": 5, "stress": -10 }, "cash": -5 },
+            "choices": [
+                { "text": "看着乔伊心满意足地打嗝", "next_node": "side_joey_pizza.ending_good" }
+            ]
+        },
+        "ending_good": {
+            "text": "回公寓的路上，乔伊搭着你的肩膀：'你知道吗，能一起吃披萨的人才是真正的朋友。'\n他认真地看着你：'以后你就是我的披萨兄弟了。这可不是随便给的称号。'\n你觉得，这可能是你来纽约之后收到的最真诚的友谊认证。",
+            "speaker": "乔伊",
+            "avatar": "assets/joey.svg",
+            "emotion": "happy",
+            "effects": { "relationships": { "joey": 5 }, "stats": { "stress": -10 } },
+            "choices": []
+        }
+    },
+    "side_monica_cooking": {
+        "start": {
+            "text": "莫妮卡拦住了正要出门的你：'等等！你上次帮我收拾厨房的时候，我注意到你切洋葱的手法……简直惨不忍睹。'\n她双手叉腰，一副不容拒绝的样子：'从今天开始，我要教你做菜。这对你对我都有好处。'\n'对我有什么好处？'\n'你以后切洋葱不会哭得像个婴儿。'",
+            "speaker": "莫妮卡",
+            "avatar": "assets/monica.svg",
+            "emotion": "happy",
+            "effects": { "relationships": { "monica": 3 } },
+            "choices": [
+                { "text": "欣然接受：'好的，莫妮卡大厨！'", "next_node": "side_monica_cooking.accept" },
+                { "text": "试图逃跑：'呃，我突然想起我有……'", "next_node": "side_monica_cooking.escape_fail" }
+            ]
+        },
+        "accept": {
+            "text": "莫妮卡满意地点头，然后掏出了一个巨大的文件夹——里面是她精心整理的《烹饪入门教程：从零到米其林》。\n'这是我花了三个通宵做的。每个步骤都有配图和精确到毫克的配料表。'\n你翻了翻，发现第37页居然有「如何正确握刀：力学分析图」。\n接下来的三个小时，你在莫妮卡的严格指导下（'不不不！顺时针搅拌！我说的是顺时针！'），做出了一份……勉强能吃的意大利面。",
+            "speaker": "环境叙述",
+            "avatar": "assets/monica.svg",
+            "emotion": "happy",
+            "background": "assets/bg_monica_room.svg",
+            "effects": { "relationships": { "monica": 10 }, "stats": { "domestic": 10, "stress": 5 } },
+            "choices": [
+                { "text": "端着你的作品向大家炫耀", "next_node": "side_monica_cooking.ending_showoff" }
+            ]
+        },
+        "escape_fail": {
+            "text": "你刚转身，莫妮卡就像拎小鸡一样把你拽了回来。'别想跑！我已经把你的名字写在了我的教学计划表上！'\n她掏出一张Excel表格——上面密密麻麻排了十二周的课程。你看到了「第七周：法式甜点的精确温控」和「第十一周：分子料理入门」。\n'莫妮卡，我只是想学煮个方便面……'\n'基础不牢，地动山摇！'",
+            "speaker": "莫妮卡",
+            "avatar": "assets/monica.svg",
+            "emotion": "angry",
+            "effects": { "relationships": { "monica": 5 }, "stats": { "domestic": 5, "stress": 8 } },
+            "choices": [
+                { "text": "认命地系上围裙", "next_node": "side_monica_cooking.ending_showoff" }
+            ]
+        },
+        "ending_showoff": {
+            "text": "你端着一盘卖相一般但味道还行的意大利面走出厨房。乔伊尝了一口：'嗯……还不错！虽然比莫妮卡的差远了，但比我烤的袜子强多了。'\n莫妮卡骄傲地拍拍你的肩膀：'看吧，我就说你有潜力。下周二是甜点课，别迟到。'\n你感觉自己刚报名了一个无法退出的烹饪训练营。但说实话……还挺开心的。",
+            "speaker": "环境叙述",
+            "avatar": "assets/monica.svg",
+            "emotion": "happy",
+            "effects": { "relationships": { "monica": 5 }, "stats": { "domestic": 5, "stress": -10 } },
+            "choices": []
+        }
+    },
+    "side_chandler_joke": {
+        "start": {
+            "text": "钱德勒端着咖啡坐到你对面，一脸严肃：'我需要你的帮助。'\n你紧张起来：'怎么了？'\n'下周办公室有个搞笑比赛，奖品是一天带薪假。我需要一个搭档来测试我的笑话。你是我认识的人里唯一会笑我笑话的人——不是嘲笑的那种。'\n他停顿了一下：'虽然乔伊也会笑，但他连天气预报都能笑。'",
+            "speaker": "钱德勒",
+            "avatar": "assets/chandler.svg",
+            "effects": { "relationships": { "chandler": 3 } },
+            "choices": [
+                { "text": "'行，让我听听你的杀手锏。'", "next_node": "side_chandler_joke.hear_jokes" },
+                { "text": "'我也可以参赛！我们来比一场！'", "next_node": "side_chandler_joke.competition" }
+            ]
+        },
+        "hear_jokes": {
+            "text": "钱德勒清了清嗓子，开始了他的表演：\n'我的老板让我做一份关于"团队精神"的报告。所以我把报告交给了别人做。'\n你笑了。\n'为什么电脑去看了医生？因为它得了病毒。'\n你礼貌地笑了。\n'我昨天去了一家"自助"餐厅，结果他们让我自己洗碗。'\n你笑出了声。钱德勒满意地点头：'不错，你的笑点和我一样低。我们是天生的搭档。'",
+            "speaker": "钱德勒",
+            "avatar": "assets/chandler.svg",
+            "emotion": "happy",
+            "effects": { "relationships": { "chandler": 8 }, "stats": { "humor": 5, "stress": -15 } },
+            "choices": [
+                { "text": "帮他完善笑话的节奏", "next_node": "side_chandler_joke.ending_help" }
+            ]
+        },
+        "competition": {
+            "text": "钱德勒挑了挑眉：'哦？你想挑战笑话之王？好，来吧。'\n你们开始了即兴对决：\n你：'为什么莫妮卡的冰箱永远是满的？因为她连空气都要分类存放。'\n钱德勒：'为什么罗斯的婚姻这么短？因为他连结婚证都要写三篇论文来论证。'\n你：'为什么乔伊总是迟到？因为他的手表只显示披萨送达时间。'\n钱德勒大笑：'好吧，你赢了。但这是因为你的素材库太好了——住在他们隔壁简直是作弊。'",
+            "speaker": "环境叙述",
+            "avatar": "assets/chandler.svg",
+            "emotion": "happy",
+            "effects": { "relationships": { "chandler": 10 }, "stats": { "humor": 8, "stress": -15, "charm": 3 } },
+            "choices": [
+                { "text": "约定下次再战", "next_node": "side_chandler_joke.ending_rival" }
+            ]
+        },
+        "ending_help": {
+            "text": "你们花了整个下午完善笑话的节奏和时机。钱德勒最后站起来，郑重其事地伸出手：'谢谢你。有了你，我觉得这次比赛我至少能进前三。'\n他想了想：'如果赢了，我请你喝咖啡。如果输了……也请你喝咖啡，因为你需要安慰我。'\n你笑了。这大概就是钱德勒式的感谢方式。",
+            "speaker": "钱德勒",
+            "avatar": "assets/chandler.svg",
+            "emotion": "happy",
+            "effects": { "relationships": { "chandler": 5 }, "stats": { "humor": 3, "stress": -10 } },
+            "choices": []
+        },
+        "ending_rival": {
+            "text": "钱德勒拍了拍你的肩膀：'你知道吗，能跟我过招的人不多。乔伊只会说"我不懂但很好笑"，罗斯会分析笑话的逻辑漏洞，而莫妮卡会说"这个笑点不够积极向上"。'\n他认真地看着你：'你是真正的对手，也是真正的搭档。以后办公室的搞笑比赛，我们组队。'\n你感觉自己刚通过了钱德勒·宾的友谊终极考核。",
+            "speaker": "钱德勒",
+            "avatar": "assets/chandler.svg",
+            "emotion": "happy",
+            "effects": { "relationships": { "chandler": 5 }, "stats": { "humor": 3, "charm": 3, "stress": -10 } },
+            "choices": []
+        }
+    }
 };
 
 //
@@ -1470,6 +2274,7 @@ const DAILY_MAP = [
         location: "☕ 中央公园咖啡馆",
         bg: "assets/bg_central.svg",
         cssClass: "loc-cafe",
+        color: "#D4A574",
         mapX: "25%", mapY: "75%",
         actions: [
             {
@@ -1478,10 +2283,26 @@ const DAILY_MAP = [
                 ap: -1,
                 effects: { cash: 15, stats: { stress: 10 } },
                 text: "你在这里端了几个小时盘子。瑞秋把订单弄乱了，古恩瑟翻了个白眼，但你还是拿到了一点小费。",
+                textVariants: [
+                    "今天客人不多，你趁机偷喝了半杯没人认领的拿铁。古恩瑟假装没看见。",
+                    "一个客人抱怨咖啡太凉，你灵机一动说'这是纽约最新的冰萃风格'。他居然信了。",
+                    "瑞秋今天居然没搞砸任何订单。整个咖啡馆弥漫着一种不正常的平静。"
+                ],
                 dialogue: [
                     { speaker: "瑞秋", text: "等等，3号桌点的是卡布奇诺还是拿铁来着？", avatar: "assets/rachel.svg" },
                     { speaker: "古恩瑟", text: "……是美式。你刚才当着他的面把糖倒进了咖啡壶里。" },
                     { speaker: "环境叙述", text: "你默默叹了口气。这就是在中央公园咖啡馆打工的日常。" }
+                ],
+                dialogueVariants: [
+                    [
+                        { speaker: "客人", text: "你好，我要一杯……呃……就是那种上面有白色泡沫的。", avatar: "assets/player.png" },
+                        { speaker: "环境叙述", text: "你花了五分钟才搞明白他要的是卡布奇诺。服务业的日常。" }
+                    ],
+                    [
+                        { speaker: "瑞秋", text: "我刚打碎了第三个杯子。你觉得古恩瑟会发现吗？", avatar: "assets/rachel.svg" },
+                        { speaker: "古恩瑟", text: "我已经发现了。杯子的费用从你工资里扣。", avatar: "assets/player.png" },
+                        { speaker: "环境叙述", text: "瑞秋的表情像是世界末日。你默默递给她一个扫把。" }
+                    ]
                 ]
             },
             {
@@ -1489,7 +2310,12 @@ const DAILY_MAP = [
                 name: "抢占橙色沙发",
                 ap: -1,
                 effects: { cash: -4, stats: { stress: -15 } },
-                text: "一杯拿铁，一个靠窗的座位。听着菲比弹吉他，你感觉纽约的节奏慢了下来。"
+                text: "一杯拿铁，一个靠窗的座位。听着菲比弹吉他，你感觉纽约的节奏慢了下来。",
+                textVariants: [
+                    "你蜷缩在那张著名的橙色沙发上，看着窗外的行人匆匆走过。每个人都有目的地，而你选择哪里也不去。",
+                    "今天沙发的争夺战格外激烈——你和一个不认识的家伙同时坐下，最后你们决定共享。纽约人的默契。",
+                    "你点了杯美式，翻开一本从莫妮卡那里借来的书。虽然看了三页就睡着了，但这是高质量的午睡。"
+                ]
             },
             {
                 id: "listen_phoebe",
@@ -1497,6 +2323,11 @@ const DAILY_MAP = [
                 ap: -1,
                 effects: { stats: { humor: 5, stress: -10 }, relationships: { phoebe: 2 } },
                 text: "菲比抱着吉他，深情地唱起了她的代表作。虽然歌词令人费解，但你发现自己竟然跟着打起了拍子。",
+                textVariants: [
+                    "今天菲比唱了一首新歌：《冻僵的猫》。据说是《臭臭猫》的冬季特别版。旁边桌的客人默默戴上了耳机。",
+                    "菲比边弹吉他边跟你讲她新歌的灵感：'昨晚我梦见一只猫在弹钢琴，它弹得比我好。所以我写了这首歌来打败它。'",
+                    "你闭上眼睛听着菲比的歌声。虽然跑调了三次，但有一种奇怪的治愈感。这就是菲比的魔力。"
+                ],
                 dialogue: [
                     { speaker: "菲比", text: "♪ Smelly cat, smelly cat, what are they feeding you~ ♪", avatar: "assets/phoebe.svg", emotion: "happy" },
                     { speaker: "环境叙述", text: "旁边桌的客人露出了困惑的表情，但菲比完全不在意。这就是她的魅力所在。" }
@@ -1516,6 +2347,7 @@ const DAILY_MAP = [
         location: "🚪 4号公寓（莫妮卡家）",
         bg: "assets/bg_monica_room.svg",
         cssClass: "loc-monica",
+        color: "#E88DB5",
         mapX: "28%", mapY: "40%",
         actions: [
             {
@@ -1566,6 +2398,7 @@ const DAILY_MAP = [
         location: "🛋️ 3号公寓（乔伊家）",
         bg: "assets/bg_hallway.svg",
         cssClass: "loc-joey",
+        color: "#F5C96B",
         mapX: "72%", mapY: "40%",
         actions: [
             {
@@ -1574,10 +2407,22 @@ const DAILY_MAP = [
                 ap: -1,
                 effects: { stats: { humor: 5, stress: -10 } },
                 text: "你和乔伊在桌上足球桌上大战了三百回合。",
+                textVariants: [
+                    "今天的桌上足球比赛异常激烈。乔伊甚至给他的球员起了名字——'旋风左脚'和'死亡右翼'。",
+                    "你使出了一记完美的旋转射门。乔伊目瞪口呆：'你是不是背着我偷偷练了？！'",
+                    "钱德勒在旁边解说：'哦！精彩的犯规！等等，桌上足球有犯规吗？'你和乔伊同时无视了他。"
+                ],
                 dialogue: [
                     { speaker: "乔伊", text: "看我的旋转射门！没人能挡住我的……呃……那个小塑料人！", avatar: "assets/joey.svg", emotion: "happy" },
                     { speaker: "钱德勒", text: "你刚才差点把桌子掀了。这不叫射门，这叫暴力拆迁。", avatar: "assets/chandler.svg" },
                     { speaker: "环境叙述", text: "最终比分 10:8，你险胜。乔伊不服气地要求再来一局。" }
+                ],
+                dialogueVariants: [
+                    [
+                        { speaker: "乔伊", text: "等等，我刚才进了几个？我数到第六个就忘了。", avatar: "assets/joey.svg" },
+                        { speaker: "钱德勒", text: "两个。你进了两个。其他八个都是他进的。", avatar: "assets/chandler.svg" },
+                        { speaker: "乔伊", text: "……我们重新开始。这次我认真数。", avatar: "assets/joey.svg", emotion: "happy" }
+                    ]
                 ]
             },
             {
@@ -1585,7 +2430,12 @@ const DAILY_MAP = [
                 name: "瘫沙发看《护滩使者》",
                 ap: -1,
                 effects: { stats: { stress: -15 } },
-                text: "你和乔伊、钱德勒一起瘫在真皮沙发上，看着电视里 Baywatch 的慢动作奔跑。没人说话，但这种沉默很舒服。"
+                text: "你和乔伊、钱德勒一起瘫在真皮沙发上，看着电视里 Baywatch 的慢动作奔跑。没人说话，但这种沉默很舒服。",
+                textVariants: [
+                    "乔伊指着电视里的某个角色：'我上个月试镜的就是这个角色！他们说我'太有深度了'。'钱德勒：'他们说的可能是你的肚腩。'",
+                    "你们三个看着看着就睡着了。醒来时电视已经在播凌晨的购物广告，乔伊正在梦里跟电视购物主持人讨价还价。",
+                    "今天播的是经典重播。乔伊坚持说他在背景里看到了自己，但那明明是个金发女郎。"
+                ]
             },
             {
                 id: "order_pizza",
@@ -1594,6 +2444,11 @@ const DAILY_MAP = [
                 condition: { cash_min: 10 },
                 effects: { cash: -10, relationships: { joey: 8, chandler: 5 }, stats: { stress: -10 } },
                 text: "你豪气地掏出 $10 请客。乔伊感动得差点亲你。",
+                textVariants: [
+                    "你点了双份芝士披萨。乔伊看到外卖小哥的瞬间，眼睛亮得像看到了圣诞老人。",
+                    "今天披萨送得特别快。乔伊：'这就是爱的速度。'钱德勒：'这是因为他们终于把你列入了VIP客户名单。'",
+                    "你刚掏出钱包，乔伊已经把盘子摆好了。他的准备速度比你付款还快。"
+                ],
                 dialogue: [
                     { speaker: "乔伊", text: "兄弟！你就是我的英雄！来，最大那块归你！", avatar: "assets/joey.svg", emotion: "happy" },
                     { speaker: "钱德勒", text: "乔伊上次说'最大那块归你'的时候，我拿到的是最小的。", avatar: "assets/chandler.svg" },
@@ -1614,6 +2469,7 @@ const DAILY_MAP = [
         location: "🦖 自然历史博物馆",
         bg: "assets/bg_central.svg",
         cssClass: "loc-museum",
+        color: "#7CB8E4",
         mapX: "50%", mapY: "20%",
         actions: [
             {
@@ -1622,6 +2478,11 @@ const DAILY_MAP = [
                 ap: -1,
                 effects: { stats: { charm: 5, stress: 15 }, relationships: { ross: 3 } },
                 text: "罗斯拉着你在化石展厅里讲了整整一个小时。",
+                textVariants: [
+                    "罗斯今天讲的是恐龙的交配习性。你表示'这个话题是不是有点太详细了'，但罗斯已经完全沉浸在学术世界里。",
+                    "你站在一块腕足动物化石前，罗斯滔滔不绝地讲了四十分钟。你只听懂了最后一句：'所以这就是为什么我的前妻们都不理解我。'",
+                    "罗斯兴奋地指着一块化石：'看！这是我亲自参与修复的！'你看了看旁边的介绍牌，上面写的是实习生的名字。你选择不说破。"
+                ],
                 dialogue: [
                     { speaker: "罗斯", text: "你看这块化石！这是霸王龙的第三颗臼齿！你知道它意味着什么吗？", avatar: "assets/ross.svg", emotion: "happy" },
                     { speaker: "环境叙述", text: "你不知道，但你努力摆出了'我很感兴趣'的表情。罗斯越讲越兴奋，你越听越困。" },
@@ -1654,6 +2515,7 @@ const DAILY_MAP = [
         location: "🛍️ 纽约街头",
         bg: "assets/bg_hallway.svg",
         cssClass: "loc-street",
+        color: "#A89F94",
         mapX: "80%", mapY: "75%",
         actions: [
             {
@@ -1661,7 +2523,13 @@ const DAILY_MAP = [
                 name: "街头漫步",
                 ap: -1,
                 effects: {},
-                text: "你在纽约的街头闲逛，看看会发生什么。"
+                text: "你在纽约的街头闲逛，看看会发生什么。",
+                textVariants: [
+                    "你在街角看到一个街头艺人用垃圾桶演奏贝多芬。你给了他一块钱，他回了你一个飞吻。",
+                    "一个西装革履的男人边走边打电话，结果撞上了路灯柱。纽约的日常，你见怪不怪了。",
+                    "你路过一家宠物店，橱窗里的小狗对你摇了摇尾巴。你差点冲动消费，但想起了莫妮卡说的'预算'。",
+                    "今天纽约的天气好得不像话。你怀疑这是老天爷在为明天的暴雨做补偿。"
+                ]
             },
             {
                 id: "flea_market",
@@ -1685,6 +2553,7 @@ const DAILY_MAP = [
         location: "🏠 第七人公寓",
         bg: "assets/bg_hallway.svg",
         cssClass: "loc-home",
+        color: "#B8A9E8",
         mapX: "50%", mapY: "58%",
         actions: [
             {
@@ -1692,14 +2561,24 @@ const DAILY_MAP = [
                 name: "蒙头大睡",
                 ap: -1,
                 effects: { stats: { stress: -25 } },
-                text: "你拉上窗帘，把自己扔进被窝。梦里没有账单，没有压力，只有纽约的霓虹灯在窗外闪烁。"
+                text: "你拉上窗帘，把自己扔进被窝。梦里没有账单，没有压力，只有纽约的霓虹灯在窗外闪烁。",
+                textVariants: [
+                    "你一觉睡到自然醒。窗外传来莫妮卡和罗斯的争吵声——完美的纽约闹钟。",
+                    "你做了个梦，梦见自己变成了中央公园咖啡馆的橙色沙发。所有人都想坐在你身上。这梦真奇怪。",
+                    "半夜被隔壁乔伊家的桌上足球声吵醒，你翻了个身继续睡。在纽约，你学会了在任何噪音中入睡。"
+                ]
             },
             {
                 id: "organize",
                 name: "整理房间",
                 ap: -1,
                 effects: { stats: { domestic: 3, stress: -10 } },
-                text: "你把纸箱里的东西一一归位。虽然房间还是很小，但至少看起来像个家了。"
+                text: "你把纸箱里的东西一一归位。虽然房间还是很小，但至少看起来像个家了。",
+                textVariants: [
+                    "你在床底下找到了一只失踪已久的袜子。它已经和灰尘融为一体，成为了新的生态系统。",
+                    "你把书架整理了一遍，发现三本从未读过的书和一张写着'减肥计划'的纸条。你选择性地忽略了后者。",
+                    "今天你挑战了厨房——虽然只是把过期的麦片扔掉，但这就是进步。"
+                ]
             }
         ]
     }
@@ -1747,8 +2626,23 @@ const EVENT_POOL = [
         trigger: { time_window: { startDay: 15, endDay: 20 } },
         force_trigger: { day: 20, timePhase: 2 },
         start_node: "ep1_4_stephanopoulos.start",
-        isMandatory: true,
-        isFinale: true
+        isMandatory: true
+    },
+    {
+        id: "ep5_laundry",
+        type: "main",
+        trigger: { time_window: { startDay: 21, endDay: 25 } },
+        force_trigger: { day: 25, timePhase: 1 },
+        start_node: "ep1_5_laundry.start",
+        isMandatory: true
+    },
+    {
+        id: "ep6_butt",
+        type: "main",
+        trigger: { time_window: { startDay: 26, endDay: 30 } },
+        force_trigger: { day: 30, timePhase: 1 },
+        start_node: "ep1_6_butt.start",
+        isMandatory: true
     },
 
     // === 支线事件：纯条件触发 ===
@@ -1787,8 +2681,8 @@ const EVENT_POOL = [
     {
         id: "ep7_blackout",
         type: "main",
-        trigger: { time_window: { startDay: 25, endDay: 30 } },
-        force_trigger: { day: 30, timePhase: 2 },
+        trigger: { time_window: { startDay: 31, endDay: 35 } },
+        force_trigger: { day: 35, timePhase: 2 },
         start_node: "ep1_7_blackout.start",
         isMandatory: true
     },
