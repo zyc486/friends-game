@@ -70,6 +70,8 @@
             <span class="stat-chip cash-chip"><span class="chip-icon">💰</span><span id="cash-value">200</span></span>
             <span class="stat-chip drama-chip"><span class="chip-icon">🔥</span><span id="drama-value">0</span></span>
             <span class="stat-chip stress-chip"><span class="chip-icon">😤</span><span id="stress-value">0</span></span>
+            <span class="stat-chip energy-chip"><span class="chip-icon">⚡</span><span id="energy-value">100</span></span>
+            <span class="stat-chip social-chip"><span class="chip-icon">📱</span><span id="social-value">50</span></span>
             <span class="stat-chip stats-chip" id="stats-chip" onclick="toggleStatsPanel()"><span class="chip-icon">📊</span>属性</span>
             <div class="ep-progress-bar" title="本集进度"><div class="ep-progress-fill" id="episode-progress-fill"></div><span class="ep-progress-label" id="episode-progress-label">0%</span></div>
         </div>
@@ -98,10 +100,14 @@
                 <button class="tool-btn dd-trigger" onclick="toggleToolbarMenu('dd-more')">⋯ 更多</button>
                 <div class="dd-menu">
                     <button class="dd-item" onclick="showAchievements();closeToolbarMenus()">🏆 成就墙</button>
+                    <button class="dd-item" onclick="showAlbum();closeToolbarMenus()">📷 回忆相册</button>
+                    <button class="dd-item" onclick="showJournal();closeToolbarMenus()">📔 冒险日志</button>
+                    <button class="dd-item" onclick="showUpgrades();closeToolbarMenus()">🏠 公寓升级</button>
                     <button class="dd-item" onclick="showRecap();closeToolbarMenus()">📖 剧情回顾</button>
                     <button class="dd-item" onclick="showEpisodeDir();closeToolbarMenus()">📚 剧集目录</button>
                     <button class="dd-item" onclick="showProfile();closeToolbarMenus()">👤 角色档案</button>
                     <button class="dd-item" onclick="showDialogueLog();closeToolbarMenus()">📜 对话记录</button>
+                    <button class="dd-item" onclick="showNotifHistory();closeToolbarMenus()">🔔 通知历史</button>
                     <button class="dd-item" onclick="showRelationshipTimeline();closeToolbarMenus()">💖 关系时间线</button>
                     <div class="dd-divider"></div>
                     <button class="dd-item" onclick="showSettings();closeToolbarMenus()">⚙️ 设置</button>
@@ -119,6 +125,9 @@
         <div class="stats-panel-row"><span class="stats-panel-label">😄 幽默感</span><span class="stats-panel-val" id="stats-humor-val">0</span><div class="stats-panel-bar"><div class="stats-panel-fill stats-humor" id="stats-humor-bar"></div></div></div>
         <div class="stats-panel-row"><span class="stats-panel-label">🧹 家政力</span><span class="stats-panel-val" id="stats-domestic-val">0</span><div class="stats-panel-bar"><div class="stats-panel-fill stats-domestic" id="stats-domestic-bar"></div></div></div>
         <div class="stats-panel-row"><span class="stats-panel-label">✨ 魅力值</span><span class="stats-panel-val" id="stats-charm-val">0</span><div class="stats-panel-bar"><div class="stats-panel-fill stats-charm" id="stats-charm-bar"></div></div></div>
+        <div class="stats-panel-row"><span class="stats-panel-label">🍳 厨艺</span><span class="stats-panel-val" id="stats-cooking-val">0</span><div class="stats-panel-bar"><div class="stats-panel-fill stats-cooking" id="stats-cooking-bar"></div></div></div>
+        <div class="stats-panel-row"><span class="stats-panel-label">💪 体能</span><span class="stats-panel-val" id="stats-fitness-val">0</span><div class="stats-panel-bar"><div class="stats-panel-fill stats-fitness" id="stats-fitness-bar"></div></div></div>
+        <div class="stats-panel-row"><span class="stats-panel-label">🍀 运气</span><span class="stats-panel-val" id="stats-luck-val">0</span><div class="stats-panel-bar"><div class="stats-panel-fill stats-luck" id="stats-luck-bar"></div></div></div>
     </div>
 
     <!-- 主舞台 -->

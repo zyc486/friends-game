@@ -189,7 +189,8 @@ const EMBEDDED_STORY_DATA = {
                     "chandler": 10,
                     "ross": -2
                 },
-                "drama": 8
+                "drama": 8,
+                "flags": { "ross_fossil_mocked": true }
             },
             "choices": [
                 {
@@ -414,12 +415,18 @@ const EMBEDDED_STORY_DATA = {
                     "monica": 10,
                     "joey": 8,
                     "chandler": 8
-                }
+                },
+                "flags": { "helped_rachel_move": true }
             },
             "choices": [
                 {
                     "text": "见证历史时刻",
                     "next_node": "ep1_1_pilot.welcome_to_real_world"
+                },
+                {
+                    "text": "🔄 [二周目] 用你对瑞秋的了解安抚她：'放心，你比你想象的坚强得多。'",
+                    "next_node": "ep1_1_pilot.welcome_to_real_world",
+                    "condition": { "new_game_plus": true }
                 }
             ]
         },
@@ -433,7 +440,8 @@ const EMBEDDED_STORY_DATA = {
                 "relationships": {
                     "chandler": 10,
                     "rachel": 5
-                }
+                },
+                "flags": { "mocked_rachel_cards": true }
             },
             "choices": [
                 {
@@ -551,6 +559,11 @@ const EMBEDDED_STORY_DATA = {
                 {
                     "text": "默默递过去一杯水，给这个倒霉蛋一点喘息的时间。",
                     "next_node": "ep1_2_sonogram.ross_panic_c"
+                },
+                {
+                    "text": "🔄 [二周目] 提前剧透：'罗斯，放心，一切都会好起来的。你会成为一个好父亲。'",
+                    "next_node": "ep1_2_sonogram.geller_parents",
+                    "condition": { "new_game_plus": true }
                 }
             ]
         },
@@ -597,7 +610,8 @@ const EMBEDDED_STORY_DATA = {
                 "relationships": {
                     "ross": 15,
                     "phoebe": 5
-                }
+                },
+                "flags": { "comforted_ross_carol": true }
             },
             "choices": [
                 {
@@ -1473,6 +1487,11 @@ const EMBEDDED_STORY_DATA = {
                 {
                     "text": "换件体面的衣服，加入乔伊和莫妮卡的约会",
                     "next_node": "ep1_5_laundry.date_arrive"
+                },
+                {
+                    "text": "🔄 [二周目] 利用前世记忆：'今晚你们三个的计划我都知道了，让我来安排。'",
+                    "next_node": "ep1_5_laundry.breakup_arrive",
+                    "condition": { "new_game_plus": true }
                 }
             ]
         },
@@ -1658,7 +1677,8 @@ const EMBEDDED_STORY_DATA = {
                     "chandler": 5,
                     "phoebe": -2
                 },
-                "drama": 15
+                "drama": 15,
+                "flags": { "helped_chandler_yemen": true }
             },
             "choices": [
                 {
@@ -2023,7 +2043,7 @@ const EMBEDDED_STORY_DATA = {
             ]
         },
         "chandler_breakup": {
-            "text": "几天后，钱德勒像个被掏空灵魂的丧尸一样飘进咖啡馆。\n「她又找了个叫安德鲁的家伙！」钱德勒绝望地抱住头，「这太拥挤了！我以为我在玩一场没有负担的单人游戏，结果我只是一块被反复切分的披萨！我居然……我居然想要她只属于我一个人！」\n他终于意识到，自己其实是个渴望传统恋爱的俗人。",
+            "text": "几天后，钱德勒像个被掏空灵魂的丧尸一样飘进咖啡馆。\n「她又找了个叫安德鲁的家伙！」钱德勒绝望地抱住头，「这太拥挤了！我以为我在玩一场没有负担的单人游戏，结果我只是一块被反复切分的披萨！我居然……我居然想要她只属于我一个人！」\n他终于意识到，自己其实是个渴望传统恋爱的俗人。\n菲比端着咖啡走过来：「钱德勒，你知道你为什么会受伤吗？因为你一直在假装不在乎。但其实你比谁都在乎。」\n钱德勒抬起红肿的眼睛看着她。",
             "speaker": "钱德勒",
             "avatar": "assets/chandler.svg",
             "emotion": "sad",
@@ -2036,6 +2056,30 @@ const EMBEDDED_STORY_DATA = {
             "choices": [
                 {
                     "text": "陪失恋的披萨回公寓",
+                    "next_node": "ep1_6_butt.epilogue"
+                },
+                {
+                    "text": "对菲比说：'你说得对，他需要学会真诚。'",
+                    "next_node": "ep1_6_butt.phoebe_support"
+                }
+            ]
+        },
+        "phoebe_support": {
+            "text": "菲比认真地看着你，眼睛里闪过一丝温柔：「你是这里唯一一个听懂我在说什么的人。」\n她轻轻哼起了一段没有名字的旋律，清澈的声音在咖啡馆里回荡。\n钱德勒愣住了，乔伊停止了嚼三明治，连罗斯都放下了手中的杂志。\n「这是什么歌？」你问。\n「还没写完呢，」菲比笑着说，「但今晚，也许我们可以一起把它写完。」\n\n🌙 解锁隐藏支线：午夜歌声",
+            "speaker": "菲比",
+            "avatar": "assets/phoebe.svg",
+            "emotion": "happy",
+            "effects": {
+                "relationships": {
+                    "phoebe": 10,
+                    "chandler": 5
+                },
+                "stats": { "stress": -5 },
+                "flags": { "stood_with_phoebe": true }
+            },
+            "choices": [
+                {
+                    "text": "见证这段意外的温柔时刻",
                     "next_node": "ep1_6_butt.epilogue"
                 }
             ]
@@ -2262,10 +2306,102 @@ const EMBEDDED_STORY_DATA = {
             "effects": { "relationships": { "chandler": 5 }, "stats": { "humor": 3, "charm": 3, "stress": -10 } },
             "choices": []
         }
+    },
+    // === 蝴蝶支线：午夜歌声 ===
+    "side_phoenix_song": {
+        "start": {
+            "text": "深夜，你路过 Central Perk，发现里面还亮着灯。菲比独自坐在那张橙色沙发上，怀里抱着吉他，轻轻哼着一段没有歌词的旋律。\n她看到你，笑了：'你来了。我一直在等一个会听我说话的人。'\n她拨动琴弦：'还记得那天你说的话吗？关于钱德勒需要学会真诚……那一刻我就知道，你懂音乐是什么。来，帮我把这首歌唱完。'",
+            "speaker": "菲比",
+            "avatar": "assets/phoebe.svg",
+            "emotion": "happy",
+            "effects": { "relationships": { "phoebe": 3 } },
+            "choices": [
+                { "text": "'好，我们一起写。'", "next_node": "side_phoenix_song.co_write" },
+                { "text": "'你弹，我听着就好。'", "next_node": "side_phoenix_song.listen" }
+            ]
+        },
+        "co_write": {
+            "text": "你们坐在打烊的咖啡馆里，借着窗外路灯的光，一句一句地拼凑歌词。\n菲比弹了一个和弦：'这一句写——我们在深夜相遇，像两颗迷路的星星。'\n你接道：'但我们没有迷路，因为我们找到了彼此。'\n菲比愣住了，然后笑得像个孩子：'天哪，你居然有写歌的天赋！'\n窗外开始下雨，雨声打在玻璃上，成了最好的伴奏。",
+            "speaker": "环境叙述",
+            "avatar": "assets/phoebe.svg",
+            "emotion": "happy",
+            "effects": { "relationships": { "phoebe": 10 }, "stats": { "charm": 5, "stress": -20 } },
+            "choices": [
+                { "text": "在雨声中，听菲比唱完整首歌", "next_node": "side_phoenix_song.ending_good" }
+            ]
+        },
+        "listen": {
+            "text": "菲比闭上眼睛，手指在琴弦上跳跃。没有歌词，只有旋律——时而低沉如叹息，时而明亮如笑声。\n你发现这首歌里有罗斯离婚的哀伤，有莫妮卡的倔强，有钱德勒的自嘲，有乔伊的天真，有瑞秋的勇气。\n还有你——一个闯入这群人生活的陌生人，却成了他们故事的一部分。\n菲比睁开眼：'这首歌，我叫它《第六人》。'\n'可是我是第七人。'\n'没关系，在音乐里，每个人都是第一人。'",
+            "speaker": "菲比",
+            "avatar": "assets/phoebe.svg",
+            "emotion": "happy",
+            "effects": { "relationships": { "phoebe": 8 }, "stats": { "stress": -15, "charm": 3 } },
+            "choices": [
+                { "text": "在余音中，静静微笑", "next_node": "side_phoenix_song.ending_good" }
+            ]
+        },
+        "ending_good": {
+            "text": "天快亮了。菲比把吉他放回琴盒，认真地看着你：'你知道吗，我给很多人唱过歌，但大多数人只听到跑调和奇怪的歌词。只有你会停下来，真正地听。'\n她站起来，在你额头上轻轻弹了一下：'这是音乐精灵的祝福。从今以后，你的耳朵会被保护，永远不会被无聊的噪音污染。'\n你觉得，这可能是你收到过的最菲比的礼物。\n\n🎵 解锁成就：午夜知音",
+            "speaker": "菲比",
+            "avatar": "assets/phoebe.svg",
+            "emotion": "happy",
+            "effects": { "relationships": { "phoebe": 5 }, "stats": { "stress": -10 }, "traits": ["午夜知音"] },
+            "choices": []
+        }
     }
 };
 
-//
+// ============================================================
+// 回忆相册数据 (P1-5)
+// ============================================================
+const ALBUM_DATA = {
+    characters: [
+        { id: "char_monica_10",   char: "monica",   threshold: 10,  title: "莫妮卡的规矩",     text: "她给你列了一张'来我家的12条规矩'，其中第7条是'进门必须闻一下空气清新剂'。你觉得她在测试你的服从性。" },
+        { id: "char_monica_25",   char: "monica",   threshold: 25,  title: "盖勒家的感恩节",   text: "莫妮卡邀请你参加感恩节晚餐。你帮她削了30个土豆。她的妈妈在电话里问'那个帮忙削土豆的人是谁'，莫妮卡骄傲地回答：'我的人。'" },
+        { id: "char_monica_50",   char: "monica",   threshold: 50,  title: "永远的家人",       text: "莫妮卡把4号公寓的一把钥匙交给你。不是备用钥匙——是正式的。'你随时可以来，'她说，'但请记得换鞋。'" },
+        { id: "char_chandler_10", char: "chandler", threshold: 10,  title: "钱德勒的工作",     text: "你问钱德勒是做什么的。他停顿了五秒：'统计和数据重组……算了，连我自己都不知道自己在干嘛。'" },
+        { id: "char_chandler_25", char: "chandler", threshold: 25,  title: "感恩节的火鸡",     text: "钱德勒告诉你他最害怕感恩节——因为有一年他爸妈在他吃火鸡的时候宣布离婚。'从那以后，火鸡对我来说就不仅仅是火鸡了。'" },
+        { id: "char_chandler_50", char: "chandler", threshold: 50,  title: "最佳损友",         text: "钱德勒看着你认真地说：'我这辈子说过最好笑的笑话，就是我自己的人生。但你让我觉得，这个笑话其实没那么糟。'" },
+        { id: "char_joey_10",     char: "joey",     threshold: 10,  title: "乔伊的冰箱",       text: "你打开了乔伊的冰箱。里面只有啤酒和一盒标注了'乔伊勿动'的三明治——当然，那是他自己写的。" },
+        { id: "char_joey_25",     char: "joey",     threshold: 25,  title: "试镜的秘密",       text: "乔伊告诉你他试镜的秘诀：'他们要悲伤的，你就想想最后一块披萨被别人吃了。要愤怒的，就想两次。'" },
+        { id: "char_joey_50",     char: "joey",     threshold: 50,  title: "兄弟的承诺",       text: "乔伊把你拉到沙发上：'从今天起，这个座位永远给你留着。不管你什么时候来，这里都是你的位置。'" },
+        { id: "char_phoebe_10",   char: "phoebe",   threshold: 10,  title: "菲比的前世",       text: "菲比认真地告诉你，她的灵媒祖母说她前世是一只猫。'所以我特别能理解猫的感受。这也是我唱《臭臭猫》的原因。'" },
+        { id: "char_phoebe_25",   char: "phoebe",   threshold: 25,  title: "街头智慧",         text: "菲比教你在纽约生存的三条规则：1. 不要跟穿西装的鸽子说话 2. 永远相信直觉 3. 如果有人请你吃东西，先闻一下。" },
+        { id: "char_phoebe_50",   char: "phoebe",   threshold: 50,  title: "灵魂伴侣",         text: "菲比为你写了一首歌：'你来到纽约~口袋里只有梦想~但你有六个朋友~所以你什么都不缺~'她弹完最后一个和弦：'这是宇宙安排的。'" },
+        { id: "char_ross_10",     char: "ross",     threshold: 10,  title: "古生物学之爱",     text: "罗斯给你展示了他办公室里的化石收藏。其中一块标着'1987年初恋纪念'——那是他高中时送给暗恋对象的，被退回来了。" },
+        { id: "char_ross_25",     char: "ross",     threshold: 25,  title: "离婚博物馆",       text: "罗斯苦笑：'我有三次离婚经历，每一段都是一部化石——压在地层里，偶尔被翻出来供人参观。'" },
+        { id: "char_ross_50",     char: "ross",     threshold: 50,  title: "命名的荣誉",       text: "罗斯在博物馆为你申请了一块化石的命名权。'第七人三叶虫，'他骄傲地念着，'它会永远在那里。就像我们的友谊。'" },
+        { id: "char_rachel_10",   char: "rachel",   threshold: 10,  title: "信用卡剪碎日",     text: "瑞秋描述她剪碎信用卡那天的感受：'就像把安全网剪掉了。但奇怪的是，我落地的时候发现——地其实没那么远。'" },
+        { id: "char_rachel_25",   char: "rachel",   threshold: 25,  title: "时尚的觉醒",       text: "瑞秋告诉你她第一次自己买鞋的经历：'我在鞋店站了两个小时，最后买了一双$30的平底鞋。那是我人生中最贵的$30——因为它代表自由。'" },
+        { id: "char_rachel_50",   char: "rachel",   threshold: 50,  title: "最好的朋友",       text: "瑞秋在橙色沙发上靠着你的肩膀：'你知道吗，我以前觉得朋友就是一起逛街的人。但你让我知道，真正的朋友是在你最狼狈的时候，依然选择坐在你身边的人。'" }
+    ],
+    cg: [
+        { id: "cg_prelude_shout",    node: "ep1_0_prelude.route_shout",      title: "走廊初遇",       text: "纸箱破裂，零食散落一地。钱德勒靠在门框上，乔伊盯着你的多力多滋。这就是你纽约生活的开始。" },
+        { id: "cg_prelude_clean",    node: "ep1_0_prelude.route_clean",      title: "强迫症认证",     text: "你蹲在地上按颜色分拣饼干渣。莫妮卡打开门的那一刻，她知道——她找到了同类。" },
+        { id: "cg_pilot_arrive",     node: "ep1_1_pilot.rachel_arrive",      title: "落跑新娘",       text: "穿着婚纱的瑞秋冲进咖啡馆，雨水顺着她的面纱滴落。六个人的命运在这一刻交汇。" },
+        { id: "cg_sonogram",         node: "ep1_2_sonogram.start",           title: "新生命的震动",   text: "B超室里的沉默。罗斯看着屏幕，钱德勒握紧了拳头。一个新生命正在到来。" },
+        { id: "cg_thumb",            node: "ep1_3_thumb.start",              title: "大拇指传奇",     text: "钱德勒被困在ATM隔间里，外面是一个持枪的女人。他低头看了看自己的大拇指——上面画着一张脸。" },
+        { id: "cg_stephanopoulos",   node: "ep1_4_stephanopoulos.start",     title: "冰球之夜",       text: "冰球场上的怒火。罗斯把球砸向了柱子，然后转身面对所有人。抓马指数：MAX。" },
+        { id: "cg_blackout",         node: "ep1_7_blackout.start",           title: "停电的纽约",     text: "整个城市陷入黑暗。但在4号公寓里，六支蜡烛照亮了六张脸。有些故事，只在黑暗中才能说出口。" },
+        { id: "cg_newyear",          node: "ep1_10_newyear.start",           title: "新年钟声",       text: "五、四、三、二、一——新年快乐。六个人拥抱在一起。这是你在纽约的第一个新年，但绝不是最后一个。" },
+        { id: "cg_true_ending",      node: "__true_ending__",               title: "挚友永恒",       text: "橙色沙发上挤了七个人。没有人抱怨太挤——因为真正的朋友之间，从来不需要多余的空间。你看着这六张笑脸，终于明白：纽约最贵的不是公寓，是这些愿意为你腾出位置的人。" }
+    ],
+    secrets: [
+        { id: "secret_monica_tea",      char: "monica",   title: "莫妮卡的秘密",     text: "你发现莫妮卡有一个秘密抽屉，里面装满了各种标签贴纸——按照颜色、形状和字母顺序排列。她说这是'应急储备'。" },
+        { id: "secret_chandler_cry",    char: "chandler", title: "钱德勒的眼泪",     text: "凌晨三点，你路过走廊听到钱德勒的公寓里传来轻微的抽泣声。第二天他见到你，笑着说'昨晚看了一部烂喜剧，笑哭了。'" },
+        { id: "secret_joey_audition",   char: "joey",     title: "乔伊的试镜日记",   text: "你在沙发缝里发现了一本小笔记本。乔伊在里面记录了每一次被拒绝的试镜——共247次。每一页最后都写着'但下一次会成功'。" },
+        { id: "secret_phoebe_guitar",   char: "phoebe",   title: "菲比的第一把吉他",  text: "菲比告诉你，她的第一把吉他是在垃圾桶里捡到的。'只有四根弦，但我用它写出了《臭臭猫》。少两根弦，多两倍灵魂。'" },
+        { id: "secret_ross_diary",      char: "ross",     title: "罗斯的恐龙日记",   text: "罗斯从8岁开始写'恐龙日记'——每天记录一种恐龙的习性。现在已经写到了第7422天。他不好意思地承认：'这是我坚持最久的事情。'" },
+        { id: "secret_rachel_letter",   char: "rachel",   title: "瑞秋未寄出的信",   text: "你帮瑞秋整理房间时发现了一封写给父亲的信。信里写着：'爸，我不是不想回来，但我终于找到了自己想成为的人。'" }
+    ]
+};
+
+// 用 Set 缓存所有 album 条目 ID（快速查找）
+const _ALBUM_IDS_SET = new Set(
+    [...ALBUM_DATA.characters, ...ALBUM_DATA.cg, ...ALBUM_DATA.secrets].map(e => e.id)
+);
+
+// ============================================================
 // ============================================================
 // 日常模式地图配置 (v5.0 融合模式)
 // ============================================================
@@ -2281,7 +2417,8 @@ const DAILY_MAP = [
                 id: "work_cafe",
                 name: "兼职端盘子",
                 ap: -1,
-                effects: { cash: 15, stats: { stress: 10 } },
+                condition: { stats_min: { fitness: 5 } },
+                effects: { cash: 15, stats: { stress: 10, fitness: 2 }, energy: -8, social: 3 },
                 text: "你在这里端了几个小时盘子。瑞秋把订单弄乱了，古恩瑟翻了个白眼，但你还是拿到了一点小费。",
                 textVariants: [
                     "今天客人不多，你趁机偷喝了半杯没人认领的拿铁。古恩瑟假装没看见。",
@@ -2309,7 +2446,8 @@ const DAILY_MAP = [
                 id: "chill_cafe",
                 name: "抢占橙色沙发",
                 ap: -1,
-                effects: { cash: -4, stats: { stress: -15 } },
+                condition: { stats_min: { charm: 5 } },
+                effects: { cash: -4, stats: { stress: -15 }, energy: 5 },
                 text: "一杯拿铁，一个靠窗的座位。听着菲比弹吉他，你感觉纽约的节奏慢了下来。",
                 textVariants: [
                     "你蜷缩在那张著名的橙色沙发上，看着窗外的行人匆匆走过。每个人都有目的地，而你选择哪里也不去。",
@@ -2321,7 +2459,8 @@ const DAILY_MAP = [
                 id: "listen_phoebe",
                 name: "听菲比唱《臭臭猫》",
                 ap: -1,
-                effects: { stats: { humor: 5, stress: -10 }, relationships: { phoebe: 2 } },
+                condition: { stats_min: { humor: 5 } },
+                effects: { stats: { humor: 5, stress: -10, luck: 1 }, relationships: { phoebe: 2 }, social: 3 },
                 text: "菲比抱着吉他，深情地唱起了她的代表作。虽然歌词令人费解，但你发现自己竟然跟着打起了拍子。",
                 textVariants: [
                     "今天菲比唱了一首新歌：《冻僵的猫》。据说是《臭臭猫》的冬季特别版。旁边桌的客人默默戴上了耳机。",
@@ -2338,8 +2477,48 @@ const DAILY_MAP = [
                 name: "上台客串脱口秀",
                 ap: -1,
                 condition: { stats_min: { humor: 30 } },
-                effects: { cash: 5, stats: { charm: 5, stress: -10 }, relationships: { chandler: 2 } },
+                effects: { cash: 5, stats: { charm: 5, stress: -10 }, relationships: { chandler: 2 }, energy: -5, social: 3 },
                 text: "你讲了几个钱德勒教你的地狱笑话，居然收到了几块钱的打赏！"
+            },
+            {
+                id: "rachel_free_coffee",
+                name: "瑞秋请你喝咖啡",
+                ap: -1,
+                condition: { flag_required: "helped_rachel_move", flag_forbidden: "mocked_rachel_cards", day_min: 10 },
+                effects: { cash: 5, relationships: { rachel: 3 }, social: 3 },
+                text: "瑞秋看到你走进来，笑着递给你一杯拿铁：'上次搬家你帮了大忙，这杯算我的！'",
+                dialogue: [
+                    { speaker: "瑞秋", text: "嘿！等等，这杯我请！你上次帮我剪卡的时候，我就决定以后要报答你。", avatar: "assets/rachel.svg", emotion: "happy" },
+                    { speaker: "环境叙述", text: "古恩瑟在吧台后面翻了个白眼，但瑞秋已经把咖啡塞到你手里了。免费的咖啡果然更好喝。" }
+                ]
+            },
+            {
+                id: "bartend_cafe",
+                name: "客串调酒师",
+                ap: -1,
+                condition: { stats_min: { cooking: 25 } },
+                effects: { cash: 25, stats: { stress: 15, charm: 3, cooking: 2 }, energy: -10, social: 3 },
+                text: "古恩瑟破例让你试试调酒。你凭手感调出一杯像样的长岛冰茶，小费比端盘子翻了一倍。",
+                dialogue: [
+                    { speaker: "古恩瑟", text: "……居然没调坏。行，今天吧台归你了。", avatar: "assets/player.png" },
+                    { speaker: "环境叙述", text: "你小心翼翼地摇着调酒壶，感觉自己像个真正的纽约调酒师。虽然主要是因为古恩瑟在旁边盯着你。" }
+                ]
+            },
+            {
+                id: "manage_cafe",
+                name: "管理咖啡馆（高级打工）",
+                ap: -1,
+                condition: { career_min: { cafe: 3 } },
+                effects: { cash: 40, stats: { stress: 20, charm: 5, cooking: 3 }, energy: -10, social: 5 },
+                text: "你接管了咖啡馆的日常运营，安排排班、处理客诉、优化菜单。古恩瑟终于可以安心擦杯子了。"
+            },
+            {
+                id: "cafe_couple_banter",
+                name: "围观情侣拌嘴",
+                ap: -1,
+                condition: { npcRelation_min: { monica_chandler: 40 } },
+                effects: { stats: { humor: 5, stress: -10 }, relationships: { monica: 2, chandler: 2 }, social: 3 },
+                text: "莫妮卡和钱德勒又在咖啡馆拌嘴了。钱德勒说莫妮卡的清洁清单比他的报税单还长，莫妮卡说至少她的清单不会被退回来。你和其他人笑成一团。"
             }
         ]
     },
@@ -2354,7 +2533,8 @@ const DAILY_MAP = [
                 id: "clean_monica",
                 name: "帮莫妮卡深度清洁",
                 ap: -1,
-                effects: { stats: { domestic: 5, stress: 5 }, relationships: { monica: 3 } },
+                condition: { stats_min: { domestic: 10 } },
+                effects: { stats: { domestic: 5, stress: 5, cooking: 2, fitness: 3 }, relationships: { monica: 3 }, energy: -8, social: 3 },
                 text: "莫妮卡对你擦玻璃的手法表示了极其严苛的赞赏。",
                 dialogue: [
                     { speaker: "莫妮卡", text: "天哪，你竟然连茶几底下的死角都擦了！你是上帝派来的清洁天使吗？！", avatar: "assets/monica.svg", emotion: "happy" },
@@ -2365,8 +2545,8 @@ const DAILY_MAP = [
                 id: "eat_monica",
                 name: "蹭饭",
                 ap: -1,
-                condition: { relationship_min: 15, character: "monica" },
-                effects: { stats: { stress: -25 } },
+                condition: { relationship_min: 15, character: "monica", stats_min: { cooking: 8 } },
+                effects: { stats: { stress: -25 }, energy: 25, social: 3 },
                 text: "莫妮卡的千层面治愈了你疲惫的灵魂。",
                 dialogue: [
                     { speaker: "莫妮卡", text: "来，尝尝我新改良的配方。这次我少放了一克盐，多烤了两分钟。", avatar: "assets/monica.svg", emotion: "happy" },
@@ -2377,7 +2557,8 @@ const DAILY_MAP = [
                 id: "chat_rachel",
                 name: "陪瑞秋看时尚杂志",
                 ap: -1,
-                effects: { stats: { charm: 5 }, relationships: { rachel: 2 }, cash: -2 },
+                condition: { stats_min: { charm: 8 } },
+                effects: { stats: { charm: 5 }, relationships: { rachel: 2 }, cash: -2, social: 3 },
                 text: "瑞秋拉着你翻了整整一个小时的《Vogue》，你对时尚的理解从'穿暖'进化到了'穿好看'。",
                 dialogue: [
                     { speaker: "瑞秋", text: "你看这条裙子！如果我们凑钱买，我可以改成两种穿法！", avatar: "assets/rachel.svg", emotion: "happy" },
@@ -2389,8 +2570,40 @@ const DAILY_MAP = [
                 name: "充当暗黑料理小白鼠",
                 ap: -1,
                 condition: { relationship_min: 30, character: "monica" },
-                effects: { stats: { domestic: 5, stress: 15 }, relationships: { monica: 5 } },
+                effects: { stats: { domestic: 5, stress: 15, cooking: 3 }, relationships: { monica: 5 }, energy: -3, social: 3, flags: { ate_monica_dark_food: true } },
                 text: "莫妮卡逼你试吃她加了芥末和肉豆蔻的洋葱塔。你的味蕾崩溃了，但她非常感激你的奉献。"
+            },
+            {
+                id: "cooking_class",
+                name: "莫妮卡私人烹饪课",
+                ap: -1,
+                condition: { flag_required: "ate_monica_dark_food" },
+                effects: { stats: { domestic: 2, cooking: 5 }, relationships: { monica: 2 }, energy: -5, social: 3 },
+                text: "因为你上次勇敢地试吃了黑暗料理，莫妮卡决定正式收你为徒。今天教你做意大利肉酱面——这次没有芥末。",
+                dialogue: [
+                    { speaker: "莫妮卡", text: "记住，肉酱的关键是慢炖！不是你上次那种大火猛攻，把锅底烧穿的做法。", avatar: "assets/monica.svg", emotion: "happy" },
+                    { speaker: "环境叙述", text: "今天的烹饪课出奇地顺利。你只烧焦了一点点，莫妮卡感动得差点颁给你一个毕业证书。" }
+                ]
+            },
+            {
+                id: "heavy_lifting",
+                name: "帮莫妮卡搬重物",
+                ap: -1,
+                condition: { stats_min: { fitness: 20 } },
+                effects: { stats: { fitness: 3, stress: 8 }, relationships: { monica: 4 }, energy: -10, social: 3 },
+                text: "莫妮卡买了一台新的立式搅拌机，但快递只送到楼下。你二话不说扛上了四楼。莫妮卡看你的眼神从'邻居'升级到了'恩人'。",
+                dialogue: [
+                    { speaker: "莫妮卡", text: "天哪！你一个人搬上来的？！等等我去给你倒水！不，倒果汁！不，做一顿饭！", avatar: "assets/monica.svg", emotion: "happy" },
+                    { speaker: "环境叙述", text: "你喘着粗气坐在厨房椅子上。这台搅拌机比你想象的重三倍。但莫妮卡端出的千层面让一切都值了。" }
+                ]
+            },
+            {
+                id: "monica_dinner_party",
+                name: "六人聚餐之夜",
+                ap: -2,
+                condition: { npcRelation_min: { monica_chandler: 30, joey_chandler: 40 } },
+                effects: { stats: { stress: -20, humor: 5, cooking: 3 }, relationships: { monica: 3, chandler: 2, joey: 2, ross: 1, rachel: 1, phoebe: 1 }, social: 5, cash: -5 },
+                text: "莫妮卡主持了一场六人聚餐。你帮忙打下手，钱德勒讲笑话暖场，乔伊一个人吃掉了三份千层面。这才是纽约生活该有的样子。"
             }
         ]
     },
@@ -2405,7 +2618,8 @@ const DAILY_MAP = [
                 id: "foosball",
                 name: "决战桌上足球",
                 ap: -1,
-                effects: { stats: { humor: 5, stress: -10 } },
+                condition: { stats_min: { fitness: 8 } },
+                effects: { stats: { humor: 5, stress: -10, fitness: 2 }, energy: -3, social: 3 },
                 text: "你和乔伊在桌上足球桌上大战了三百回合。",
                 textVariants: [
                     "今天的桌上足球比赛异常激烈。乔伊甚至给他的球员起了名字——'旋风左脚'和'死亡右翼'。",
@@ -2426,10 +2640,10 @@ const DAILY_MAP = [
                 ]
             },
             {
-                id: "watch_tv",
+                id: "watch_tv_joey",
                 name: "瘫沙发看《护滩使者》",
                 ap: -1,
-                effects: { stats: { stress: -15 } },
+                effects: { stats: { stress: -15 }, energy: 10 },
                 text: "你和乔伊、钱德勒一起瘫在真皮沙发上，看着电视里 Baywatch 的慢动作奔跑。没人说话，但这种沉默很舒服。",
                 textVariants: [
                     "乔伊指着电视里的某个角色：'我上个月试镜的就是这个角色！他们说我'太有深度了'。'钱德勒：'他们说的可能是你的肚腩。'",
@@ -2442,7 +2656,7 @@ const DAILY_MAP = [
                 name: "赞助披萨外卖",
                 ap: -1,
                 condition: { cash_min: 10 },
-                effects: { cash: -10, relationships: { joey: 8, chandler: 5 }, stats: { stress: -10 } },
+                effects: { cash: -10, relationships: { joey: 8, chandler: 5 }, stats: { stress: -10 }, energy: 10, social: 3 },
                 text: "你豪气地掏出 $10 请客。乔伊感动得差点亲你。",
                 textVariants: [
                     "你点了双份芝士披萨。乔伊看到外卖小哥的瞬间，眼睛亮得像看到了圣诞老人。",
@@ -2456,11 +2670,23 @@ const DAILY_MAP = [
                 ]
             },
             {
+                id: "chandler_late_night",
+                name: "钱德勒的午夜脱口秀",
+                ap: -1,
+                condition: { flag_required: "helped_chandler_yemen", relationship_min: 20, character: "chandler" },
+                effects: { stats: { humor: 8, stress: -10 }, relationships: { chandler: 5 }, energy: -3, social: 3 },
+                text: "因为当初你给了钱德勒那个'去也门'的馊主意，他觉得你是最懂他幽默的人。深夜，他在沙发上即兴表演了一段单口喜剧——主题是'如何用逃跑解决一切人生问题'。",
+                dialogue: [
+                    { speaker: "钱德勒", text: "各位观众，今晚的主题是——逃避。第一课：当你的女朋友问'我们谈谈'的时候，正确的回答是'好的，我去收拾行李。'", avatar: "assets/chandler.svg", emotion: "happy" },
+                    { speaker: "环境叙述", text: "你笑得前仰后合。钱德勒难得露出了不需要用自嘲来掩饰的真心笑容。" }
+                ]
+            },
+            {
                 id: "rehearse_lines",
                 name: "陪乔伊对剧本",
                 ap: -1,
-                condition: { relationship_min: 20, character: "joey" },
-                effects: { stats: { charm: 5, stress: 5 }, relationships: { joey: 5 } },
+                condition: { relationship_min: 20, character: "joey", stats_min: { humor: 10, charm: 10 } },
+                effects: { stats: { charm: 5, stress: 5, fitness: 1 }, relationships: { joey: 5 }, energy: -5, social: 3 },
                 text: "你演一个被谋杀的医生，乔伊演凶手。他入戏太深，差点真把你掐死。"
             }
         ]
@@ -2476,7 +2702,8 @@ const DAILY_MAP = [
                 id: "listen_ross",
                 name: "听罗斯讲白垩纪化石",
                 ap: -1,
-                effects: { stats: { charm: 5, stress: 15 }, relationships: { ross: 3 } },
+                condition: { stats_min: { charm: 8 } },
+                effects: { stats: { charm: 5, stress: 15 }, relationships: { ross: 3 }, social: 3 },
                 text: "罗斯拉着你在化石展厅里讲了整整一个小时。",
                 textVariants: [
                     "罗斯今天讲的是恐龙的交配习性。你表示'这个话题是不是有点太详细了'，但罗斯已经完全沉浸在学术世界里。",
@@ -2490,11 +2717,23 @@ const DAILY_MAP = [
                 ]
             },
             {
+                id: "ross_fossil_lecture",
+                name: "罗斯的私人化石讲座",
+                ap: -1,
+                condition: { flag_required: "comforted_ross_carol", relationship_min: 15, character: "ross" },
+                effects: { stats: { charm: 3, stress: -5 }, relationships: { ross: 5 }, energy: -3, social: 3 },
+                text: "因为你当初在B超事件中默默递水支持了罗斯，他把你当成了知己。今天他专门给你开了一场私人化石讲座，还允许你亲手触摸一块三叶虫化石。",
+                dialogue: [
+                    { speaker: "罗斯", text: "你知道吗？这块化石是我在研究生时期亲手挖出来的。我只允许我信任的人碰它。", avatar: "assets/ross.svg", emotion: "happy" },
+                    { speaker: "环境叙述", text: "罗斯讲解的时候眼里闪着光。你第一次觉得听恐龙故事是一件幸福的事。" }
+                ]
+            },
+            {
                 id: "work_museum",
                 name: "帮忙整理恐龙骨架",
                 ap: -1,
-                condition: { relationship_min: 20, character: "ross" },
-                effects: { cash: 20, stats: { stress: 10, charm: 3 } },
+                condition: { relationship_min: 20, character: "ross", stats_min: { fitness: 10 } },
+                effects: { cash: 20, stats: { stress: 10, charm: 3, fitness: 4 }, energy: -8, social: 3 },
                 text: "罗斯给你争取到了一份博物馆的临时工作。虽然只是搬箱子和擦展柜，但时薪比端盘子高多了。",
                 dialogue: [
                     { speaker: "罗斯", text: "小心！那块化石有六千五百万年的历史了！比我的婚姻还脆弱！", avatar: "assets/ross.svg", emotion: "shocked" },
@@ -2505,9 +2744,17 @@ const DAILY_MAP = [
                 id: "premium_work_museum",
                 name: "主导化石修复（高级打工）",
                 ap: -2,
-                condition: { relationship_min: 40, character: "ross", stats_min: { charm: 20 } },
-                effects: { cash: 50, stats: { stress: 25 }, relationships: { ross: 5 } },
+                condition: { relationship_min: 40, character: "ross", stats_min: { charm: 20, fitness: 15 }, flag_forbidden: "ross_fossil_mocked" },
+                effects: { cash: 50, stats: { stress: 25 }, relationships: { ross: 5 }, energy: -10, social: 3 },
                 text: "你小心翼翼地粘好了一块三叶虫化石，罗斯甚至想把你的名字写进他的论文致谢里。"
+            },
+            {
+                id: "curate_museum",
+                name: "策划特展（馆长级）",
+                ap: -2,
+                condition: { career_min: { museum: 3 } },
+                effects: { cash: 80, stats: { stress: 30, charm: 5, luck: 3 }, relationships: { ross: 8 }, energy: -12, social: 5 },
+                text: "你策划的「恐龙与人类」特展大获成功。罗斯在开幕式上激动地宣布你为博物馆的荣誉策展人。"
             }
         ]
     },
@@ -2522,7 +2769,7 @@ const DAILY_MAP = [
                 id: "street_walk",
                 name: "街头漫步",
                 ap: -1,
-                effects: {},
+                effects: { energy: -3, stats: { fitness: 2, luck: 1 } },
                 text: "你在纽约的街头闲逛，看看会发生什么。",
                 textVariants: [
                     "你在街角看到一个街头艺人用垃圾桶演奏贝多芬。你给了他一块钱，他回了你一个飞吻。",
@@ -2535,16 +2782,28 @@ const DAILY_MAP = [
                 id: "flea_market",
                 name: "逛复古跳蚤市场",
                 ap: -1,
-                condition: { cash_min: 20 },
-                effects: { cash: -20 },
+                condition: { cash_min: 20, stats_min: { luck: 8 } },
+                effects: { cash: -20, energy: -3, stats: { luck: 1 } },
                 text: "你在跳蚤市场淘到了一件有趣的旧物。"
+            },
+            {
+                id: "lucky_find",
+                name: "跳蚤市场捡漏",
+                ap: -1,
+                condition: { stats_min: { luck: 15 }, cash_min: 10 },
+                effects: { cash: -10, stats: { luck: 2 }, energy: -3 },
+                text: "凭借敏锐的直觉，你在跳蚤市场的角落发现了一件被低估的古董——转手就赚了一笔！",
+                dialogue: [
+                    { speaker: "摊主", text: "这个？这个五块钱拿走。放了三年没人要。", avatar: "assets/player.png" },
+                    { speaker: "环境叙述", text: "你拿着它走进旁边的古董店，老板眼睛都亮了。你忍住没笑出声。" }
+                ]
             },
             {
                 id: "luxury_spa",
                 name: "去水疗中心挥霍",
                 ap: -1,
-                condition: { cash_min: 80 },
-                effects: { cash: -80, stats: { stress: -80, charm: 10 } },
+                condition: { cash_min: 80, stats_min: { charm: 15 } },
+                effects: { cash: -80, stats: { stress: -80, charm: 10 }, energy: 30 },
                 text: "你花重金做了一个全身热石SPA。你的钱包在流血，但你的灵魂得到了彻底的升华！"
             }
         ]
@@ -2560,7 +2819,7 @@ const DAILY_MAP = [
                 id: "sleep",
                 name: "蒙头大睡",
                 ap: -1,
-                effects: { stats: { stress: -25 } },
+                effects: { stats: { stress: -25 }, energy: 40 },
                 text: "你拉上窗帘，把自己扔进被窝。梦里没有账单，没有压力，只有纽约的霓虹灯在窗外闪烁。",
                 textVariants: [
                     "你一觉睡到自然醒。窗外传来莫妮卡和罗斯的争吵声——完美的纽约闹钟。",
@@ -2572,12 +2831,50 @@ const DAILY_MAP = [
                 id: "organize",
                 name: "整理房间",
                 ap: -1,
-                effects: { stats: { domestic: 3, stress: -10 } },
+                condition: { stats_min: { domestic: 5 } },
+                effects: { stats: { domestic: 3, stress: -10, cooking: 1 }, energy: -3 },
                 text: "你把纸箱里的东西一一归位。虽然房间还是很小，但至少看起来像个家了。",
                 textVariants: [
                     "你在床底下找到了一只失踪已久的袜子。它已经和灰尘融为一体，成为了新的生态系统。",
                     "你把书架整理了一遍，发现三本从未读过的书和一张写着'减肥计划'的纸条。你选择性地忽略了后者。",
                     "今天你挑战了厨房——虽然只是把过期的麦片扔掉，但这就是进步。"
+                ]
+            },
+            {
+                id: "eat_home",
+                name: "叫外卖补充体力",
+                ap: -1,
+                condition: { cash_min: 8, stats_min: { cooking: 5 } },
+                effects: { cash: -8, energy: 30, stats: { stress: -5 } },
+                text: "你点了一份外卖套餐，狼吞虎咽地吃完。体力恢复了不少。",
+                textVariants: [
+                    "你叫了一份中餐外卖。宫保鸡丁配白米饭，纽约的经典穷人套餐。",
+                    "外卖小哥按门铃的时候你差点从床上弹起来。这份汉堡薯条来得太及时了。",
+                    "你一边吃外卖一边看窗外的纽约夜景。虽然食物一般，但独处的时光很治愈。"
+                ]
+            },
+            {
+                id: "cook_home",
+                name: "在家做饭",
+                ap: -1,
+                condition: { upgrade_required: "kitchen" },
+                effects: { stats: { cooking: 3, stress: -5, domestic: 2 }, energy: -5 },
+                text: "你在自己的小厨房里做了一顿简单的晚餐。虽然只是番茄炒蛋，但比外卖有成就感多了。",
+                textVariants: [
+                    "你挑战了莫妮卡教你的意面。味道……至少能吃。进步的空间很大。",
+                    "今天尝试做了一份三明治。生菜、番茄、芝士——你感觉自己离大厨又近了一步。"
+                ]
+            },
+            {
+                id: "watch_tv",
+                name: "窝沙发看电视",
+                ap: -1,
+                condition: { upgrade_required: "tv" },
+                effects: { stats: { stress: -15, humor: 2 }, energy: -3 },
+                text: "你窝在沙发上看了一整晚的肥皂剧。虽然剧情狗血到离谱，但你的压力值清零了。",
+                textVariants: [
+                    "你打开电视，正好在放《沙滩救护队》。你假装是冲着剧情看的，而不是……算了。",
+                    "深夜脱口秀的主持人又在吐槽纽约的天气。你笑着笑着就睡着了。"
                 ]
             }
         ]
@@ -2677,6 +2974,16 @@ const EVENT_POOL = [
         start_node: "side_chandler_joke.start",
         cooldown: 7
     },
+    {
+        id: "side_phoenix_song",
+        type: "side",
+        trigger: {
+            flag_required: "stood_with_phoebe",
+            location: "loc-cafe"
+        },
+        start_node: "side_phoenix_song.start",
+        cooldown: 15
+    },
     // === 新增主线事件 ===
     {
         id: "ep7_blackout",
@@ -2696,6 +3003,40 @@ const EVENT_POOL = [
         isFinale: true
     }
 ];
+
+// ============================================================
+// NPC 关系网配置 (P1-1)
+// ============================================================
+const NPC_RELATIONS_INIT = {
+    monica_chandler: 25,
+    ross_rachel: 15,
+    joey_chandler: 35
+};
+
+const JEALOUSY_RULES = [
+    { trigger: "monica",   jealous: "chandler", threshold: 5, delta: -1 },
+    { trigger: "rachel",   jealous: "ross",     threshold: 8, delta: -1 },
+    { trigger: "chandler", jealous: "monica",   threshold: 5, delta: -1 },
+    { trigger: "joey",     jealous: "chandler", threshold: 8, delta: -1 },
+    { trigger: "phoebe",   jealous: "monica",   threshold: 10, delta: -1 },
+    { trigger: "ross",     jealous: "rachel",   threshold: 8, delta: -1 }
+];
+
+// ============================================================
+// 职业路径配置 (P2-2)
+// ============================================================
+const CAREER_PATHS = {
+    cafe: [
+        { level: 1, name: "端盘子", actionId: "work_cafe",    pay: 15, condition: {} },
+        { level: 2, name: "调酒师", actionId: "bartend_cafe", pay: 25, condition: { stats_min: { cooking: 25 } } },
+        { level: 3, name: "经理",   actionId: "manage_cafe",  pay: 40, condition: { stats_min: { charm: 30 }, relationship_min: 25, character: "rachel" } }
+    ],
+    museum: [
+        { level: 1, name: "搬箱子", actionId: "work_museum",        pay: 20, condition: { relationship_min: 20, character: "ross" } },
+        { level: 2, name: "修复师", actionId: "premium_work_museum", pay: 50, condition: { stats_min: { charm: 20, fitness: 15 }, relationship_min: 40, character: "ross" } },
+        { level: 3, name: "馆长",   actionId: "curate_museum",      pay: 80, condition: { relationship_min: 40, character: "ross", stats_min: { charm: 40 } } }
+    ]
+};
 
 // ============================================================
 // 随机事件配置 (v5.0 融合模式)
@@ -2806,3 +3147,62 @@ const RANDOM_EVENTS = [
         effects: { stats: { stress: 10, humor: 5 } }
     }
 ];
+
+// ============================================================
+// 传闻池配置 (P2-1 八卦系统)
+// ============================================================
+const RUMOR_POOL = [
+    {
+        id: "rumor_cafe_regular",
+        trigger: { location: "loc-cafe", count: 3 },
+        text: "☕ 听说咖啡馆来了个出手阔绰的常客，古恩瑟开始紧张了……",
+        effects: { drama: 5 },
+        unlockDialogue: "cafe_gossip_drama"
+    },
+    {
+        id: "rumor_museum_ghost",
+        trigger: { location: "loc-museum", count: 3 },
+        text: "🦕 博物馆有人说半夜看到化石动了……罗斯表示'化石当然不会动，但三叠纪的气氛确实诡异'。",
+        effects: { drama: 8 },
+        unlockDialogue: "museum_ghost_story"
+    },
+    {
+        id: "rumor_joey_party",
+        trigger: { location: "loc-joey", count: 3 },
+        text: "🎉 乔伊的公寓连续三天传出派对声……邻居们开始猜测他是不是在拍真人秀。",
+        effects: { drama: 6 },
+        unlockDialogue: "joey_party_rumor"
+    },
+    {
+        id: "rumor_home_noise",
+        trigger: { location: "loc-home", count: 3 },
+        text: "🏠 走廊里有人议论：'那个新搬来的第七人，动静可真不小啊……'",
+        effects: { drama: 4 },
+        unlockDialogue: null
+    },
+    {
+        id: "rumor_street_celebrity",
+        trigger: { location: "loc-street", count: 3 },
+        text: "🌟 街头传言你认识中央公园咖啡馆的那群人——在纽约，这算半个名人了。",
+        effects: { drama: 7 },
+        unlockDialogue: null
+    }
+];
+
+// 高 drama 专属对话变体 (P2-1)
+const HIGH_DRAMA_VARIANTS = {
+    "loc-cafe": [
+        "古恩瑟小声问你：'听说你最近和莫妮卡走得很近？钱德勒知道吗？' 他递过来一杯浓缩咖啡——这次居然是正常口味的。",
+        "瑞秋凑过来八卦：'嘿，你知道吗，整个咖啡馆都在传你的事。' 你环顾四周，发现确实好几个人在偷看你。",
+        "咖啡馆的常客们窃窃私语。有人甚至拿出小本子在记录什么——大概是在写关于你的'纽约生存日记'。"
+    ],
+    "loc-museum": [
+        "博物馆的实习生悄悄问你：'听说你是罗斯的朋友？他最近好像和瑞秋又……' 你假装没听懂。",
+        "一个参观者拦住你：'请问你就是那个住在莫妮卡对门的人吗？能合个影吗？' 你一脸懵逼。",
+        "罗斯紧张地拉住你：'别到处说我和瑞秋的事！虽然……算了，其实也没啥好说的。' 他看起来完全不像'没啥好说的'的样子。"
+    ],
+    "loc-joey": [
+        "乔伊兴冲冲地对你说：'兄弟！你上八卦杂志了！虽然只是一个路人甲的背景板，但那背影绝对是你的！'",
+        "钱德勒意味深长地看着你：'所以……所有人都在谈论你。你是不是做了什么我不知道的事？' 他试图用幽默掩饰好奇。"
+    ]
+};

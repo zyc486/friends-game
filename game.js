@@ -72,8 +72,19 @@ const DEFAULT_STATE = {
         stress: 0,             // 压力值 (0-100)
         humor: 0,              // 幽默感
         domestic: 0,           // 家政/厨艺
-        charm: 0               // 魅力/情商
+        charm: 0,              // 魅力/情商
+        cooking: 0,            // 厨艺 (P1-2)
+        fitness: 0,            // 体能 (P1-2)
+        luck: 0                // 运气 (P1-2)
     },
+
+    // === 资源张力系统 (P0-1) ===
+    energy: 100,               // 体力 (0-100)，低于20时所有行动效果减半
+    social: 50,                // 社交电量 (0-100)，为0时好感获取减半，为100时触发社交疲劳
+    socialFatigueEndDay: 0,    // 社交疲劳结束天数（>0 表示疲劳中）
+
+    // === 因果连锁系统 (P0-2) ===
+    flags: {},                  // 持久标记：记录关键决策的布尔/字符串标记
 
     // === 事件与模式管理 ===
     triggeredEvents: [],       // 已触发的事件ID列表
@@ -84,7 +95,26 @@ const DEFAULT_STATE = {
 
     // === 剧情模式专用 ===
     currentEpisodeIndex: 0,    // 当前播放到第几集
-    storyAutoPlay: true        // 剧情模式自动播放
+    storyAutoPlay: true,       // 剧情模式自动播放
+
+    // === NPC 关系网 (P1-1) ===
+    npcRelations: {},
+
+    // === 公寓升级 (P1-4) ===
+    upgrades: {},
+
+    // === 职业路径 (P2-2) ===
+    career: {},
+
+    // === 新手教程 (P2-4) ===
+    tutorialDone: false,
+    tutorialStep: 0,
+
+    // === 回忆相册 (P1-5) ===
+    album: [],                  // 已解锁的相册条目 ID 列表
+
+    // === 日志系统 (P1-3) ===
+    journal: { active: [], completed: [], giftPrefs: {} }
 };
 
 let gameState = null;
@@ -111,8 +141,10 @@ let _autoAdvanceTimer = null;
 let _totalSpent = 0, _undoCount = 0;
 let _floatQueue = [], _floatProcessing = false;
 let _visitedToday = new Set(); // 今天去过的地点 cssClass
+let _locationVisitCount = {}; // P2-1: 今日各地点访问次数 { cssClass: count }
 let _lastAction = null; // { actionIdx, locIdx } 上一次执行的行动
 let _skippedToday = new Set(); // 今天被跳过的主线事件 ID（跨天后清除，允许重新触发）
+let _previousDayStats = null; // 跨天前属性快照（晨间简报对比用，临时变量无需存档）
 
 // 音频引擎
 let _audioCtx = null, _audioEnabled = true;
@@ -144,6 +176,7 @@ const ACHIEVEMENTS = [
     { id: "peacekeeper", icon: "☮️",  name: "和平使者",     desc: "抓马指数保持在10以下通关" },
     { id: "speedrun",    icon: "⚡", name: "速通达人",     desc: "使用快进模式通关" },
     { id: "undo_master", icon: "↩️",  name: "后悔药大师",   desc: "使用回溯功能3次" },
+    { id: "true_ending", icon: "🏆", name: "挚友永恒",     desc: "全员好感度≥50，解锁真结局" },
     { id: "gift_giver",  icon: "🎁", name: "送礼达人",     desc: "第一次送出道具" },
     { id: "shopaholic",  icon: "🛍️", name: "购物狂",       desc: "在商店购买3件道具" }
 ];
@@ -160,6 +193,17 @@ const SHOP_ITEMS = {
     fashion_mag:  { name: "时尚杂志",     icon: "👗", price: 18, desc: "瑞秋的灵感来源",   favChar: "rachel",   favDelta: 10 },
     coffee_gift:  { name: "精品咖啡豆",   icon: "☕", price: 8,  desc: "谁都需要的温暖",   favChar: null,       favDelta: 5 },
     flower_bouquet:{ name: "花束",         icon: "💐", price: 22, desc: "万能的道歉神器",   favChar: null,       favDelta: 8 }
+};
+
+// ============================================================
+// 公寓升级注册表 (P1-4)
+// ============================================================
+const UPGRADES = {
+    mattress:  { name: "好床垫",   icon: "🛏️", price: 50, desc: "每日额外 -5 压力" },
+    kitchen:   { name: "小厨房",   icon: "🍳", price: 80, desc: "解锁在家做饭行动" },
+    bookshelf: { name: "书架",     icon: "📚", price: 30, desc: "休息时 +2 幽默/天" },
+    tv:        { name: "电视机",   icon: "📺", price: 40, desc: "解锁看电视行动" },
+    plant:     { name: "窗台绿植", icon: "🌱", price: 15, desc: "每日 +1 运气" }
 };
 
 // ============================================================
@@ -212,6 +256,7 @@ function _checkRelationshipMilestone(char, oldVal, newVal) {
         // 跨越阈值时触发（从低到高）
         if (oldVal < milestone.threshold && newVal >= milestone.threshold) {
             gameState.milestonesTriggered[key] = true;
+            _unlockAlbumForMilestone(char, milestone.threshold);
             const evt = milestone.events[char];
             if (evt) {
                 // 延迟显示，避免和飘字重叠
@@ -394,7 +439,7 @@ function continueGame(mode) {
             hideTitleScreen();
             initGameForMode(mode, false);
         } catch (e) {
-            showToast('❌ 存档损坏，无法加载');
+            showNotif('❌ 存档损坏，无法加载', 'error');
         }
     }
 }
@@ -500,6 +545,8 @@ function initGameForMode(mode, isNewGame) {
     DOM.timeDisplay = document.getElementById("time-display");
     DOM.apDisplay = document.getElementById("ap-display");
     DOM.stressValue = document.getElementById("stress-value");
+    DOM.energyValue = document.getElementById("energy-value");
+    DOM.socialValue = document.getElementById("social-value");
     DOM.bgLayer = document.getElementById("bg-layer");
     DOM.avatarLayer = document.getElementById("avatar-layer");
     DOM.avatarImg = document.getElementById("avatar-img");
@@ -534,6 +581,8 @@ function initGameForMode(mode, isNewGame) {
         } else {
             // 自由模式：进入日常模式
             renderDailyMode();
+            // 新手教程检查 (P2-4)
+            _startTutorialIfNew();
         }
     } else {
         // 读档
@@ -578,7 +627,7 @@ function startStoryEpisode(index) {
     gameState.isDailyMode = false;
 
     // 显示集数标题
-    showToast(`📺 ${ep.title} · ${ep.subtitle}`);
+    showNotif(`📺 ${ep.title} · ${ep.subtitle}`, `info`);
 
     // 延迟一下再开始播放
     setTimeout(() => {
@@ -593,7 +642,7 @@ function onStoryEpisodeComplete() {
     if (nextIndex < EPISODE_REGISTRY.length) {
         // 显示过渡提示
         const nextEp = EPISODE_REGISTRY[nextIndex];
-        showToast(`🎬 即将进入：${nextEp.title} · ${nextEp.subtitle}`);
+        showNotif(`🎬 即将进入：${nextEp.title} · ${nextEp.subtitle}`, `info`);
 
         // 延迟后开始下一集
         setTimeout(() => {
@@ -660,11 +709,20 @@ function _patchSaveData(s) {
     if (s.timePhase === undefined) s.timePhase = 0;
     if (s.ap === undefined) s.ap = 3;
     if (s.maxAp === undefined) s.maxAp = 3;
-    if (!s.stats || typeof s.stats !== "object") s.stats = { stress: 0, humor: 0, domestic: 0, charm: 0 };
+    if (!s.stats || typeof s.stats !== "object") s.stats = { stress: 0, humor: 0, domestic: 0, charm: 0, cooking: 0, fitness: 0, luck: 0 };
     if (s.stats.stress === undefined) s.stats.stress = 0;
     if (s.stats.humor === undefined) s.stats.humor = 0;
     if (s.stats.domestic === undefined) s.stats.domestic = 0;
     if (s.stats.charm === undefined) s.stats.charm = 0;
+    if (s.stats.cooking === undefined) s.stats.cooking = 0;
+    if (s.stats.fitness === undefined) s.stats.fitness = 0;
+    if (s.stats.luck === undefined) s.stats.luck = 0;
+    // 资源张力系统
+    if (s.energy === undefined) s.energy = 100;
+    if (s.social === undefined) s.social = 50;
+    if (s.socialFatigueEndDay === undefined) s.socialFatigueEndDay = 0;
+    // 因果连锁系统
+    if (!s.flags || typeof s.flags !== "object") s.flags = {};
     if (!s.triggeredEvents) s.triggeredEvents = [];
     if (s.isDailyMode === undefined) s.isDailyMode = true;
     if (!s.bailoutUsed || typeof s.bailoutUsed !== "object") s.bailoutUsed = {};
@@ -673,6 +731,23 @@ function _patchSaveData(s) {
     if (s.dailyCostStage === undefined) s.dailyCostStage = 0;
     if (s.currentEpisodeIndex === undefined) s.currentEpisodeIndex = 0;
     if (s.storyAutoPlay === undefined) s.storyAutoPlay = true;
+    if (!Array.isArray(s.album)) s.album = [];
+    if (!s.journal || typeof s.journal !== "object") s.journal = { active: [], completed: [], giftPrefs: {} };
+    if (!Array.isArray(s.journal.active)) s.journal.active = [];
+    if (!Array.isArray(s.journal.completed)) s.journal.completed = [];
+    if (!s.journal.giftPrefs || typeof s.journal.giftPrefs !== "object") s.journal.giftPrefs = {};
+    // NPC 关系网 (P1-1)
+    if (!s.npcRelations || typeof s.npcRelations !== "object") s.npcRelations = {};
+    for (const [k, v] of Object.entries(NPC_RELATIONS_INIT)) {
+        if (s.npcRelations[k] === undefined) s.npcRelations[k] = v;
+    }
+    // 公寓升级 (P1-4)
+    if (!s.upgrades || typeof s.upgrades !== "object") s.upgrades = {};
+    // 职业路径 (P2-2)
+    if (!s.career || typeof s.career !== "object") s.career = {};
+    // 新手教程 (P2-4)
+    if (s.tutorialDone === undefined) s.tutorialDone = false;
+    if (s.tutorialStep === undefined) s.tutorialStep = 0;
 }
 
 // ============================================================
@@ -745,7 +820,7 @@ function toggleAudio() {
     if (!_audioEnabled) stopBGM(); else startBGM();
     const btn = document.getElementById("btn-audio");
     if (btn) btn.textContent = _audioEnabled ? "🔊" : "🔇";
-    showToast(_audioEnabled ? "🔊 音效已开启" : "🔇 音效已关闭");
+    showNotif(_audioEnabled ? "🔊 音效已开启" : "🔇 音效已关闭", "info");
 }
 
 // ============================================================
@@ -881,7 +956,7 @@ function showBacklog() {
     if (existing) { existing.remove(); return; }
 
     const count = Math.min(5, _dialogueLog.length);
-    if (count === 0) { showToast("📭 还没有对话记录"); return; }
+    if (count === 0) { showNotif('📭 还没有对话记录', 'warning'); return; }
 
     const overlay = document.createElement("div");
     overlay.id = "backlog-overlay";
@@ -910,7 +985,7 @@ function showBacklog() {
 }
 
 function showDialogueLog() {
-    if (_dialogueLog.length === 0) { showToast("📭 还没有对话记录"); return; }
+    if (_dialogueLog.length === 0) { showNotif("📭 还没有对话记录", "warning"); return; }
     let html = '<div class="log-scroll">';
     for (let i = _dialogueLog.length - 1; i >= 0; i--) {
         const entry = _dialogueLog[i];
@@ -1040,6 +1115,7 @@ function showSettings() {
                     <button class="settings-btn-sm" onclick="adjustTextSize(0.1);showSettings()">A+</button>
                 </div>
             </div>
+            <div class="settings-row"><span>📺 新手教程</span><button class="settings-toggle" onclick="resetTutorial()">重置教程</button></div>
         </div>
         <div style="margin-top:16px;border-top:1px solid rgba(0,0,0,0.06);padding-top:14px">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
@@ -1062,16 +1138,16 @@ function importModFile() {
             try {
                 const data = JSON.parse(ev.target.result);
                 if (!data.chapter_id || !data.nodes) {
-                    showToast("❌ 无效的 Mod 文件"); return;
+                    showNotif('❌ 无效的 Mod 文件', 'error'); return;
                 }
                 const mods = JSON.parse(localStorage.getItem('friends_mods') || '[]');
                 const existIdx = mods.findIndex(m => m.chapter_id === data.chapter_id);
                 if (existIdx >= 0) mods[existIdx] = data;
                 else mods.push(data);
                 localStorage.setItem('friends_mods', JSON.stringify(mods));
-                showToast(`✅ Mod「${data.metadata?.title || data.chapter_id}」导入成功！重启后生效`);
+                showNotif(`✅ Mod「${data.metadata?.title || data.chapter_id}」导入成功！重启后生效`, `achievement`);
                 showSettings();
-            } catch (err) { showToast("❌ JSON 解析失败: " + err.message); }
+            } catch (err) { showNotif('❌ JSON 解析失败: ' + err.message, 'error'); }
         };
         reader.readAsText(file);
     };
@@ -1084,19 +1160,19 @@ function removeMod(index) {
         const name = mods[index].metadata?.title || mods[index].chapter_id;
         mods.splice(index, 1);
         localStorage.setItem('friends_mods', JSON.stringify(mods));
-        showToast(`🗑️ 已移除 Mod「${name}」`);
+        showNotif(`🗑️ 已移除 Mod「${name}」`, `info`);
     }
 }
 
 function toggleBGMSetting() {
     if (_bgmPlaying) stopBGM(); else startBGM();
-    showToast(_bgmPlaying ? "🎵 背景音乐已开启" : "🎵 背景音乐已关闭");
+    showNotif(_bgmPlaying ? "🎵 背景音乐已开启" : "🎵 背景音乐已关闭", "info");
 }
 
 function toggleDarkMode() {
     const isDark = document.documentElement.classList.toggle("dark-mode");
     localStorage.setItem("friends_dark_mode", isDark ? "1" : "0");
-    showToast(isDark ? "🌙 暗色模式已开启" : "☀️ 亮色模式已开启");
+    showNotif(isDark ? "🌙 暗色模式已开启" : "☀️ 亮色模式已开启", "info");
 }
 
 function adjustTextSize(delta) {
@@ -1132,15 +1208,15 @@ function showShop() {
 function buyItem(itemId) {
     const item = SHOP_ITEMS[itemId];
     if (!item) return;
-    if (gameState.cash < item.price) { showToast("💰 现金不足！"); return; }
-    if (gameState.inventory.includes(itemId)) { showToast("📦 你已经拥有这个道具了"); return; }
+    if (gameState.cash < item.price) { showNotif('💰 现金不足！', 'warning'); return; }
+    if (gameState.inventory.includes(itemId)) { showNotif("📦 你已经拥有这个道具了", "warning"); return; }
     gameState.cash -= item.price;
     gameState.inventory.push(itemId);
     // 购物狂成就
     const buyCount = gameState.inventory.length;
     if (buyCount >= 3) _unlockAchievement("shopaholic");
     refreshStatusUI();
-    showToast(`🛒 购买成功: ${item.icon} ${item.name}`);
+    showNotif(`🛒 购买成功: ${item.icon} ${item.name}`, `achievement`);
     _playSuccessSound();
     // 刷新商店界面
     const modal = document.getElementById("shop-modal");
@@ -1222,7 +1298,7 @@ function _initGiftDropZone() {
 function _giveGift(itemId) {
     const item = SHOP_ITEMS[itemId];
     if (!item) return;
-    if (!gameState.inventory.includes(itemId)) { showToast("🎒 你没有这个道具"); return; }
+    if (!gameState.inventory.includes(itemId)) { showNotif('🎒 你没有这个道具', 'warning'); return; }
 
     // 从背包移除
     gameState.inventory = gameState.inventory.filter(i => i !== itemId);
@@ -1247,6 +1323,7 @@ function _giveGift(itemId) {
         _enqueueFloat(`${charName} +${delta} 💖（${item.icon} ${item.name}）`, "pos-love");
         _logRelationship(targetChar, delta, `送礼: ${item.name}`);
         _checkRelationshipMilestone(targetChar, oldVal, newVal);
+        _logGiftPreference(targetChar, itemId);
         refreshRelationshipUI();
 
         // 特殊送礼成就
@@ -1264,7 +1341,8 @@ function _giveGift(itemId) {
 
     refreshStatusUI();
     _processFloatQueue();
-    showToast(`🎁 送出了 ${item.icon} ${item.name}！`);
+    showNotif(`🎁 送出了 ${item.icon} ${item.name}！`, `relationship`, targetChar);
+    _tryUnlockSecret(targetChar);
     _playSuccessSound();
     saveGame();
 }
@@ -1329,6 +1407,7 @@ function _initGestures() {
 function _showUnlockNotification(epKey) {
     const ep = EPISODE_REGISTRY.find(e => e.key === epKey);
     if (!ep) return;
+    document.getElementById("unlock-modal")?.remove();
     const modal = document.createElement("div");
     modal.id = "unlock-modal";
     modal.innerHTML = `<div class="modal-backdrop"></div>
@@ -1411,6 +1490,24 @@ function refreshStatusUI() {
             stressChip.classList.toggle("stress-danger", gameState.stats.stress >= 100);
         }
     }
+    // 资源张力系统 UI
+    if (DOM.energyValue) {
+        DOM.energyValue.textContent = gameState.energy;
+        const energyChip = DOM.energyValue.closest(".energy-chip");
+        if (energyChip) {
+            energyChip.classList.toggle("energy-warning", gameState.energy <= 30);
+            energyChip.classList.toggle("energy-danger", gameState.energy < 20);
+        }
+    }
+    if (DOM.socialValue) {
+        const fatigueActive = gameState.socialFatigueEndDay > 0 && gameState.day <= gameState.socialFatigueEndDay;
+        DOM.socialValue.textContent = gameState.social + (fatigueActive ? " 💤" : "");
+        const socialChip = DOM.socialValue.closest(".social-chip");
+        if (socialChip) {
+            socialChip.classList.toggle("social-warning", gameState.social <= 15);
+            socialChip.classList.toggle("social-fatigue", fatigueActive);
+        }
+    }
     updateEpisodeProgress();
     refreshStatsPanel();
 }
@@ -1419,35 +1516,40 @@ function refreshStatusUI() {
 function refreshStatsPanel() {
     const stats = gameState?.stats;
     if (!stats) return;
-    const humorVal = document.getElementById("stats-humor-val");
-    const domesticVal = document.getElementById("stats-domestic-val");
-    const charmVal = document.getElementById("stats-charm-val");
-    const humorBar = document.getElementById("stats-humor-bar");
-    const domesticBar = document.getElementById("stats-domestic-bar");
-    const charmBar = document.getElementById("stats-charm-bar");
-    if (humorVal) humorVal.textContent = stats.humor;
-    if (domesticVal) domesticVal.textContent = stats.domestic;
-    if (charmVal) charmVal.textContent = stats.charm;
-    if (humorBar) humorBar.style.width = Math.min(100, stats.humor) + "%";
-    if (domesticBar) domesticBar.style.width = Math.min(100, stats.domestic) + "%";
-    if (charmBar) charmBar.style.width = Math.min(100, stats.charm) + "%";
+    const map = { humor: 'humor', domestic: 'domestic', charm: 'charm', cooking: 'cooking', fitness: 'fitness', luck: 'luck' };
+    for (const [key] of Object.entries(map)) {
+        const val = document.getElementById(`stats-${key}-val`);
+        const bar = document.getElementById(`stats-${key}-bar`);
+        if (val) val.textContent = stats[key] ?? 0;
+        if (bar) bar.style.width = Math.min(100, stats[key] ?? 0) + "%";
+    }
 }
+
+let _statsPanelCloseHandler = null;
 
 function toggleStatsPanel() {
     const panel = document.getElementById("stats-panel");
     if (!panel) return;
     const isOpen = panel.classList.contains("show");
     panel.classList.toggle("show");
+
+    // 清理旧的关闭监听器
+    if (_statsPanelCloseHandler) {
+        document.removeEventListener("click", _statsPanelCloseHandler);
+        _statsPanelCloseHandler = null;
+    }
+
     if (!isOpen) {
-        // 点击外部关闭
+        // 延迟注册，避免当前点击立即触发
         setTimeout(() => {
-            const closeHandler = (e) => {
+            _statsPanelCloseHandler = (e) => {
                 if (!panel.contains(e.target) && !e.target.closest("#stats-chip")) {
                     panel.classList.remove("show");
-                    document.removeEventListener("click", closeHandler);
+                    document.removeEventListener("click", _statsPanelCloseHandler);
+                    _statsPanelCloseHandler = null;
                 }
             };
-            document.addEventListener("click", closeHandler);
+            document.addEventListener("click", _statsPanelCloseHandler);
         }, 10);
     }
 }
@@ -1477,6 +1579,8 @@ function refreshRelationshipUI() {
 function calculateMaxAp() {
     if (gameState.stats.stress >= 100) return 0;
     if (gameState.stats.stress >= 80) return 2;
+    // 体力极低时行动力减半
+    if (gameState.energy < 10) return 1;
     return 3;
 }
 
@@ -1504,6 +1608,10 @@ function updateStressUI() {
 function advanceTime(cost) {
     gameState.ap -= Math.abs(cost);
 
+    // 体力消耗：每次行动 -3 基础衰减
+    const energyCost = 3;
+    gameState.energy = Math.max(0, gameState.energy - energyCost);
+
     if (gameState.ap <= 0) {
         gameState.timePhase += 1;
 
@@ -1511,36 +1619,82 @@ function advanceTime(cost) {
             // === 跨天结算 ===
             _visitedToday.clear();
             _skippedToday.clear();
+            _locationVisitCount = {}; // P2-1 重置每日访问计数
 
-            // 1. 检查压力崩溃（在跨天前检查，崩溃由 handleStressBreakdown 负责递增天数）
+            // 1. 保存跨天前属性快照（晨间简报对比用，在崩溃检查前取快照）
+            _previousDayStats = {
+                stress:  gameState.stats.stress,
+                humor:   gameState.stats.humor,
+                domestic:gameState.stats.domestic,
+                charm:   gameState.stats.charm,
+                cooking: gameState.stats.cooking,
+                fitness: gameState.stats.fitness,
+                luck:    gameState.stats.luck,
+                cash:    gameState.cash,
+                energy:  gameState.energy,
+                social:  gameState.social
+            };
+
+            // 2. 检查压力崩溃（崩溃由 handleStressBreakdown 负责递增天数）
             if (gameState.stats.stress >= 100) {
                 handleStressBreakdown();
                 return;
             }
 
-            // 2. 正常跨天：递增天数
+            // 3. 正常跨天：递增天数
             gameState.timePhase = 0;
             gameState.day += 1;
 
-            // 3. 阶梯式生活费（按新天数计算）
+            // 3.5 传闻检查 (P2-1)
+            _checkRumors();
+
+            // 4. 阶梯式生活费（按新天数计算）
             let dailyCost = 0;
             if (gameState.day > 10) dailyCost = 10;
             else if (gameState.day > 3) dailyCost = 5;
             if (dailyCost > 0) {
                 gameState.cash -= dailyCost;
-                _enqueueFloat(`📋 账单 -$${dailyCost}`, "pos-bad");
             }
 
-            // 4. 压力自然衰减
-            gameState.stats.stress = Math.max(0, gameState.stats.stress - 5);
+            // 5. 压力自然衰减
+            let stressDecay = 5;
+            if (gameState.flags._stressMasterTrait) stressDecay += 3; // P2-3 压力大师特质
+            gameState.stats.stress = Math.max(0, gameState.stats.stress - stressDecay);
 
-            // 5. 检查破产
+            // 6. 社交电量每日衰减
+            gameState.social = Math.max(0, gameState.social - 2);
+
+            // 7. 社交疲劳恢复检查
+            if (gameState.socialFatigueEndDay > 0 && gameState.day > gameState.socialFatigueEndDay) {
+                gameState.socialFatigueEndDay = 0;
+            }
+
+            // 7.5 公寓升级被动效果 (P1-4)
+            if (gameState.upgrades.mattress) {
+                gameState.stats.stress = Math.max(0, gameState.stats.stress - 5);
+                _enqueueFloat("🛏️ 好床垫：压力 -5", "pos-good");
+            }
+            if (gameState.upgrades.bookshelf) {
+                gameState.stats.humor = Math.min(100, gameState.stats.humor + 2);
+                _enqueueFloat("📚 书架：幽默 +2", "pos-good");
+            }
+            if (gameState.upgrades.plant) {
+                gameState.stats.luck = Math.min(100, gameState.stats.luck + 1);
+                _enqueueFloat("🌱 绿植：运气 +1", "pos-good");
+            }
+
+            // 8. 检查破产
             if (gameState.cash < 0) {
                 handleBankruptcy();
                 return;
             }
 
-            _enqueueFloat(`☀️ 新的一天：Day ${gameState.day}`, "pos-info");
+            // 9. 更新日志并显示晨间简报
+            _updateJournal();
+            gameState.ap = calculateMaxAp();
+            refreshStatusUI();
+            showNewDayBriefing(dailyCost);
+            return;
         }
 
         // 跨天/跨时段后，基于最新压力计算满 AP
@@ -1554,6 +1708,247 @@ function advanceTime(cost) {
     renderDailyMode();
 }
 
+// === 晨间简报系统 (P0-3) ===
+
+function _findNextMainEvent() {
+    const pool = typeof EVENT_POOL !== "undefined" ? EVENT_POOL : [];
+    const triggered = gameState.triggeredEvents || [];
+    const candidates = pool
+        .filter(e => e.type === "main" && e.force_trigger && e.force_trigger.day >= gameState.day && !triggered.includes(e.id))
+        .sort((a, b) => a.force_trigger.day - b.force_trigger.day);
+    if (!candidates.length) return null;
+    const next = candidates[0];
+    const reg = (typeof EPISODE_REGISTRY !== "undefined" ? EPISODE_REGISTRY : [])
+        .find(r => r.startNode === next.start_node);
+    return {
+        day: next.force_trigger.day,
+        title: reg ? `${reg.title} ${reg.subtitle}` : next.id
+    };
+}
+
+function showNewDayBriefing(dailyCost) {
+    dailyCost = dailyCost || 0;
+    const prev = _previousDayStats;
+    const s = gameState.stats;
+
+    // 天气
+    const WEATHERS = [
+        { icon: "☀️", text: "晴空万里",  mood: "今天适合出门" },
+        { icon: "⛅", text: "多云",      mood: "纽约的天空总是充满悬念" },
+        { icon: "🌧️", text: "小雨",     mood: "记得带伞，或者像纽约人一样假装不怕淋" },
+        { icon: "💨", text: "大风",      mood: "小心你的咖啡杯" },
+        { icon: "🌤️", text: "阳光正好", mood: "Central Perk 的沙发在等你" }
+    ];
+    const weather = WEATHERS[Math.floor(Math.random() * WEATHERS.length)];
+
+    // 角色语录
+    const QUOTES = [
+        { char: "乔伊",   text: "早安！今天早餐我吃了两碗麦片……然后又吃了一碗。", avatar: "assets/joey.svg" },
+        { char: "莫妮卡", text: "我已经擦了三遍厨房了。现在才早上七点。", avatar: "assets/monica.svg" },
+        { char: "钱德勒", text: "又是新的一天……我的幽默感还没睡醒。", avatar: "assets/chandler.svg" },
+        { char: "菲比",   text: "我昨晚梦见了一只会唱歌的松鼠。它的歌比我的好听。", avatar: "assets/phoebe.svg" },
+        { char: "罗斯",   text: "你知道吗？恐龙每天也是从睡觉开始的。大概吧。", avatar: "assets/ross.svg" },
+        { char: "瑞秋",   text: "我今天决定学做早餐……莫妮卡说我可以负责倒牛奶。", avatar: "assets/rachel.svg" }
+    ];
+    const quote = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+
+    // 事件预告
+    const nextEvent = _findNextMainEvent();
+
+    // 构建模态框 DOM
+    const modal = document.createElement("div");
+    modal.id = "briefing-modal";
+    modal.className = "briefing-modal-hidden";
+
+    const backdrop = document.createElement("div");
+    backdrop.className = "modal-backdrop";
+    modal.appendChild(backdrop);
+
+    const content = document.createElement("div");
+    content.className = "modal-content";
+
+    // — 头部：天数 + 天气 —
+    const header = document.createElement("div");
+    header.className = "briefing-header";
+    header.innerHTML =
+        `<div class="briefing-day">Day ${gameState.day}</div>` +
+        `<div class="briefing-weather">${weather.icon} ${weather.text}</div>` +
+        `<div class="briefing-mood">${weather.mood}</div>`;
+    content.appendChild(header);
+
+    const body = document.createElement("div");
+    body.className = "briefing-body";
+
+    // — 租金 —
+    if (dailyCost > 0) {
+        const rent = document.createElement("div");
+        rent.className = "briefing-rent";
+        rent.innerHTML = `📋 昨夜租金 <span class="rent-amount">-$${dailyCost}</span>`;
+        body.appendChild(rent);
+    }
+
+    // — 属性变化对比 —
+    if (prev) {
+        const secTitle = document.createElement("div");
+        secTitle.className = "briefing-section-title";
+        secTitle.textContent = "属性变化";
+        body.appendChild(secTitle);
+
+        const grid = document.createElement("div");
+        grid.className = "briefing-stats-grid";
+        const STAT_KEYS = [
+            { key: "stress",  label: "压力" },
+            { key: "humor",   label: "幽默" },
+            { key: "domestic",label: "家政" },
+            { key: "charm",   label: "魅力" },
+            { key: "cooking", label: "厨艺" },
+            { key: "fitness", label: "体能" },
+            { key: "luck",    label: "运气" }
+        ];
+        STAT_KEYS.forEach(function(item) {
+            const oldVal = prev[item.key];
+            const newVal = s[item.key];
+            const diff = newVal - oldVal;
+            let arrow = "", cls = "zero";
+            if (diff > 0) { arrow = "▲"; cls = item.key === "stress" ? "negative" : "positive"; }
+            else if (diff < 0) { arrow = "▼"; cls = item.key === "stress" ? "positive" : "negative"; }
+            const sign = diff > 0 ? "+" : "";
+            const itemEl = document.createElement("div");
+            itemEl.className = "briefing-stat-item";
+            itemEl.innerHTML =
+                `<span class="stat-name">${item.label}</span>` +
+                `<span class="stat-change ${cls}">${newVal} ${arrow}${sign}${diff}</span>`;
+            grid.appendChild(itemEl);
+        });
+        body.appendChild(grid);
+
+        // — 资源状态 —
+        const resTitle = document.createElement("div");
+        resTitle.className = "briefing-section-title";
+        resTitle.textContent = "资源状态";
+        body.appendChild(resTitle);
+
+        const resources = document.createElement("div");
+        resources.className = "briefing-resources";
+        resources.innerHTML =
+            `<div class="briefing-resource-chip energy">` +
+                `<span class="resource-icon">⚡</span>` +
+                `<span class="resource-val">${gameState.energy}</span>` +
+                `<span class="resource-label">体力</span>` +
+            `</div>` +
+            `<div class="briefing-resource-chip social">` +
+                `<span class="resource-icon">📱</span>` +
+                `<span class="resource-val">${gameState.social}</span>` +
+                `<span class="resource-label">社交电量</span>` +
+            `</div>`;
+        body.appendChild(resources);
+    }
+
+    // — 事件预告 —
+    if (nextEvent) {
+        const preview = document.createElement("div");
+        preview.className = "briefing-event-preview";
+        preview.innerHTML =
+            `<span class="event-preview-icon">📺</span>` +
+            `<div>` +
+                `<div class="event-preview-title">${nextEvent.title}</div>` +
+                `<div class="event-preview-day">预计 Day ${nextEvent.day} 触发</div>` +
+            `</div>`;
+        body.appendChild(preview);
+    }
+
+    // — 日历面板（默认隐藏） —
+    const calendar = document.createElement("div");
+    calendar.className = "briefing-calendar";
+    calendar.innerHTML = `<div class="calendar-title">未来 7 天事件</div><div class="calendar-list"></div>`;
+    body.appendChild(calendar);
+
+    // — 角色语录 —
+    const quoteEl = document.createElement("div");
+    quoteEl.className = "briefing-quote";
+    const avatarImg = document.createElement("img");
+    avatarImg.className = "quote-avatar";
+    avatarImg.src = quote.avatar;
+    avatarImg.onerror = function() { this.style.display = "none"; };
+    quoteEl.appendChild(avatarImg);
+    const quoteContent = document.createElement("div");
+    quoteContent.innerHTML =
+        `<div class="quote-char">${quote.char}</div>` +
+        `<div class="quote-text">"${quote.text}"</div>`;
+    quoteEl.appendChild(quoteContent);
+    body.appendChild(quoteEl);
+
+    content.appendChild(body);
+
+    // — 底部按钮 —
+    const footer = document.createElement("div");
+    footer.className = "briefing-footer";
+
+    const btnCalendar = document.createElement("button");
+    btnCalendar.className = "briefing-btn secondary";
+    btnCalendar.textContent = "📅 日历";
+    btnCalendar.addEventListener("click", function() {
+        calendar.classList.toggle("show");
+        if (calendar.classList.contains("show") && !calendar.dataset.loaded) {
+            calendar.dataset.loaded = "1";
+            const list = calendar.querySelector(".calendar-list");
+            const pool = typeof EVENT_POOL !== "undefined" ? EVENT_POOL : [];
+            const triggered = gameState.triggeredEvents || [];
+            const upcoming = pool
+                .filter(function(e) {
+                    return e.type === "main" && e.force_trigger &&
+                           e.force_trigger.day > gameState.day &&
+                           e.force_trigger.day <= gameState.day + 7 &&
+                           !triggered.includes(e.id);
+                })
+                .sort(function(a, b) { return a.force_trigger.day - b.force_trigger.day; });
+            if (upcoming.length) {
+                upcoming.forEach(function(ev) {
+                    const reg = (typeof EPISODE_REGISTRY !== "undefined" ? EPISODE_REGISTRY : [])
+                        .find(function(r) { return r.startNode === ev.start_node; });
+                    const title = reg ? reg.title + " " + reg.subtitle : ev.id;
+                    const item = document.createElement("div");
+                    item.className = "calendar-item";
+                    item.innerHTML =
+                        `<span class="cal-day">Day ${ev.force_trigger.day}</span>` +
+                        `<span class="cal-title">${title}</span>`;
+                    list.appendChild(item);
+                });
+            } else {
+                const empty = document.createElement("div");
+                empty.className = "calendar-empty";
+                empty.textContent = "未来 7 天暂无主线事件";
+                list.appendChild(empty);
+            }
+        }
+    });
+    footer.appendChild(btnCalendar);
+
+    const btnStart = document.createElement("button");
+    btnStart.className = "briefing-btn primary";
+    btnStart.textContent = "开始新的一天";
+    btnStart.addEventListener("click", function() {
+        modal.classList.remove("show");
+        modal.classList.add("fade-out");
+        modal.addEventListener("transitionend", function() { modal.remove(); }, { once: true });
+        _previousDayStats = null;
+        if (typeof checkEventInterceptor === "function" && checkEventInterceptor()) return;
+        renderDailyMode();
+    });
+    footer.appendChild(btnStart);
+
+    content.appendChild(footer);
+    modal.appendChild(content);
+    document.body.appendChild(modal);
+
+    requestAnimationFrame(function() {
+        requestAnimationFrame(function() {
+            modal.classList.remove("briefing-modal-hidden");
+            modal.classList.add("show");
+        });
+    });
+}
+
 function handleStressBreakdown() {
     // 压力崩溃：跳过一整天，由本函数负责递增天数
     // 注意：崩溃时不收生活费（你躺在床上什么都没干）
@@ -1563,9 +1958,11 @@ function handleStressBreakdown() {
     gameState.day += 1;
     gameState.timePhase = 0;
     gameState.ap = calculateMaxAp();
+    gameState.energy = Math.min(100, gameState.energy + 30); // 强制休息恢复体力
+    gameState.flags._everCollapsed = true; // P2-3 记录崩溃历史（签名特质用）
 
     // 使用飘字+Toast展示崩溃信息（日常模式下 typewriter 区域被隐藏，不可用）
-    showToast("💥 压力崩溃！你被莫妮卡强制休息了一天");
+    showNotif("💥 压力崩溃！你被莫妮卡强制休息了一天", "warning");
     _enqueueFloat("💥 压力崩溃！跳过一天", "pos-bad");
     _enqueueFloat("😤 压力 -50 | 🔥 抓马 +10", "pos-bad");
     _processFloatQueue();
@@ -1681,9 +2078,27 @@ function checkDailyCondition(condition) {
         if ((gameState.relationships[charKey] || 0) < condition.relationship_min) return false;
     }
     if (condition.cash_min !== undefined && gameState.cash < condition.cash_min) return false;
+    if (condition.day_min !== undefined && gameState.day < condition.day_min) return false;
     if (condition.stats_min) {
         for (const [stat, min] of Object.entries(condition.stats_min)) {
             if ((gameState.stats[stat] || 0) < min) return false;
+        }
+    }
+    // 因果连锁标记检查
+    if (condition.flag_required && !gameState.flags[condition.flag_required]) return false;
+    if (condition.flag_forbidden && gameState.flags[condition.flag_forbidden]) return false;
+    // NPC 关系网条件 (P1-1)
+    if (condition.npcRelation_min) {
+        for (const [pair, min] of Object.entries(condition.npcRelation_min)) {
+            if ((gameState.npcRelations[pair] || 0) < min) return false;
+        }
+    }
+    // 公寓升级条件 (P1-4)
+    if (condition.upgrade_required && !gameState.upgrades[condition.upgrade_required]) return false;
+    // 职业等级条件 (P2-2)
+    if (condition.career_min) {
+        for (const [route, minLevel] of Object.entries(condition.career_min)) {
+            if ((gameState.career[route] || 1) < minLevel) return false;
         }
     }
     return true;
@@ -1691,16 +2106,41 @@ function checkDailyCondition(condition) {
 
 function getConditionHint(condition) {
     if (!condition) return "";
+    // 只显示玩家尚未满足的条件提示
     if (condition.relationship_min && condition.character) {
         const charKey = (condition.character || "").toLowerCase();
-        const charName = CHARACTERS[charKey]?.name || condition.character;
-        return `💖 需要与${charName}好感度 ≥ ${condition.relationship_min}`;
+        if ((gameState.relationships[charKey] || 0) < condition.relationship_min) {
+            const charName = CHARACTERS[charKey]?.name || condition.character;
+            return `💖 需要与${charName}好感度 ≥ ${condition.relationship_min}`;
+        }
     }
-    if (condition.cash_min !== undefined) return `💰 需要 $${condition.cash_min}`;
+    if (condition.cash_min !== undefined && gameState.cash < condition.cash_min) return `💰 需要 $${condition.cash_min}`;
+    if (condition.day_min !== undefined && gameState.day < condition.day_min) return `📅 需要第 ${condition.day_min} 天之后`;
     if (condition.stats_min) {
-        const statNames = { stress: "压力", humor: "幽默感", domestic: "家政", charm: "魅力" };
+        const statNames = { stress: "压力", humor: "幽默感", domestic: "家政", charm: "魅力", cooking: "厨艺", fitness: "体能", luck: "运气" };
         for (const [stat, min] of Object.entries(condition.stats_min)) {
-            return `📊 需要${statNames[stat] || stat} ≥ ${min}`;
+            if ((gameState.stats[stat] || 0) < min) return `📊 需要${statNames[stat] || stat} ≥ ${min}`;
+        }
+    }
+    if (condition.flag_required && !gameState.flags[condition.flag_required]) return `🔒 需要解锁条件「${condition.flag_required}」`;
+    if (condition.flag_forbidden && gameState.flags[condition.flag_forbidden]) return `🔒 此路线已被锁定`;
+    // NPC 关系网提示 (P1-1)
+    if (condition.npcRelation_min) {
+        const pairNames = { monica_chandler: "莫妮卡↔钱德勒", ross_rachel: "罗斯↔瑞秋", joey_chandler: "乔伊↔钱德勒" };
+        for (const [pair, min] of Object.entries(condition.npcRelation_min)) {
+            if ((gameState.npcRelations[pair] || 0) < min) return `🤝 需要${pairNames[pair] || pair}关系 ≥ ${min}`;
+        }
+    }
+    // 公寓升级提示 (P1-4)
+    if (condition.upgrade_required && !gameState.upgrades[condition.upgrade_required]) {
+        const upg = UPGRADES[condition.upgrade_required];
+        return `🏠 需要公寓升级「${upg?.name || condition.upgrade_required}」`;
+    }
+    // 职业等级提示 (P2-2)
+    if (condition.career_min) {
+        const routeNames = { cafe: "咖啡馆", museum: "博物馆" };
+        for (const [route, minLevel] of Object.entries(condition.career_min)) {
+            if ((gameState.career[route] || 1) < minLevel) return `💼 需要${routeNames[route] || route}职业等级 ≥ ${minLevel}`;
         }
     }
     return "条件不满足";
@@ -1729,6 +2169,27 @@ function showFinalSettlement() {
 
     const achCount = gameState.achievements?.length || 0;
     const playthrough = (gameState.playthrough || 0) + 1;
+
+    // P2-3 真结局检查：全员好感 ≥ 50
+    const allFriendsMax = Object.values(gameState.relationships).every(v => v >= 50);
+    let trueEndingHTML = "";
+    if (allFriendsMax) {
+        // 解锁真结局成就
+        if (!gameState.achievements.includes("true_ending")) {
+            gameState.achievements.push("true_ending");
+        }
+        // 解锁真结局 CG
+        if (gameState.album && !gameState.album.includes("cg_true_ending")) {
+            gameState.album.push("cg_true_ending");
+        }
+        trueEndingHTML = `
+            <div style="margin:16px 0;padding:16px;background:linear-gradient(135deg,rgba(245,201,107,.15),rgba(110,206,175,.15));border-radius:var(--radius-sm);border:1px solid rgba(245,201,107,.3);text-align:center">
+                <p style="margin:0 0 4px;font-size:1.4rem">🏆</p>
+                <p style="margin:0 0 4px;font-weight:700;font-size:1.1rem;color:var(--c-chandler)">挚友永恒</p>
+                <p style="margin:0;font-size:12px;color:var(--text-secondary)">全员好感度 ≥ 50 · 真结局已解锁</p>
+            </div>`;
+    }
+
     const modal = document.createElement("div");
     modal.id = "final-settlement";
     modal.innerHTML = `
@@ -1751,9 +2212,10 @@ function showFinalSettlement() {
                 <p class="modal-rel-title">💖 六人组羁绊总结</p>
                 <div class="modal-rel-grid">${relHTML}</div>
             </div>
+            ${trueEndingHTML}
             <div style="margin:16px 0;padding:12px 16px;background:rgba(110,207,178,.1);border-radius:var(--radius-sm);border:1px solid rgba(110,207,178,.2);font-size:13px;color:var(--text-secondary)">
                 <p style="margin:0 0 6px;font-weight:700;color:var(--c-chandler)">🔄 二周目继承内容：</p>
-                <p style="margin:0;line-height:1.6">• 好感度最高的角色关系保留（上限 20）<br>• 获得 10% 最终存款作为起步资金（上限 $50）<br>• 所有已解锁成就保留<br>• 解锁二周目专属对话选项</p>
+                <p style="margin:0;line-height:1.6">• 所有角色关系保留 50%（上限 40）<br>• 获得 25% 最终存款（上限 $80）<br>• 回忆相册 & 礼物偏好完全继承<br>• 职业等级完全继承<br>• 所有已解锁成就保留<br>• 根据上周目风格获得 1 个签名特质<br>• 解锁二周目专属对话选项</p>
             </div>
             <div class="modal-btns">
                 <button class="modal-btn modal-btn-restart" style="background:var(--c-chandler);color:#fff;border-color:var(--c-chandler)">🔄 开始二周目</button>
@@ -1773,7 +2235,7 @@ function showFinalSettlement() {
     requestAnimationFrame(() => modal.classList.add("show"));
 }
 
-// 二周目：继承部分属性开始新游戏
+// 二周目：继承部分属性开始新游戏 (P2-3 增强)
 function startNewGamePlus() {
     const currentMode = gameState.gameMode;
     const oldAchievements = [...(gameState.achievements || [])];
@@ -1781,12 +2243,15 @@ function startNewGamePlus() {
     const oldCash = gameState.cash;
     const oldPlaythrough = gameState.playthrough || 0;
     const oldMilestones = { ...(gameState.milestonesTriggered || {}) };
+    // P2-3 增强继承：相册、礼物偏好、职业等级
+    const oldAlbum = [...(gameState.album || [])];
+    const oldGiftPrefs = { ...(gameState.journal?.giftPrefs || {}) };
+    const oldCareer = { ...(gameState.career || {}) };
+    const oldStats = { ...(gameState.stats || {}) };
+    const everCollapsed = !!(gameState.flags?._everCollapsed); // P2-3 崩溃记录
 
-    // 找出好感度最高的角色
-    let bestChar = null, bestVal = 0;
-    for (const [char, val] of Object.entries(oldRelationships)) {
-        if (val > bestVal) { bestVal = val; bestChar = char; }
-    }
+    // 签名特质判定 (P2-3)
+    const signatureTrait = _determineSignatureTrait(oldRelationships, oldCash, oldStats, everCollapsed);
 
     // 清除当前模式的存档
     const baseKey = SAVE_KEYS[currentMode] || SAVE_KEYS.free;
@@ -1804,14 +2269,16 @@ function startNewGamePlus() {
     gameState.gameMode = currentMode;
     gameState.playthrough = oldPlaythrough + 1;
 
-    // 继承好感度最高的角色关系（上限 20）
-    if (bestChar && bestVal > 0) {
-        gameState.relationships[bestChar] = Math.min(20, bestVal);
+    // P2-3: 继承所有角色好感度（保留 50%，上限 40）
+    for (const [char, val] of Object.entries(oldRelationships)) {
+        if (val > 0 && gameState.relationships[char] !== undefined) {
+            gameState.relationships[char] = Math.min(40, Math.floor(val * 0.5));
+        }
     }
 
-    // 继承 10% 存款（上限 $50）
+    // P2-3: 继承 25% 存款（上限 $80）
     if (oldCash > 0) {
-        gameState.cash = Math.min(50, Math.floor(oldCash * 0.1));
+        gameState.cash = Math.min(80, Math.floor(oldCash * 0.25));
     }
 
     // 继承成就
@@ -1819,6 +2286,20 @@ function startNewGamePlus() {
 
     // 继承里程碑记录（保留已触发的）
     gameState.milestonesTriggered = oldMilestones;
+
+    // P2-3: 继承相册
+    gameState.album = oldAlbum;
+
+    // P2-3: 继承礼物偏好
+    gameState.journal.giftPrefs = oldGiftPrefs;
+
+    // P2-3: 继承职业等级
+    gameState.career = oldCareer;
+
+    // P2-3: 应用签名特质效果
+    if (signatureTrait) {
+        _applySignatureTrait(signatureTrait);
+    }
 
     // 保存
     try { localStorage.setItem(baseKey, JSON.stringify(gameState)); } catch {}
@@ -1828,13 +2309,45 @@ function startNewGamePlus() {
 
     refreshStatusUI(); refreshRelationshipUI();
 
-    showToast(`🔄 第${gameState.playthrough}周目开始！欢迎回到纽约`);
+    let ngMsg = `🔄 第${gameState.playthrough}周目开始！欢迎回到纽约`;
+    if (signatureTrait) {
+        const traitInfo = SIGNATURE_TRAITS.find(t => t.id === signatureTrait);
+        if (traitInfo) ngMsg += ` · 获得签名特质「${traitInfo.icon} ${traitInfo.name}」`;
+    }
+    showNotif(ngMsg, `info`);
 
     if (currentMode === GAME_MODES.STORY) {
         startStoryEpisode(0);
     } else {
         renderDailyMode();
     }
+}
+
+// ============================================================
+// 签名特质系统 (P2-3)
+// ============================================================
+const SIGNATURE_TRAITS = [
+    { id: "social_butterfly", icon: "🦋", name: "社交蝴蝶", desc: "社交达人，NG+ 初始社交 +20", apply: () => { gameState.social = Math.min(100, gameState.social + 20); } },
+    { id: "miser",            icon: "🐔", name: "铁公鸡",   desc: "精打细算，NG+ 初始现金 +$30", apply: () => { gameState.cash += 30; } },
+    { id: "stress_master",    icon: "🧘", name: "压力大师", desc: "心态超稳，NG+ 每日压力衰减 +3", apply: () => { gameState.flags._stressMasterTrait = true; } },
+    { id: "chef_apprentice",  icon: "👨‍🍳", name: "厨神学徒", desc: "厨艺精湛，NG+ 初始厨艺 +15", apply: () => { gameState.stats.cooking = Math.min(100, gameState.stats.cooking + 15); } },
+    { id: "lucky_star",       icon: "🌟", name: "幸运星",   desc: "运气爆棚，NG+ 初始运气 +10", apply: () => { gameState.stats.luck = Math.min(100, gameState.stats.luck + 10); } }
+];
+
+function _determineSignatureTrait(oldRelationships, oldCash, oldStats, everCollapsed) {
+    // 根据上周目玩法风格决定签名特质
+    const avgSocial = Object.values(oldRelationships).reduce((s, v) => s + v, 0) / Math.max(1, Object.keys(oldRelationships).length);
+    if (avgSocial > 60) return "social_butterfly";
+    if (oldCash > 200) return "miser";
+    if (!everCollapsed) return "stress_master"; // 上周目从未崩溃
+    if ((oldStats.cooking || 0) > 40) return "chef_apprentice";
+    if ((oldStats.luck || 0) > 30) return "lucky_star";
+    return null;
+}
+
+function _applySignatureTrait(traitId) {
+    const trait = SIGNATURE_TRAITS.find(t => t.id === traitId);
+    if (trait && trait.apply) trait.apply();
 }
 
 // ============================================================
@@ -1946,7 +2459,7 @@ function showStoryEventChoice(event) {
         _closeModal(modal);
         // 标记为今日跳过（跨天后会重新触发，不会永久丢失）
         _skippedToday.add(event.id);
-        showToast("⏭️ 已跳过，明天会再次提醒你");
+        showNotif("⏭️ 已跳过，明天会再次提醒你", "info");
         setTimeout(() => renderDailyMode(), 500);
     });
 
@@ -1981,6 +2494,10 @@ function checkSideEventConditions(event) {
     if (trigger.location) {
         if (_currentLocationCssClass !== trigger.location) return false;
     }
+
+    // 因果连锁标记检查
+    if (trigger.flag_required && !gameState.flags[trigger.flag_required]) return false;
+    if (trigger.flag_forbidden && gameState.flags[trigger.flag_forbidden]) return false;
 
     return true;
 }
@@ -2083,6 +2600,7 @@ function selectLocation(index) {
 
     _currentLocationCssClass = loc.cssClass || null;
     if (loc.cssClass) _visitedToday.add(loc.cssClass); // 记录今日访问
+    _trackLocationVisit(loc.cssClass); // P2-1 传闻追踪
 
     // 关闭旧弹窗
     const old = document.getElementById("location-panel");
@@ -2102,6 +2620,16 @@ function selectLocation(index) {
         costText.push(`⚡${Math.abs(action.ap)}`);
         if (action.effects?.cash && action.effects.cash < 0) costText.push(`-$${Math.abs(action.effects.cash)}`);
         if (action.effects?.cash && action.effects.cash > 0) costText.push(`+$${action.effects.cash}`);
+        // 资源张力：显示体力/社交变化
+        const energyEffect = action.effects?.energy;
+        if (typeof energyEffect === "number") {
+            if (energyEffect === -8) costText.push("💪-8");
+            else if (energyEffect === -10) costText.push("💪-10");
+            else if (energyEffect === -5) costText.push("💪-5");
+            else if (energyEffect === -3) costText.push("💪-3");
+            else if (energyEffect > 0) costText.push(`💪+${energyEffect}`);
+        }
+        if (action.effects?.social > 0) costText.push(`📱+${action.effects.social}`);
 
         // 检查条件
         let disabled = false;
@@ -2191,6 +2719,11 @@ function executeDailyAction(action, loc) {
     setTimeout(() => { _actionLock = false; }, 500);
 
     const afterEffects = () => {
+        // 职业晋升检查 (P2-2)
+        const cafeActionIds = ["work_cafe", "bartend_cafe", "manage_cafe"];
+        const museumActionIds = ["work_museum", "premium_work_museum", "curate_museum"];
+        if (cafeActionIds.includes(action.id)) _checkCareerPromotion("cafe");
+        if (museumActionIds.includes(action.id)) _checkCareerPromotion("museum");
         const rEvt = _checkRandomEvent(loc);
         if (rEvt) {
             _enqueueFloat(rEvt.text, "pos-info");
@@ -2202,7 +2735,14 @@ function executeDailyAction(action, loc) {
     };
 
     const dialogue = _pickActionDialogue(action);
-    const text = _pickActionText(action);
+    let text = _pickActionText(action);
+    // P2-1: drama > 50 时替换为高 drama 文本变体
+    text = _getHighDramaActionText(loc?.cssClass, text);
+
+    // 工作类行动额外体力消耗（防御性拷贝，避免修改 data.js 原始数据）
+    if (action.effects?.energy === undefined && action.id && (action.id.includes("work") || action.id.includes("museum"))) {
+        action = { ...action, effects: { ...(action.effects || {}), energy: -8 } };
+    }
 
     if (dialogue && dialogue.length > 0) {
         // 有对话的行动 → 短场景对话（角色互动）
@@ -2270,24 +2810,61 @@ function renderShortScene(dialogue, onComplete) {
 function applyDailyEffects(effects) {
     if (!effects) return;
 
+    // 资源张力阈值修正器
+    const energyLow = gameState.energy < 20;  // 体力不足：效果减半
+    const socialEmpty = gameState.social <= 0;  // 社交耗尽：好感减半
+    const socialFatigue = gameState.socialFatigueEndDay > 0 && gameState.day <= gameState.socialFatigueEndDay; // 社交疲劳
+    const statMod = energyLow ? 0.5 : 1;      // 体力不足时属性效果减半
+    const relMod = (energyLow ? 0.5 : 1) * (socialEmpty ? 0.5 : 1) * (socialFatigue ? 0.5 : 1); // 好感修正叠加
+    const cashMod = energyLow ? 0.5 : 1;      // 体力不足时收入减半
+
+    // 体力不足警告
+    if (energyLow && (effects.stats || effects.cash || effects.relationships)) {
+        _enqueueFloat("⚡ 体力不足！效果减半", "pos-bad");
+    }
+
     // 养成属性
     if (effects.stats) {
         for (const [stat, delta] of Object.entries(effects.stats)) {
             if (gameState.stats[stat] !== undefined) {
-                gameState.stats[stat] = Math.max(0, Math.min(100, gameState.stats[stat] + delta));
-                if (delta !== 0) {
-                    const statNames = { stress: "压力", humor: "幽默", domestic: "家政", charm: "魅力" };
-                    const isBad = delta > 0 && stat === "stress";
-                    _enqueueFloat(`${statNames[stat] || stat} ${delta > 0 ? "+" : ""}${delta}`, isBad ? "pos-bad" : "pos-good");
+                const modifiedDelta = Math.round(delta * statMod);
+                gameState.stats[stat] = Math.max(0, Math.min(100, gameState.stats[stat] + modifiedDelta));
+                if (modifiedDelta !== 0) {
+                    const statNames = { stress: "压力", humor: "幽默", domestic: "家政", charm: "魅力", cooking: "厨艺", fitness: "体能", luck: "运气" };
+                    const isBad = modifiedDelta > 0 && stat === "stress";
+                    _enqueueFloat(`${statNames[stat] || stat} ${modifiedDelta > 0 ? "+" : ""}${modifiedDelta}`, isBad ? "pos-bad" : "pos-good");
                 }
             }
         }
     }
 
+    // 体力
+    if (typeof effects.energy === "number") {
+        gameState.energy = Math.max(0, Math.min(100, gameState.energy + effects.energy));
+        if (effects.energy !== 0) {
+            _enqueueFloat(`体力 ${effects.energy > 0 ? "+" : ""}${effects.energy} ⚡`, effects.energy > 0 ? "pos-good" : "pos-bad");
+        }
+    }
+
+    // 社交电量（角色互动时 +3 自动加）
+    if (typeof effects.social === "number") {
+        const prevSocial = gameState.social;
+        gameState.social = Math.max(0, Math.min(100, gameState.social + effects.social));
+        if (effects.social !== 0) {
+            _enqueueFloat(`社交 ${effects.social > 0 ? "+" : ""}${effects.social} 📱`, effects.social > 0 ? "pos-good" : "pos-bad");
+        }
+        // 社交电量达到100时触发社交疲劳
+        if (prevSocial < 100 && gameState.social >= 100) {
+            gameState.socialFatigueEndDay = gameState.day + 1;
+            _enqueueFloat("💤 社交疲劳！24h内好感获取 -50%", "pos-bad");
+        }
+    }
+
     // 金钱
     if (effects.cash) {
-        gameState.cash += effects.cash;
-        _enqueueFloat(effects.cash > 0 ? `+$${effects.cash} 💰` : `-$${Math.abs(effects.cash)} 💰`, effects.cash > 0 ? "pos-good" : "pos-bad");
+        const modifiedCash = Math.round(effects.cash * cashMod);
+        gameState.cash += modifiedCash;
+        _enqueueFloat(modifiedCash > 0 ? `+$${modifiedCash} 💰` : `-$${Math.abs(modifiedCash)} 💰`, modifiedCash > 0 ? "pos-good" : "pos-bad");
     }
 
     // 抓马值
@@ -2304,22 +2881,34 @@ function applyDailyEffects(effects) {
         }
     }
 
-    // 好感度
+    // 好感度（受资源张力阈值修正）
     if (effects.relationships) {
         for (const [char, delta] of Object.entries(effects.relationships)) {
             if (gameState.relationships[char] !== undefined) {
+                const modifiedDelta = Math.round(delta * relMod);
                 const oldVal = gameState.relationships[char];
-                const newVal = Math.max(-100, Math.min(100, oldVal + delta));
+                const newVal = Math.max(-100, Math.min(100, oldVal + modifiedDelta));
                 gameState.relationships[char] = newVal;
-                if (delta !== 0) {
+                if (modifiedDelta !== 0) {
                     const label = CHARACTERS[char]?.name || char;
-                    _enqueueFloat(`${label} ${delta > 0 ? "+" : ""}${delta} 💖`, delta > 0 ? "pos-love" : "pos-bad");
-                    _logRelationship(char, delta, gameState.currentNode);
+                    _enqueueFloat(`${label} ${modifiedDelta > 0 ? "+" : ""}${modifiedDelta} 💖`, modifiedDelta > 0 ? "pos-love" : "pos-bad");
+                    _logRelationship(char, modifiedDelta, gameState.currentNode);
                     _checkRelationshipMilestone(char, oldVal, newVal);
+                    _checkNPCReactions(char, modifiedDelta);
+                    if (modifiedDelta > 0) _tryUnlockSecret(char);
                 }
             }
         }
         if (Object.values(gameState.relationships).every(v => v >= 20)) _unlockAchievement("all_friends");
+        // 角色互动自动 +3 社交电量
+        if (gameState.social < 100) {
+            gameState.social = Math.min(100, gameState.social + 3);
+            _enqueueFloat("社交 +3 📱", "pos-good");
+            if (gameState.social >= 100 && gameState.socialFatigueEndDay <= gameState.day) {
+                gameState.socialFatigueEndDay = gameState.day + 1;
+                _enqueueFloat("💤 社交疲劳！24h内好感获取 -50%", "pos-bad");
+            }
+        }
     }
 
     // 特质
@@ -2343,10 +2932,38 @@ function applyDailyEffects(effects) {
         }
     }
 
+    // 因果连锁标记
+    if (effects.flags && typeof effects.flags === "object") {
+        for (const [flag, value] of Object.entries(effects.flags)) {
+            gameState.flags[flag] = value;
+        }
+    }
+
     refreshStatusUI();
     refreshRelationshipUI();
     updateStressUI();
     _processFloatQueue();
+}
+
+// NPC 关系网：好感度变化时检查嫉妒/支持反应 (P1-1)
+function _checkNPCReactions(charKey, delta) {
+    if (!JEALOUSY_RULES || delta <= 0) return;
+    for (const rule of JEALOUSY_RULES) {
+        if (rule.trigger !== charKey || delta < rule.threshold) continue;
+        // 查找含 jealous 角色的 npcRelations pair（精确匹配，非子串）
+        for (const [pair, val] of Object.entries(gameState.npcRelations)) {
+            const pairChars = pair.split("_");
+            if (!pairChars.includes(rule.jealous)) continue;
+            const oldVal = val;
+            const newVal = Math.max(-50, Math.min(100, val + rule.delta));
+            if (newVal === oldVal) continue;
+            gameState.npcRelations[pair] = newVal;
+            const triggerName = CHARACTERS[charKey]?.name || charKey;
+            const jealousName = CHARACTERS[rule.jealous]?.name || rule.jealous;
+            _enqueueFloat(`${jealousName} 感到不安… NPC关系 ${rule.delta}`, "pos-bad");
+            showNotif(`${jealousName} 注意到你和${triggerName}走得太近了…`, "relationship", rule.jealous);
+        }
+    }
 }
 
 // ============================================================
@@ -2385,6 +3002,7 @@ function applyEffects(effects) {
                     _enqueueFloat(`${label} ${delta > 0 ? "+" : ""}${delta} 💖`, delta > 0 ? "pos-love" : "pos-bad");
                     _logRelationship(char, delta, gameState.currentNode);
                     _checkRelationshipMilestone(char, oldVal, newVal);
+                    _checkNPCReactions(char, delta);
                 }
             }
         }
@@ -2407,6 +3025,12 @@ function applyEffects(effects) {
                 const itemData = SHOP_ITEMS[item];
                 _enqueueFloat(`🎒 获得道具「${itemData?.name || item}」`, "pos-good");
             }
+        }
+    }
+    // 因果连锁标记
+    if (effects.flags && typeof effects.flags === "object") {
+        for (const [flag, value] of Object.entries(effects.flags)) {
+            gameState.flags[flag] = value;
         }
     }
     refreshStatusUI();
@@ -2653,7 +3277,7 @@ function renderChoices(choices) {
         // 根据游戏模式处理剧情结束
         if (gameState.gameMode === GAME_MODES.STORY) {
             // 剧情模式：自动进入下一集
-            showToast("🎬 本集结束");
+            showNotif("🎬 本集结束", "info");
             setTimeout(() => onStoryEpisodeComplete(), 1500);
         } else {
             // 自由模式：回到日常模式
@@ -2665,7 +3289,7 @@ function renderChoices(choices) {
                     setTimeout(() => renderDailyMode(), 1500);
                 }
             } else {
-                showToast("🎬 本段剧情结束");
+                showNotif("🎬 本段剧情结束", "info");
                 gameState.isDailyMode = true;
                 setTimeout(() => renderDailyMode(), 1500);
             }
@@ -2720,6 +3344,15 @@ function renderChoices(choices) {
                     btn.title = `🎒 需要道具「${itemData?.name || cond.item_required}」`;
                 }
             }
+            // 因果连锁标记门控
+            if (cond.flag_required && !gameState.flags[cond.flag_required]) {
+                btn.classList.add("disabled"); btn.disabled = true;
+                btn.title = `🔒 需要解锁条件「${cond.flag_required}」`;
+            }
+            if (cond.flag_forbidden && gameState.flags[cond.flag_forbidden]) {
+                btn.classList.add("disabled"); btn.disabled = true;
+                btn.title = `🔒 此路线已被锁定`;
+            }
         }
 
         if (!btn.disabled) {
@@ -2770,7 +3403,7 @@ function _pushDecision(nodeId) {
 
 function undoChoice() {
     if (!gameState.decisionStack || gameState.decisionStack.length === 0) {
-        showToast("⚠️ 没有可以回溯的决策"); return;
+        showNotif('⚠️ 没有可以回溯的决策', 'warning'); return;
     }
     _undoCount++;
     if (!gameState.undoCount) gameState.undoCount = 0;
@@ -2784,7 +3417,7 @@ function undoChoice() {
     if (prev.visitedNodes) gameState.visitedNodes = prev.visitedNodes;
     refreshStatusUI(); refreshRelationshipUI(); updateStressUI();
     renderNode(prev.nodeId);
-    showToast("↩️ 已回溯到上一个选择");
+    showNotif("↩️ 已回溯到上一个选择", "info");
 }
 
 // ============================================================
@@ -2794,7 +3427,7 @@ function toggleAutoPlay() {
     _autoPlay = !_autoPlay;
     if (_autoPlay) _skipMode = false;
     _updateAutoSkipUI();
-    showToast(_autoPlay ? "▶ 自动播放已开启" : "⏸ 自动播放已关闭");
+    showNotif(_autoPlay ? "▶ 自动播放已开启" : "⏸ 自动播放已关闭", "info");
     if (_autoPlay && !_typeTimer) {
         const btn = DOM.choicesContainer?.querySelector(".choice-btn:not(.disabled)");
         if (btn) _autoAdvanceTimer = setTimeout(() => btn.click(), 1200);
@@ -2806,7 +3439,7 @@ function toggleSkip() {
     _skipMode = !_skipMode;
     if (_skipMode) _autoPlay = false;
     _updateAutoSkipUI();
-    showToast(_skipMode ? "⏩ 快进模式已开启" : "⏩ 快进模式已关闭");
+    showNotif(_skipMode ? "⏩ 快进模式已开启" : "⏩ 快进模式已关闭", "info");
     if (_skipMode && _typeTimer) _typeClickHandler?.({ target: DOM.textContent });
     if (_skipMode) {
         const btn = DOM.choicesContainer?.querySelector(".choice-btn:not(.disabled)");
@@ -2823,7 +3456,7 @@ function cycleTypewriterSpeed() {
     const label = labels[(idx + 1) % speeds.length];
     const btn = document.getElementById("btn-speed");
     if (btn) btn.textContent = `🐌 速度: ${label}`;
-    showToast(`打字速度: ${label}`);
+    showNotif(`打字速度: ${label}`, `info`);
 }
 
 // ============================================================
@@ -2877,8 +3510,8 @@ function saveToSlot(slot) {
     const key = getSaveSlotKey(slot);
     try {
         localStorage.setItem(key, JSON.stringify(gameState));
-        showToast(`✅ 已保存到槽位 ${slot + 1}！`);
-    } catch (e) { showToast("❌ 保存失败: " + e.message); }
+        showNotif(`✅ 已保存到槽位 ${slot + 1}！`, `achievement`);
+    } catch (e) { showNotif('❌ 保存失败: ' + e.message, 'error'); }
 }
 
 // 从指定槽位读取
@@ -2886,7 +3519,7 @@ function loadFromSlot(slot) {
     slot = slot || 0;
     const key = getSaveSlotKey(slot);
     const saved = localStorage.getItem(key);
-    if (!saved) { showToast(`⚠️ 槽位 ${slot + 1} 没有存档`); return; }
+    if (!saved) { showNotif(`⚠️ 槽位 ${slot + 1} 没有存档`, `warning`); return; }
     try {
         gameState = JSON.parse(saved); _patchSaveData(gameState);
         const nameEl = document.getElementById("player-name-display");
@@ -2903,8 +3536,8 @@ function loadFromSlot(slot) {
                 renderNode(gameState.currentNode);
             }
         }
-        showToast(`✅ 已读取槽位 ${slot + 1}！`);
-    } catch (e) { showToast("❌ 读取失败: " + e.message); }
+        showNotif(`✅ 已读取槽位 ${slot + 1}！`, `achievement`);
+    } catch (e) { showNotif('❌ 读取失败: ' + e.message, 'error'); }
 }
 
 // 重置当前模式的游戏
@@ -2938,7 +3571,7 @@ function resetGame() {
     } else {
         renderDailyMode();
     }
-    showToast(`🔄 ${modeName}已重置`);
+    showNotif(`🔄 ${modeName}已重置`, `info`);
 }
 
 // ============================================================
@@ -2991,7 +3624,7 @@ window.closeModalThen = function(fnName, arg) {
 
 // 导出当前模式的所有存档槽位为 JSON 文件
 function exportSave() {
-    if (!gameState) { showToast("⚠️ 没有进行中的游戏"); return; }
+    if (!gameState) { showNotif('⚠️ 没有进行中的游戏', 'warning'); return; }
 
     const modeName = gameState.gameMode === GAME_MODES.STORY ? '剧情' : '自由';
     const baseKey = getCurrentSaveKey();
@@ -3016,7 +3649,7 @@ function exportSave() {
     });
 
     const slotCount = Object.keys(exportData.slots).length;
-    if (slotCount === 0) { showToast("⚠️ 没有可导出的存档"); return; }
+    if (slotCount === 0) { showNotif('⚠️ 没有可导出的存档', 'warning'); return; }
 
     // 生成下载
     const json = JSON.stringify(exportData, null, 2);
@@ -3031,7 +3664,7 @@ function exportSave() {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
 
-    showToast(`📤 已导出 ${slotCount} 个${modeName}模式存档`);
+    showNotif(`📤 已导出 ${slotCount} 个${modeName}模式存档`, `achievement`);
 }
 
 // 导入存档文件
@@ -3053,11 +3686,11 @@ function importSave() {
 
                 // 校验文件格式
                 if (!data._meta || !data._meta.game || data._meta.game !== "Friends: The 7th Neighbor") {
-                    showToast("❌ 无效的存档文件");
+                    showNotif('❌ 无效的存档文件', 'error');
                     return;
                 }
                 if (!data.slots || typeof data.slots !== "object") {
-                    showToast("❌ 存档文件格式错误");
+                    showNotif('❌ 存档文件格式错误', 'error');
                     return;
                 }
 
@@ -3077,7 +3710,7 @@ function importSave() {
                 }
 
                 if (imported === 0) {
-                    showToast("⚠️ 文件中没有有效的存档数据");
+                    showNotif('⚠️ 文件中没有有效的存档数据', 'warning');
                     return;
                 }
 
@@ -3090,10 +3723,10 @@ function importSave() {
                     refreshRelationshipUI();
                 }
 
-                showToast(`📥 已导入 ${imported} 个${modeName}模式存档`);
+                showNotif(`📥 已导入 ${imported} 个${modeName}模式存档`, `achievement`);
             } catch (err) {
                 console.error("[导入] 解析失败:", err);
-                showToast("❌ 文件解析失败，请检查文件格式");
+                showNotif('❌ 文件解析失败，请检查文件格式', 'error');
             }
         };
         reader.readAsText(file);
@@ -3138,7 +3771,7 @@ function _closeModal(modal) { if (modal) { modal.classList.add("fade-out"); setT
 // 剧情回顾
 // ============================================================
 function showRecap() {
-    if (!gameState.visitedNodes?.length) { showToast("📭 还没有任何剧情记录"); return; }
+    if (!gameState.visitedNodes?.length) { showNotif("📭 还没有任何剧情记录", "warning"); return; }
     const grouped = {};
     gameState.visitedNodes.forEach(n => { const k = n.split(".")[0]; if (!grouped[k]) grouped[k] = []; grouped[k].push(n); });
     let html = "";
@@ -3174,7 +3807,7 @@ function _unlockAchievement(id) {
     if (gameState.achievements.includes(id)) return;
     gameState.achievements.push(id);
     const a = ACHIEVEMENTS.find(a => a.id === id);
-    if (a) { showToast(`🏆 成就解锁: ${a.icon} ${a.name}`); _playSuccessSound(); }
+    if (a) { showNotif(`🏆 成就解锁: ${a.icon} ${a.name}`, `achievement`); _playSuccessSound(); }
 }
 
 function _checkEpisodeComplete() {
@@ -3201,10 +3834,318 @@ function showAchievements() {
 }
 
 // ============================================================
+// 回忆相册 (P1-5)
+// ============================================================
+function _unlockAlbumEntry(id) {
+    if (!_ALBUM_IDS_SET.has(id)) return;
+    if (!Array.isArray(gameState.album)) gameState.album = [];
+    if (gameState.album.includes(id)) return;
+    gameState.album.push(id);
+}
+
+function _unlockAlbumForMilestone(char, threshold) {
+    const entry = ALBUM_DATA.characters.find(e => e.char === char && e.threshold === threshold);
+    if (entry) _unlockAlbumEntry(entry.id);
+}
+
+function _unlockAlbumForNode(nodeId) {
+    for (const cg of ALBUM_DATA.cg) {
+        if (nodeId.startsWith(cg.node)) _unlockAlbumEntry(cg.id);
+    }
+}
+
+function _tryUnlockSecret(char) {
+    if (!char || !CHARACTERS[char]) return;
+    const secrets = ALBUM_DATA.secrets.filter(s => s.char === char);
+    const locked = secrets.filter(s => !gameState.album?.includes(s.id));
+    if (locked.length && Math.random() < 0.08) {
+        const pick = locked[Math.floor(Math.random() * locked.length)];
+        _unlockAlbumEntry(pick.id);
+        setTimeout(() => showNotif(`📷 发现秘闻：${pick.title}`, 'achievement'), 2000);
+    }
+}
+
+function showAlbum() {
+    document.getElementById("album-modal")?.remove();
+    const TABS = [
+        { key: "characters", label: "👤 角色档案", data: ALBUM_DATA.characters },
+        { key: "cg",         label: "📸 剧情CG",   data: ALBUM_DATA.cg },
+        { key: "secrets",    label: "🔮 角色秘闻", data: ALBUM_DATA.secrets },
+        { key: "achievements", label: "🏆 成就相册", data: null }
+    ];
+    const total = ALBUM_DATA.characters.length + ALBUM_DATA.cg.length + ALBUM_DATA.secrets.length + ACHIEVEMENTS.length;
+    const unlocked = (gameState.album?.length || 0) + (gameState.achievements?.length || 0);
+
+    let activeTab = "characters";
+    const modal = document.createElement("div");
+    modal.id = "album-modal";
+
+    function render() {
+        const isAch = activeTab === "achievements";
+        let bodyHTML = "";
+
+        // Tab buttons
+        bodyHTML += '<div class="album-tabs">';
+        for (const t of TABS) {
+            const count = t.key === "achievements"
+                ? (gameState.achievements?.length || 0)
+                : (t.data?.filter(e => gameState.album?.includes(e.id)).length || 0);
+            const totalN = t.key === "achievements" ? ACHIEVEMENTS.length : (t.data?.length || 0);
+            bodyHTML += `<button class="album-tab ${t.key === activeTab ? 'active' : ''}" data-tab="${t.key}">${t.label} (${count}/${totalN})</button>`;
+        }
+        bodyHTML += '</div>';
+
+        // Content
+        bodyHTML += '<div class="album-content">';
+        if (isAch) {
+            ACHIEVEMENTS.forEach(a => {
+                const ok = gameState.achievements?.includes(a.id);
+                bodyHTML += `<div class="album-card ${ok ? '' : 'locked'}">
+                    <div class="album-card-icon">${ok ? a.icon : '🔒'}</div>
+                    <div class="album-card-title">${ok ? a.name : '???'}</div>
+                    <div class="album-card-desc">${ok ? a.desc : '尚未解锁'}</div>
+                </div>`;
+            });
+        } else {
+            const entries = TABS.find(t => t.key === activeTab)?.data || [];
+            entries.forEach(e => {
+                const ok = gameState.album?.includes(e.id);
+                const charInfo = e.char ? CHARACTERS[e.char] : null;
+                const borderColor = charInfo ? charInfo.color : '#D4A574';
+                bodyHTML += `<div class="album-card ${ok ? '' : 'locked'}" ${ok ? `style="border-left:3px solid ${borderColor}"` : ''}>
+                    <div class="album-card-icon">${ok ? (charInfo ? charInfo.letter : '📸') : '🔒'}</div>
+                    <div class="album-card-title">${ok ? e.title : '???'}</div>
+                    <div class="album-card-desc">${ok ? e.text : '尚未解锁，继续探索吧……'}</div>
+                </div>`;
+            });
+        }
+        bodyHTML += '</div>';
+
+        modal.innerHTML = `<div class="modal-backdrop"></div>
+            <div class="modal-content" style="max-width:520px;max-height:80vh;overflow-y:auto">
+                <h2 class="modal-title">📷 回忆相册</h2>
+                <p class="modal-subtitle">收集进度：${unlocked} / ${total}</p>
+                ${bodyHTML}
+                <div class="modal-btns" style="margin-top:16px"><button class="modal-btn ep-btn-close">关闭</button></div>
+            </div>`;
+
+        // Bind tab clicks
+        modal.querySelectorAll('.album-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeTab = btn.dataset.tab;
+                render();
+            });
+        });
+        _bindModalClose(modal);
+    }
+
+    render();
+    document.body.appendChild(modal);
+    requestAnimationFrame(() => modal.classList.add("show"));
+}
+
+// ============================================================
+// 日志/任务追踪系统 (P1-3)
+// ============================================================
+function _addJournalEntry(type, text, id) {
+    if (!gameState.journal) gameState.journal = { active: [], completed: [], giftPrefs: {} };
+    const list = type === "active" ? gameState.journal.active : gameState.journal.completed;
+    if (id && list.some(e => e.id === id)) return;
+    list.unshift({ id: id || `j_${Date.now()}`, text, day: gameState.day, time: Date.now() });
+    if (type === "active" && list.length > 20) list.pop();
+}
+
+function _completeJournalEntry(id) {
+    if (!gameState.journal) return;
+    const idx = gameState.journal.active.findIndex(e => e.id === id);
+    if (idx === -1) return;
+    const [entry] = gameState.journal.active.splice(idx, 1);
+    entry.completedDay = gameState.day;
+    gameState.journal.completed.unshift(entry);
+    if (gameState.journal.completed.length > 30) gameState.journal.completed.pop();
+}
+
+function _updateJournal() {
+    if (!gameState.journal) return;
+
+    // 1. 租金提醒
+    const costStage = gameState.day > 10 ? 10 : gameState.day > 3 ? 5 : 0;
+    if (costStage > 0) {
+        const id = "j_rent_reminder";
+        const existing = gameState.journal.active.find(e => e.id === id);
+        const text = `💵 每日生活费 $${costStage}（Day ${gameState.day}，余额 $${gameState.cash}）`;
+        if (existing) { existing.text = text; existing.day = gameState.day; }
+        else _addJournalEntry("active", text, id);
+    }
+
+    // 2. 即将到来的事件预告
+    if (typeof EVENT_POOL !== "undefined") {
+        for (const evt of EVENT_POOL) {
+            if (!evt.trigger?.time_window) continue;
+            if (gameState.triggeredEvents?.includes(evt.id)) continue;
+            const { startDay, endDay } = evt.trigger.time_window;
+            if (gameState.day >= startDay && gameState.day <= endDay) {
+                const id = `j_event_${evt.id}`;
+                const ep = EPISODE_REGISTRY.find(e => e.key === evt.start_node?.split(".")[0]);
+                const text = `📺 即将到来：${ep ? ep.title + ' · ' + ep.subtitle : evt.id}（Day ${startDay}-${endDay}）`;
+                _addJournalEntry("active", text, id);
+            }
+            // 清除过期的事件预告
+            if (gameState.day > endDay) {
+                _completeJournalEntry(`j_event_${evt.id}`);
+            }
+        }
+    }
+
+    // 3. 好感度目标
+    for (const [char, info] of Object.entries(CHARACTERS)) {
+        const val = gameState.relationships[char] || 0;
+        const nextMilestone = REL_MILESTONES.find(m => m.threshold > val);
+        if (nextMilestone) {
+            const id = `j_rel_${char}_${nextMilestone.threshold}`;
+            const text = `💖 ${info.name}：好感度 ${val}/${nextMilestone.threshold}（解锁${nextMilestone.label}）`;
+            const existing = gameState.journal.active.find(e => e.id === id);
+            if (existing) { existing.text = text; }
+            else _addJournalEntry("active", text, id);
+        }
+    }
+}
+
+function _logGiftPreference(char, itemId) {
+    if (!gameState.journal) return;
+    const item = SHOP_ITEMS[itemId];
+    if (!item) return;
+    if (!gameState.journal.giftPrefs[char]) gameState.journal.giftPrefs[char] = [];
+    if (!gameState.journal.giftPrefs[char].includes(itemId)) {
+        gameState.journal.giftPrefs[char].push(itemId);
+        const charName = CHARACTERS[char]?.name || char;
+        _addJournalEntry("completed", `🎁 发现${charName}喜欢 ${item.icon} ${item.name}`, `j_gift_${char}_${itemId}`);
+    }
+}
+
+function showJournal() {
+    if (!gameState.journal) gameState.journal = { active: [], completed: [], giftPrefs: {} };
+    _updateJournal();
+
+    let html = '<div class="journal-section">';
+    html += '<div class="journal-section-title">📋 活跃目标</div>';
+    if (gameState.journal.active.length === 0) {
+        html += '<div class="journal-empty">暂无活跃目标</div>';
+    }
+    gameState.journal.active.forEach(e => {
+        html += `<div class="journal-entry active"><span class="journal-day">Day ${e.day}</span>${escapeHTML(e.text)}</div>`;
+    });
+    html += '</div>';
+
+    // 礼物偏好
+    const prefs = gameState.journal.giftPrefs;
+    const hasPrefs = Object.keys(prefs).length > 0;
+    if (hasPrefs) {
+        html += '<div class="journal-section"><div class="journal-section-title">🎁 已知礼物偏好</div>';
+        for (const [char, items] of Object.entries(prefs)) {
+            const info = CHARACTERS[char];
+            if (!info) continue;
+            const itemNames = items.map(id => { const i = SHOP_ITEMS[id]; return i ? `${i.icon} ${i.name}` : id; }).join('、');
+            html += `<div class="journal-pref"><span class="journal-pref-char" style="color:${info.color}">${info.name}</span>${escapeHTML(itemNames)}</div>`;
+        }
+        html += '</div>';
+    }
+
+    // P2-1 传闻记录
+    const rumors = gameState.journal.active.filter(e => e.type === "rumor");
+    if (rumors.length > 0) {
+        html += '<div class="journal-section"><div class="journal-section-title">🗣️ 传闻</div>';
+        rumors.forEach(e => {
+            html += `<div class="journal-entry rumor"><span class="journal-day">Day ${e.day}</span>${escapeHTML(e.text)}</div>`;
+        });
+        html += '</div>';
+    }
+
+    // 已完成
+    html += '<div class="journal-section"><div class="journal-section-title">✅ 已完成记录</div>';
+    if (gameState.journal.completed.length === 0) {
+        html += '<div class="journal-empty">暂无完成记录</div>';
+    }
+    gameState.journal.completed.slice(0, 15).forEach(e => {
+        html += `<div class="journal-entry done"><span class="journal-day">Day ${e.completedDay || e.day}</span>${escapeHTML(e.text)}</div>`;
+    });
+    html += '</div>';
+
+    _showModal("journal-modal", "📔 冒险日志",
+        `${gameState.journal.active.length} 个活跃目标 · ${Object.keys(prefs).length} 个角色偏好`,
+        html);
+}
+
+// ============================================================
+// 公寓升级 UI (P1-4)
+// ============================================================
+function showUpgrades() {
+    document.getElementById("upgrades-modal")?.remove();
+    let html = '<div class="upgrades-grid">';
+    for (const [key, upg] of Object.entries(UPGRADES)) {
+        const owned = gameState.upgrades[key];
+        const canAfford = !owned && gameState.cash >= upg.price;
+        html += `<div class="upgrade-card ${owned ? 'owned' : ''}">`;
+        html += `<div class="upgrade-icon">${upg.icon}</div>`;
+        html += `<div class="upgrade-name">${upg.name}</div>`;
+        html += `<div class="upgrade-desc">${upg.desc}</div>`;
+        if (owned) {
+            html += '<div class="upgrade-status">✅ 已购买</div>';
+        } else {
+            html += `<div class="upgrade-price">$${upg.price}</div>`;
+            html += `<button class="upgrade-buy-btn ${canAfford ? '' : 'disabled'}" `;
+            html += `onclick="_buyUpgrade('${key}')" ${canAfford ? '' : 'disabled'}>`;
+            html += canAfford ? '购买' : '资金不足';
+            html += '</button>';
+        }
+        html += '</div>';
+    }
+    html += '</div>';
+    _showModal("upgrades-modal", "🏠 公寓升级", `余额：$${gameState.cash}`, html, "modal-wide");
+}
+
+function _buyUpgrade(key) {
+    const upg = UPGRADES[key];
+    if (!upg || gameState.upgrades[key]) return;
+    if (gameState.cash < upg.price) {
+        showNotif("资金不足！", "warning");
+        return;
+    }
+    gameState.cash -= upg.price;
+    gameState.upgrades[key] = true;
+    showNotif(`成功购买${upg.icon} ${upg.name}！`, "achievement");
+    refreshStatusUI();
+    _processFloatQueue();
+    saveGame();
+    showUpgrades(); // 刷新界面
+}
+
+// ============================================================
+// 职业路径辅助 (P2-2)
+// ============================================================
+function _getCareerLevel(route) {
+    const paths = CAREER_PATHS[route];
+    if (!paths) return null;
+    return gameState.career[route] || 1;
+}
+
+function _checkCareerPromotion(route) {
+    const paths = CAREER_PATHS[route];
+    if (!paths) return;
+    const currentLevel = gameState.career[route] || 1;
+    const nextEntry = paths.find(p => p.level === currentLevel + 1);
+    if (!nextEntry) return; // 已满级
+    if (!checkDailyCondition(nextEntry.condition)) return; // 条件不满足
+    gameState.career[route] = nextEntry.level;
+    const currentEntry = paths.find(p => p.level === currentLevel);
+    showNotif(`💼 职业晋升！${currentEntry?.name || "???"} → ${nextEntry.name}`, "achievement");
+}
+
+// ============================================================
 // 剧集进度条
 // ============================================================
 function updateEpisodeProgress() {
-    const chapterKey = gameState?.currentNode.split(".")[0];
+    const chapterKey = gameState?.currentNode?.split(".")[0];
     if (!chapterKey || !window.STORY_DATA?.[chapterKey]) return;
     const total = Object.keys(window.STORY_DATA[chapterKey]).length;
     const visited = gameState.visitedNodes.filter(n => n.startsWith(chapterKey)).length;
@@ -3220,6 +4161,7 @@ function updateEpisodeProgress() {
 // ============================================================
 function _trackEpisode(nodeId) {
     if (!nodeId) return;
+    _unlockAlbumForNode(nodeId);
     const k = nodeId.split(".")[0];
     if (!_unlockedEpsCache) _unlockedEpsCache = new Set();
     if (!_unlockedEpsCache.has(k)) {
@@ -3326,13 +4268,308 @@ function _showNameInput(onConfirm) {
 }
 
 // ============================================================
-// Toast
+// 通知系统 (P2-5: 可堆叠·分类型·角色配色)
 // ============================================================
-function showToast(msg) {
-    let t = document.getElementById("toast");
-    if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t); }
-    t.textContent = msg; t.classList.remove("show"); void t.offsetWidth;
-    t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2200);
+const NOTIF_CONFIG = { maxStack: 3, duration: 2500 };
+let _notifStack = [];
+let _notifIdCounter = 0;
+let _notifHistory = [];
+const NOTIF_HISTORY_MAX = 50;
+
+function showNotif(msg, type = 'info', charKey = null) {
+    let stack = document.getElementById('notification-stack');
+    if (!stack) { stack = document.createElement('div'); stack.id = 'notification-stack'; document.body.appendChild(stack); }
+
+    const id = ++_notifIdCounter;
+    const el = document.createElement('div');
+    el.className = `notif notif-${type}`;
+
+    const charColor = charKey && CHARACTERS[charKey] ? CHARACTERS[charKey].color : null;
+    if (charColor) {
+        const bar = document.createElement('div');
+        bar.className = 'notif-char-bar';
+        bar.style.background = charColor;
+        el.appendChild(bar);
+    }
+    el.appendChild(document.createTextNode(msg));
+
+    el.onclick = () => dismissNotif(id);
+    stack.appendChild(el);
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
+
+    const timer = setTimeout(() => dismissNotif(id), NOTIF_CONFIG.duration);
+    _notifStack.push({ id, el, timer, dismissed: false });
+    _notifHistory.push({ msg, type, charKey, time: Date.now() });
+    if (_notifHistory.length > NOTIF_HISTORY_MAX) _notifHistory.shift();
+
+    while (_notifStack.length > NOTIF_CONFIG.maxStack) dismissNotif(_notifStack[0].id);
+}
+
+function dismissNotif(id) {
+    const entry = _notifStack.find(n => n.id === id);
+    if (!entry || entry.dismissed) return;
+    entry.dismissed = true;
+    clearTimeout(entry.timer);
+    _notifStack = _notifStack.filter(n => n.id !== id);
+    entry.el.classList.remove('show');
+    entry.el.classList.add('hide');
+    setTimeout(() => entry.el.remove(), 300);
+}
+
+function showToast(msg) { showNotif(msg, 'info'); }
+
+function showNotifHistory() {
+    if (_notifHistory.length === 0) { showNotif('📭 暂无通知记录', 'warning'); return; }
+    let html = '<div class="log-scroll">';
+    for (let i = _notifHistory.length - 1; i >= 0; i--) {
+        const n = _notifHistory[i];
+        const t = new Date(n.time);
+        const timeStr = `${t.getHours().toString().padStart(2,'0')}:${t.getMinutes().toString().padStart(2,'0')}`;
+        const typeLabel = { info:'ℹ️', warning:'⚠️', achievement:'🏆', relation:'💚', error:'❌' }[n.type] || 'ℹ️';
+        html += `<div class="log-entry"><span class="log-speaker">${timeStr} ${typeLabel}</span><span class="log-text">${escapeHTML(n.msg)}</span></div>`;
+    }
+    html += '</div>';
+    _showModal("notif-history-modal", "🔔 通知历史", `共 ${_notifHistory.length} 条`, html);
+}
+
+// ============================================================
+// 八卦/传闻系统 (P2-1)
+// ============================================================
+function _trackLocationVisit(cssClass) {
+    if (!cssClass) return;
+    _locationVisitCount[cssClass] = (_locationVisitCount[cssClass] || 0) + 1;
+}
+
+function _checkRumors() {
+    if (typeof RUMOR_POOL === "undefined") return;
+    for (const rumor of RUMOR_POOL) {
+        const loc = rumor.trigger?.location;
+        const count = rumor.trigger?.count || 3;
+        if (loc && (_locationVisitCount[loc] || 0) >= count) {
+            // 防止重复触发同一条传闻
+            const rumorId = `rumor_${rumor.id}`;
+            if (gameState.journal.active.some(e => e.id === rumorId)) continue;
+            // 触发传闻
+            _enqueueFloat(rumor.text, "pos-info");
+            showNotif(rumor.text, "info");
+            applyDailyEffects(rumor.effects);
+            // 写入日志
+            if (gameState.journal && Array.isArray(gameState.journal.active)) {
+                gameState.journal.active.push({
+                    id: rumorId,
+                    title: "传闻",
+                    text: rumor.text,
+                    type: "rumor",
+                    day: gameState.day
+                });
+            }
+        }
+    }
+}
+
+function _getHighDramaActionText(locCssClass, originalText) {
+    // drama > 50 时，为特定地点追加高 drama 文本变体
+    if (gameState.drama <= 50) return originalText;
+    if (typeof HIGH_DRAMA_VARIANTS === "undefined") return originalText;
+    const variants = HIGH_DRAMA_VARIANTS[locCssClass];
+    if (!variants || variants.length === 0) return originalText;
+    // 50% 概率替换为高 drama 变体
+    if (Math.random() < 0.5) {
+        return variants[Math.floor(Math.random() * variants.length)];
+    }
+    return originalText;
+}
+
+// ============================================================
+// 新手教程系统 (P2-4)
+// ============================================================
+let _tutorialStep = -1; // -1 = not active
+let _tutorialActive = false;
+let _tutorialClickCleanup = null; // cleanup fn for target click listener
+
+const TUTORIAL_STEPS = [
+    { target: "status-bar", title: "📺 欢迎来到老友记！", text: "顶部是你的资源面板：<b>时间、行动力、现金、压力、体力、社交</b>——它们决定你的生存状态。", pos: "bottom" },
+    { target: "map-cafe", title: "🗺️ 前往探索", text: "点击地图上的地点图钉即可前往。<b>试试点击咖啡馆</b>开始探索纽约！", pos: "top", requireClick: true },
+    { target: "panel-action", title: "⚡ 选择行动", text: "选择一个行动消耗行动力。每个行动会影响你的资源和属性。<b>试试「兼职端盘子」赚钱！</b>", pos: "left", requireClick: true },
+    { target: "stats-chip", title: "📊 属性面板", text: "每次行动可能影响养成属性（幽默、厨艺、魅力等）。点击这里查看详细属性。", pos: "bottom" },
+    { target: "status-bar", title: "🌅 一天的开始", text: "每天开始时会显示<b>晨间简报</b>，帮你规划今天的行动。好好利用每一点行动力！<br><br>祝你在纽约过得愉快！", pos: "bottom" }
+];
+
+function _resolveTutorialTarget(targetKey) {
+    switch (targetKey) {
+        case "map-cafe": return document.querySelector(".map-pin.loc-cafe");
+        case "panel-action": return document.querySelector(".panel-action-btn:not(.disabled)");
+        case "status-bar": return document.getElementById("status-bar");
+        case "stats-chip": return document.getElementById("stats-chip");
+        default: return null;
+    }
+}
+
+function showTutorial(step) {
+    if (_tutorialActive && step === _tutorialStep) return;
+    if (step < 0 || step >= TUTORIAL_STEPS.length) { _endTutorial(); return; }
+    _tutorialStep = step;
+    _tutorialActive = true;
+
+    // 清理上一步的点击监听
+    if (_tutorialClickCleanup) { _tutorialClickCleanup(); _tutorialClickCleanup = null; }
+
+    const stepData = TUTORIAL_STEPS[step];
+    const targetEl = _resolveTutorialTarget(stepData.target);
+
+    // 移除旧教程 UI
+    _removeTutorialUI();
+
+    // 创建遮罩（requireClick 步骤不加遮罩，让用户可直接点击游戏元素）
+    if (!stepData.requireClick) {
+        const overlay = document.createElement("div");
+        overlay.id = "tutorial-overlay";
+        document.body.appendChild(overlay);
+    }
+
+    if (targetEl) {
+        const rect = targetEl.getBoundingClientRect();
+        // 高亮框（纯视觉，pointer-events:none）
+        const highlight = document.createElement("div");
+        highlight.id = "tutorial-highlight";
+        highlight.style.left = (rect.left - 6) + "px";
+        highlight.style.top = (rect.top - 6) + "px";
+        highlight.style.width = (rect.width + 12) + "px";
+        highlight.style.height = (rect.height + 12) + "px";
+        document.body.appendChild(highlight);
+
+        // 气泡
+        const bubble = document.createElement("div");
+        bubble.id = "tutorial-bubble";
+        const skipBtn = !stepData.requireClick ? `<button class="tutorial-btn tutorial-skip" onclick="_skipTutorial()">跳过教程</button>` : "";
+        const nextBtn = stepData.requireClick ? "" : `<button class="tutorial-btn tutorial-next" onclick="_nextTutorialStep()">继续</button>`;
+        const clickHint = stepData.requireClick ? `<span class="tutorial-click-hint">👆 点击高亮区域继续</span>` : "";
+
+        bubble.innerHTML = `
+            <div class="tutorial-step-indicator">${step + 1} / ${TUTORIAL_STEPS.length}</div>
+            <h3 class="tutorial-title">${stepData.title}</h3>
+            <p class="tutorial-text">${stepData.text}</p>
+            <div class="tutorial-btns">${skipBtn}${clickHint}${nextBtn}</div>
+        `;
+
+        // 定位气泡
+        if (stepData.pos === "bottom") {
+            bubble.style.left = Math.max(10, rect.left) + "px";
+            bubble.style.top = (rect.bottom + 16) + "px";
+        } else if (stepData.pos === "top") {
+            bubble.style.left = Math.max(10, rect.left) + "px";
+            bubble.style.bottom = (window.innerHeight - rect.top + 16) + "px";
+            bubble.style.top = "auto";
+        } else if (stepData.pos === "left") {
+            bubble.style.right = (window.innerWidth - rect.left + 16) + "px";
+            bubble.style.top = rect.top + "px";
+            bubble.style.left = "auto";
+        }
+        document.body.appendChild(bubble);
+
+        // 需要点击的步骤：监听目标元素本身的 click
+        if (stepData.requireClick) {
+            const onTargetClick = () => {
+                // 移除监听器防止重复触发
+                targetEl.removeEventListener("click", onTargetClick);
+                _tutorialClickCleanup = null;
+                // 推进教程
+                _tutorialActive = false;
+                setTimeout(() => {
+                    _removeTutorialUI();
+                    const nextStep = _tutorialStep + 1;
+                    if (nextStep >= TUTORIAL_STEPS.length) {
+                        _endTutorial();
+                    } else {
+                        // 等待下一个目标元素出现
+                        const waitForTarget = setInterval(() => {
+                            if (_resolveTutorialTarget(TUTORIAL_STEPS[nextStep].target)) {
+                                clearInterval(waitForTarget);
+                                showTutorial(nextStep);
+                            }
+                        }, 150);
+                        setTimeout(() => clearInterval(waitForTarget), 8000);
+                    }
+                }, 400);
+            };
+            // 用 capture 确保在目标自身 handler 之前或同时收到通知
+            targetEl.addEventListener("click", onTargetClick);
+            _tutorialClickCleanup = () => targetEl.removeEventListener("click", onTargetClick);
+        }
+    }
+
+    requestAnimationFrame(() => {
+        document.getElementById("tutorial-overlay")?.classList.add("show");
+        document.getElementById("tutorial-highlight")?.classList.add("show");
+        document.getElementById("tutorial-bubble")?.classList.add("show");
+    });
+}
+
+function _removeTutorialUI() {
+    if (_tutorialClickCleanup) { _tutorialClickCleanup(); _tutorialClickCleanup = null; }
+    document.getElementById("tutorial-overlay")?.remove();
+    document.getElementById("tutorial-highlight")?.remove();
+    document.getElementById("tutorial-bubble")?.remove();
+}
+
+function _nextTutorialStep() {
+    _tutorialActive = false;
+    _removeTutorialUI();
+    const nextStep = _tutorialStep + 1;
+    if (nextStep >= TUTORIAL_STEPS.length) {
+        _endTutorial();
+    } else {
+        // 需要游戏状态支持的步骤：延迟后显示
+        if (TUTORIAL_STEPS[nextStep].target === "map-cafe") {
+            // 等地图渲染完成后再高亮
+            const checkMap = setInterval(() => {
+                const pin = document.querySelector(".map-pin.loc-cafe");
+                if (pin) { clearInterval(checkMap); showTutorial(nextStep); }
+            }, 200);
+            setTimeout(() => clearInterval(checkMap), 10000); // 10秒超时
+        } else {
+            setTimeout(() => showTutorial(nextStep), 300);
+        }
+    }
+}
+
+function _skipTutorial() {
+    _tutorialActive = false;
+    _tutorialStep = -1;
+    _removeTutorialUI();
+    if (gameState) {
+        gameState.tutorialDone = true;
+        gameState.tutorialStep = 0;
+        saveGame();
+    }
+    showNotif("✅ 教程已跳过", "info");
+}
+
+function _endTutorial() {
+    _tutorialActive = false;
+    _tutorialStep = -1;
+    _removeTutorialUI();
+    if (gameState) {
+        gameState.tutorialDone = true;
+        gameState.tutorialStep = 0;
+        saveGame();
+    }
+    showNotif("🎉 教程完成！开始你的纽约之旅吧", "achievement");
+}
+
+function resetTutorial() {
+    if (!gameState) return;
+    gameState.tutorialDone = false;
+    gameState.tutorialStep = 0;
+    saveGame();
+    showNotif("🔄 教程已重置，下次开始游戏时生效", "info");
+    showSettings();
+}
+
+function _startTutorialIfNew() {
+    if (gameState && !gameState.tutorialDone && gameState.gameMode === GAME_MODES.FREE) {
+        setTimeout(() => showTutorial(0), 800);
+    }
 }
 
 // ============================================================
